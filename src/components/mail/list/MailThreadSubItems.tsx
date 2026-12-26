@@ -11,7 +11,8 @@ interface MailThreadSubItemsProps {
   activeId?: string | null;
   selectedIds: string[];
   isExpanded?: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, folderId?: string) => void;
+  onContextMenu: (event: React.MouseEvent, email: MailMessageMetadata) => void;
   onToggleCheck: (id: string) => void;
 }
 
@@ -21,6 +22,7 @@ export function MailThreadSubItems({
   selectedIds,
   isExpanded = true,
   onSelect,
+  onContextMenu,
   onToggleCheck,
 }: MailThreadSubItemsProps) {
   if (!subEmails || subEmails.length === 0) return null;
@@ -43,7 +45,8 @@ export function MailThreadSubItems({
             return (
               <div
                 key={msg.id}
-                onClick={() => onSelect(msg.id)}
+                onClick={() => onSelect(msg.id, msg.folderId)}
+                onContextMenu={(event) => onContextMenu(event, msg)}
                 className={cn(
                   'flex items-center gap-2 pl-7 pr-3 py-1.5 cursor-pointer text-xs border-l-2 transition-colors',
                   isSelected

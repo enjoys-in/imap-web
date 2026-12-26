@@ -3,104 +3,98 @@ import {
   FolderInput, Copy, Mail, MailOpen, Pin, Tag, Flag, Clock,
   Sliders, Settings,
 } from '@/components/ui/icons';
-import { ContextMenuItem } from '@/components/ui/ContextMenu';
-import { MailMessage, MailMessageMetadata } from '@/types';
-import { MailContextActions } from './mailContextMenuTypes';
-import { listRegisteredFolders } from '@/lib/folders';
+import type { ContextMenuItem } from '@/components/ui/ContextMenu';
+import { findRegisteredSpecialFolder, listRegisteredFolders } from '@/lib/folders';
+import { SNOOZE_PRESETS } from '@/lib/snooze';
+import { archiveAllFromSender } from '@/hooks/mailActionMessageTools';
+import { alwaysArchiveSender, forwardRuleFor, openRuleEditor, ruleFromMessage } from '@/lib/mailFilters/ruleSeed';
+import type { MailContextTarget, RunMailAction } from './mailContextMenuTypes';
 import { buildSecurityAndAdvancedItems } from './mailContextMenuAdvanced';
 import { buildCategoryItems } from './mailContextMenuCategories';
 
 export * from './mailContextMenuTypes';
 
-export function buildMailContextMenuItems(
-  email: MailMessageMetadata | MailMessage,
-  actions: MailContextActions
+const FLAG_DUE_LABELS = ['Today', 'Tomorrow', 'This week', 'Next week', 'No date'] as const;
+
+export function buildDestinationItems(
+  { email, members }: MailContextTarget,
+  action: 'move-to' | 'copy-to',
+  run: RunMailAction
 ): ContextMenuItem[] {
-  const destinations = listRegisteredFolders(email.accountId).filter((f) => f.id !== email.folderId);
+  return listRegisteredFolders(email.accountId)
+    .filter((folder) => members.some((member) => member.folderId !== folder.id))
+    .sort((a, b) => a.sortRank - b.sortRank || a.displayName.localeCompare(b.displayName))
+    .map((folder) => ({
+      label: folder.displayName,
+      onClick: () => run(action, { folderId: folder.id, folderName: folder.displayName }),
+    }));
+}
+
+export function buildMailContextMenuItems(target: MailContextTarget, run: RunMailAction): ContextMenuItem[] {
+  const { email, members } = target;
+  const allRead = members.every((member) => member.isRead);
+  const allPinned = members.every((member) => member.isPinned);
+  const archive = findRegisteredSpecialFolder('Archive', email.accountId || undefined);
+  const isArchived = !archive || members.every((member) => member.folderId === archive.id);
+  const sender = email.fromAddress;
 
   return [
-    // Section 1: Communications
-    { label: 'Reply', icon: CornerUpLeft, iconColor: 'text-purple-400', onClick: () => actions.onReply(email, false) },
-    { label: 'Reply all', icon: ReplyAll, iconColor: 'text-purple-400', onClick: () => actions.onReply(email, true) },
-    { label: 'Forward', icon: CornerUpRight, iconColor: 'text-cyan-400', onClick: () => actions.onForward(email) },
+    ...(members.length > 1 ? [{ label: `${members.length} messages`, heading: true }] : []),
+    { label: 'Reply', icon: CornerUpLeft, iconColor: 'text-purple-400', onClick: () => run('reply') },
+    { label: 'Reply all', icon: ReplyAll, iconColor: 'text-purple-400', onClick: () => run('reply-all') },
+    { label: 'Forward', icon: CornerUpRight, iconColor: 'text-cyan-400', onClick: () => run('forward') },
     { divider: true, label: '' },
 
-    // Section 2: Management
-    { label: 'Delete', icon: Trash2, destructive: true, onClick: () => actions.onDelete(email.id) },
-    { label: 'Archive', icon: Archive, iconColor: 'text-emerald-500', onClick: () => actions.onArchive(email.id) },
-    {
-      label: 'Move',
-      icon: FolderInput,
-      iconColor: 'text-blue-500',
-      children: destinations.map((f) => ({
-        label: f.displayName,
-        onClick: () => actions.onMoveTo(email.id, f.id, f.displayName),
-      })),
-    },
-    {
-      label: 'Copy',
-      icon: Copy,
-      iconColor: 'text-blue-500',
-      children: destinations.map((f) => ({
-        label: f.displayName,
-        onClick: () => actions.onCopyTo(email.id, f.id, f.displayName),
-      })),
-    },
+    { label: 'Delete', icon: Trash2, destructive: true, onClick: () => run('delete') },
+    { label: 'Archive', icon: Archive, iconColor: 'text-emerald-500', disabled: isArchived, onClick: () => run('archive') },
+    { label: 'Move', icon: FolderInput, iconColor: 'text-blue-500', children: buildDestinationItems(target, 'move-to', run) },
+    { label: 'Copy', icon: Copy, iconColor: 'text-blue-500', children: buildDestinationItems(target, 'copy-to', run) },
     { divider: true, label: '' },
 
-    // Section 3: State & Tags
     {
-      label: email.isRead ? 'Mark as unread' : 'Mark as read',
-      icon: email.isRead ? Mail : MailOpen,
-      onClick: () => actions.onToggleRead(email.id),
+      label: allRead ? 'Mark as unread' : 'Mark as read',
+      icon: allRead ? Mail : MailOpen,
+      onClick: () => run(allRead ? 'mark-unread' : 'mark-read'),
     },
-    {
-      label: email.isPinned ? 'Unpin' : 'Pin',
-      icon: Pin,
-      iconColor: 'text-[#0078d4]',
-      onClick: () => actions.onTogglePin(email.id),
-    },
-    {
-      label: 'Categorize',
-      icon: Tag,
-      children: buildCategoryItems(email, actions),
-    },
+    { label: allPinned ? 'Unpin' : 'Pin', icon: Pin, iconColor: 'text-[#0078d4]', onClick: () => run('toggle-pin') },
+    { label: 'Categorize', icon: Tag, children: buildCategoryItems(email, run) },
     {
       label: 'Flag',
       icon: Flag,
       iconColor: 'text-rose-500',
       children: [
-        { label: 'Today', onClick: () => actions.onSetFlagDue(email.id, 'Today') },
-        { label: 'Tomorrow', onClick: () => actions.onSetFlagDue(email.id, 'Tomorrow') },
-        { label: 'This week', onClick: () => actions.onSetFlagDue(email.id, 'This week') },
-        { label: 'Next week', onClick: () => actions.onSetFlagDue(email.id, 'Next week') },
-        { label: 'No date', onClick: () => actions.onSetFlagDue(email.id, 'No date') },
-        { label: 'Clear flag', onClick: () => actions.onSetFlagDue(email.id, 'Clear flag') },
+        ...FLAG_DUE_LABELS.map((label) => ({ label, onClick: () => run('set-flag-due', { dueDateLabel: label }) })),
+        { divider: true, label: '' },
+        {
+          label: 'Clear flag',
+          disabled: !members.some((member) => member.isFlagged),
+          onClick: () => run('set-flag-due', { dueDateLabel: 'Clear flag' }),
+        },
       ],
     },
     {
       label: 'Snooze',
       icon: Clock,
-      children: [
-        { label: 'Later today', onClick: () => actions.onSnooze(email.id, '6:00 PM') },
-        { label: 'Tomorrow morning', onClick: () => actions.onSnooze(email.id, 'Tomorrow 8:00 AM') },
-        { label: 'This weekend', onClick: () => actions.onSnooze(email.id, 'Saturday 8:00 AM') },
-        { label: 'Next week', onClick: () => actions.onSnooze(email.id, 'Next Monday 8:00 AM') },
-      ],
+      children: SNOOZE_PRESETS.map((preset) => ({
+        label: preset.label,
+        onClick: () => run('snooze', { snoozeUntil: preset.id }),
+      })),
     },
     {
       label: 'Rules',
       icon: Sliders,
       children: [
-        { label: `Archive all from ${email.fromAddress}`, onClick: () => actions.onArchiveAllFromSender(email) },
-        { label: 'Create rule...', onClick: () => window.location.assign('/settings/mail/rules') },
-        { label: 'Manage rules...', onClick: () => window.location.assign('/settings/mail/rules') },
+        { label: 'Create rule from this message…', onClick: () => openRuleEditor(ruleFromMessage(email)) },
+        { label: `Always archive mail from ${sender}`, disabled: !sender, onClick: () => alwaysArchiveSender(sender) },
+        { label: `Forward mail from ${sender}…`, disabled: !sender, onClick: () => openRuleEditor(forwardRuleFor(email)) },
+        { divider: true, label: '' },
+        { label: `Archive all from ${sender} now`, disabled: !sender || isArchived, onClick: () => archiveAllFromSender(email) },
+        { label: 'Manage rules…', onClick: () => window.location.assign('/settings/mail/rules') },
       ],
     },
     { label: 'Set quick actions', icon: Settings, onClick: () => window.location.assign('/settings/mail/customize-actions') },
     { divider: true, label: '' },
 
-    // Sections 4 & 5: Security & Advanced
-    ...buildSecurityAndAdvancedItems(email, actions),
+    ...buildSecurityAndAdvancedItems(target, run),
   ];
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useMailStore } from '@/stores';
 import { useAccountSettingsStore } from '@/stores/useAccountSettingsStore';
@@ -12,7 +12,9 @@ import { MailMessage, MailMessageMetadata } from '@/types';
 import { useSession } from '@/components/providers/SessionProvider';
 import { SmtpSetupBanner } from '@/components/settings/SmtpSetupBanner';
 import { MailListHeader } from './MailListHeader';
+import { refsForIds, rowsForRefs } from '@/lib/mailRows';
 import { MailItemContextMenu } from './MailItemContextMenu';
+import type { MailContextTarget } from './mailContextMenuTypes';
 import { MailListRows } from './MailListRows';
 import { MailListSkeleton } from './MailListSkeleton';
 import {
@@ -28,12 +30,27 @@ import { useMailListLoadState } from './useMailListLoadState';
 
 type ListEmail = MailMessageMetadata | MailMessage;
 
+interface OpenMenu {
+  variant: 'full' | 'move';
+  target: MailContextTarget;
+  position: { x: number; y: number };
+}
+
+function menuTarget(email: ListEmail, members?: ListEmail[]): MailContextTarget {
+  const store = useMailStore.getState();
+  if (store.selectedIds.length > 1 && store.selectedIds.includes(email.id)) {
+    const selected = rowsForRefs(store, refsForIds(store, store.selectedIds, store.selectedFolderId));
+    if (selected.length > 1) return { email, members: selected };
+  }
+  return { email, members: members?.length ? members : [email] };
+}
+
 const DEFAULT_CARDS_ROWS = getDefaultPerAccountSettings('').appearance.cardsViewRows;
 
 interface MailListProps {
   activeFolderId?: string;
   activeMailId?: string;
-  onSelectMail?: (mailId: string) => void;
+  onSelectMail?: (mailId: string, folderId?: string) => void;
   width?: number;
   isWideLayout?: boolean;
 }
@@ -68,7 +85,8 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
     (s) => s.settingsByAccount[selectedAccountId]?.appearance.cardsViewRows ?? DEFAULT_CARDS_ROWS
   );
 
-  const [contextMenu, setContextMenu] = useState<{ email: ListEmail; position: { x: number; y: number } } | null>(null);
+  const [contextMenu, setContextMenu] = useState<OpenMenu | null>(null);
+  const closeMenu = useCallback(() => setContextMenu(null), []);
   const activeId = activeMailId || selectedMailId;
   const { account } = useSession();
 
@@ -77,16 +95,20 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
   const load = useMailListLoadState(activeFolderId, filteredEmails.length);
 
   const handleSelect = useCallback(
-    (id: string) => (onSelectMail ? onSelectMail(id) : setSelectedMail(id === activeId ? null : id)),
+    (id: string, folderId?: string) =>
+      onSelectMail ? onSelectMail(id, folderId) : setSelectedMail(id === activeId ? null : id, folderId),
     [onSelectMail, setSelectedMail, activeId]
   );
   const handleOpen = useCallback((email: ListEmail) => {
     if (isDraftMessage(email)) void openDraftForEditing(email);
   }, []);
-  const handleContextMenu = useCallback((e: React.MouseEvent, email: ListEmail) => {
+  const openMenu = useCallback((variant: OpenMenu['variant']) => (e: React.MouseEvent, email: ListEmail, members?: ListEmail[]) => {
     e.preventDefault();
-    setContextMenu({ email, position: { x: e.clientX, y: e.clientY } });
+    e.stopPropagation();
+    setContextMenu({ variant, target: menuTarget(email, members), position: { x: e.clientX, y: e.clientY } });
   }, []);
+  const handleContextMenu = useMemo(() => openMenu('full'), [openMenu]);
+  const handleMoveMenu = useMemo(() => openMenu('move'), [openMenu]);
 
   return (
     <div
@@ -128,6 +150,7 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
               onOpen={handleOpen}
               onToggleCheck={toggleSelectId}
               onContextMenu={handleContextMenu}
+              onMoveMenu={handleMoveMenu}
             />
             <MailListFooter
               total={filteredEmails.length}
@@ -141,7 +164,12 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
       </div>
 
       {contextMenu && (
-        <MailItemContextMenu email={contextMenu.email} position={contextMenu.position} onClose={() => setContextMenu(null)} />
+        <MailItemContextMenu
+          target={contextMenu.target}
+          position={contextMenu.position}
+          variant={contextMenu.variant}
+          onClose={closeMenu}
+        />
       )}
     </div>
   );

@@ -10,7 +10,6 @@ type ListEmail = MailMessageMetadata | MailMessage;
 /** Expand state and whole-conversation actions for the conversation list. */
 export function useConversationActions() {
   const selectAllIds = useMailStore((s) => s.selectAllIds);
-  const markAsRead = useMailStore((s) => s.markAsRead);
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set());
 
   const toggleExpanded = useCallback((key: string) => {
@@ -32,22 +31,13 @@ export function useConversationActions() {
     [selectAllIds]
   );
 
-  const markRead = useCallback(
-    (memberIds: string[], isRead: boolean) => {
-      const byId = new Map(useMailStore.getState().localEmails.map((e) => [e.id, e]));
-      for (const id of memberIds) if (byId.get(id)?.isRead !== isRead) markAsRead(id, isRead);
-    },
-    [markAsRead]
-  );
+  const markRead = useCallback((members: ListEmail[], isRead: boolean) => {
+    useMailStore.getState().bulkMarkAsRead(isRead, members.filter((member) => member.isRead !== isRead));
+  }, []);
 
-  /** Deletes the whole conversation through the dispatcher (bulk confirm + Undo). */
-  const remove = useCallback(
-    (members: ListEmail[]) => {
-      selectAllIds(members.map((m) => m.id));
-      dispatchMailAction({ action: 'delete' });
-    },
-    [selectAllIds]
-  );
+  const remove = useCallback((members: ListEmail[]) => {
+    dispatchMailAction({ action: 'delete', targetEmails: members });
+  }, []);
 
   return { expandedKeys, toggleExpanded, toggleChecked, markRead, remove };
 }

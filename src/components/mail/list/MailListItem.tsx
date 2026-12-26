@@ -23,20 +23,21 @@ interface MailListItemProps {
   isThreadExpanded?: boolean;
   isWideLayout?: boolean;
   cardsRows?: 2 | 3;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, folderId?: string) => void;
   onToggleCheck: (id: string) => void;
   onToggleFlag: (id: string) => void;
   onTogglePin: (id: string) => void;
   onToggleRead: (id: string) => void;
   onDelete: (id: string) => void;
   onToggleThreadExpand?: (id: string) => void;
-  onContextMenu?: (e: React.MouseEvent, email: MailMessageMetadata | MailMessage) => void;
+  onContextMenu?: (e: React.MouseEvent) => void;
+  onMoveMenu: (e: React.MouseEvent) => void;
   onOpen?: (email: MailMessageMetadata | MailMessage) => void;
 }
 
 export const MailListItem = React.memo(function MailListItem({
   email, senderLabel, isSelected, isChecked, hasAnySelection = false, isThread, isThreadExpanded = false, isWideLayout = false, cardsRows = 3,
-  onSelect, onToggleCheck, onToggleFlag, onTogglePin, onToggleRead, onDelete, onToggleThreadExpand, onContextMenu, onOpen,
+  onSelect, onToggleCheck, onToggleFlag, onTogglePin, onToggleRead, onDelete, onToggleThreadExpand, onContextMenu, onMoveMenu, onOpen,
 }: MailListItemProps) {
   const density = useGeneralSettingsStore((s) => s.density || 'comfortable');
   const previewLines = useGeneralSettingsStore((s) => s.previewLines ?? 1);
@@ -61,6 +62,7 @@ export const MailListItem = React.memo(function MailListItem({
   return (
     <MailRowSwipe
       emailId={email.id}
+      folderId={email.folderId}
       onToggleRead={onToggleRead}
       onToggleFlag={onToggleFlag}
       onTogglePin={onTogglePin}
@@ -71,9 +73,9 @@ export const MailListItem = React.memo(function MailListItem({
         data-active={isSelected || isChecked ? 'true' : 'false'}
         draggable
         onDragStart={handleDragStart}
-        onClick={() => onSelect(email.id)}
+        onClick={() => onSelect(email.id, email.folderId)}
         onDoubleClick={onOpen ? () => onOpen(email) : undefined}
-        onContextMenu={(e) => onContextMenu && onContextMenu(e, email)}
+        onContextMenu={onContextMenu}
         className={cn(
           'group relative flex items-start gap-2 cursor-pointer border-b transition-colors text-xs border-neutral-200 dark:border-neutral-800/80',
           isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2',
@@ -181,7 +183,7 @@ export const MailListItem = React.memo(function MailListItem({
         )}
 
         <MailListItemHoverActions
-          id={email.id} isRead={email.isRead} isPinned={email.isPinned} isFlagged={email.isFlagged}
+          id={email.id} folderId={email.folderId} onMove={onMoveMenu} isRead={email.isRead} isPinned={email.isPinned} isFlagged={email.isFlagged}
           onToggleRead={onToggleRead} onTogglePin={onTogglePin} onToggleFlag={onToggleFlag} onDelete={onDelete}
         />
       </div>
