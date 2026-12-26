@@ -29,6 +29,8 @@ import { formatRecipientsWithYou, getUserEmails } from '@/lib/recipientUtils';
 import { cn } from '@/lib/utils';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { useSecurityStore } from '@/stores/useSecurityStore';
+import { scanTrackingPixels, detectMessageCrypto } from '@/lib/trackingDetector';
 
 interface ReadingPaneProps {
   activeMailId?: string;
@@ -151,6 +153,26 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
 
   const messageOrder = useGeneralSettingsStore((s) => s.messageOrder);
   const showDeletedItems = useGeneralSettingsStore((s) => s.showDeletedItems);
+  const trustedSenders = useSecurityStore((s) => s.trustedImageSenders);
+  const blockTrackingPixels = useSecurityStore((s) => s.blockTrackingPixels);
+  const trustSender = useSecurityStore((s) => s.trustSender);
+  const storedKeys = useSecurityStore((s) => s.keys);
+
+  const senderLower = (email?.fromAddress || '').toLowerCase();
+  const isSenderTrusted = Boolean(senderLower && trustedSenders.includes(senderLower));
+  const effectiveAllowImages = allowExternalImages || isSenderTrusted;
+  const trackerInfo = useMemo(
+    () => (blockTrackingPixels ? scanTrackingPixels(fetchedBody?.bodyHtml || inlineBodyHtml) : { count: 0, domains: [] }),
+    [blockTrackingPixels, fetchedBody?.bodyHtml, inlineBodyHtml]
+  );
+  const cryptoStatus = useMemo(
+    () => detectMessageCrypto(fetchedBody?.bodyText || inlineBodyText, fetchedBody?.bodyHtml || inlineBodyHtml),
+    [fetchedBody?.bodyText, inlineBodyText, fetchedBody?.bodyHtml, inlineBodyHtml]
+  );
+  const hasKnownKey = useMemo(
+    () => Boolean(senderLower && storedKeys.some((k) => k.email.toLowerCase() === senderLower)),
+    [senderLower, storedKeys]
+  );
 
   const historyMessages = useMemo(() => {
     if (!threadMessages.length) return [];
@@ -240,8 +262,17 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
       )}
 
       <ReadingPaneSecurityBanner
-        isContentAllowed={allowExternalImages}
+        isContentAllowed={effectiveAllowImages}
+        senderAddress={email.fromAddress}
+        trackerCount={trackerInfo.count}
+        trackerDomains={trackerInfo.domains}
+        cryptoStatus={cryptoStatus}
+        hasKnownKey={hasKnownKey}
         onShowBlockedContent={() => setAllowExternalImages(true)}
+        onAlwaysTrustSender={() => {
+          trustSender(email.fromAddress);
+          setAllowExternalImages(true);
+        }}
       />
 
       <ReadingPaneAttachments
@@ -308,7 +339,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
           <SandboxedEmailBody
             bodyHtml={fetchedBody?.bodyHtml || ''}
             bodyText={fetchedBody?.bodyText || ''}
-            allowExternalImages={allowExternalImages}
+            allowExternalImages={effectiveAllowImages}
             canvasLight={canvasLight}
           />
         )}
