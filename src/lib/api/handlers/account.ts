@@ -83,6 +83,7 @@ export interface SetupProgressEvent {
 
 export interface SetupAccountOptions {
   skipSmtp?: boolean;
+  signal?: AbortSignal;
 }
 
 /**
@@ -108,6 +109,8 @@ export async function setupAccountStream(
     timestamp: new Date().toISOString(),
   });
 
+  let streamReportedError = false;
+
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -116,6 +119,7 @@ export async function setupAccountStream(
         Accept: 'text/event-stream',
       },
       credentials: 'include',
+      signal: options.signal,
       body: JSON.stringify(config),
     });
 
@@ -154,10 +158,11 @@ export async function setupAccountStream(
             }
 
             if (event.status === 'error') {
+              streamReportedError = true;
               throw new Error(event.message || 'Setup failed');
             }
           } catch (err: any) {
-            if (err.message && !err.message.includes('JSON')) {
+            if (streamReportedError || (err.message && !err.message.includes('JSON'))) {
               throw err;
             }
           }
@@ -169,8 +174,18 @@ export async function setupAccountStream(
       }
     }
   } catch (streamErr: any) {
+    if (options.signal?.aborted || streamErr?.name === 'AbortError') {
+      const abortErr = new Error('Account provisioning cancelled.');
+      abortErr.name = 'AbortError';
+      throw abortErr;
+    }
     const errMsg = streamErr?.message || '';
-    if (errMsg.includes('401') || errMsg.toLowerCase().includes('password') || errMsg.toLowerCase().includes('credential')) {
+    if (
+      streamReportedError ||
+      errMsg.includes('401') ||
+      errMsg.toLowerCase().includes('password') ||
+      errMsg.toLowerCase().includes('credential')
+    ) {
       throw streamErr;
     }
   }
@@ -195,8 +210,14 @@ async function validateViaApi(
 
   let data: any;
   try {
-    data = await apiClient.post<any>(options.skipSmtp ? '/validate?skipSMTP=1' : '/validate', config, { skipAuth: true });
+    data = await apiClient.post<any>(options.skipSmtp ? '/validate?skipSMTP=1' : '/validate', config, {
+      skipAuth: true,
+      signal: options.signal,
+    });
   } catch (err: any) {
+    if (options.signal?.aborted || err?.name === 'AbortError') {
+      throw err;
+    }
     onProgress({
       step: 'imap_connect',
       status: 'error',

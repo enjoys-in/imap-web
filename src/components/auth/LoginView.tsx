@@ -93,6 +93,13 @@ export function LoginView() {
   const [copiedLogs, setCopiedLogs] = useState(false);
   const [setupLogs, setSetupLogs] = useState<{ id: string; time: string; text: string; status: 'running' | 'success' | 'warning' | 'error' }[]>([]);
   const logsContainerRef = useRef<HTMLDivElement>(null);
+  const setupAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      setupAbortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     if (logsContainerRef.current) {
@@ -234,8 +241,26 @@ export function LoginView() {
     setTimeout(() => setCopiedLogs(false), 2000);
   };
 
-  const handleSetupSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const resetSetupState = useCallback((options?: { openAdvanced?: boolean; keepError?: boolean }) => {
+    if (setupAbortRef.current) {
+      setupAbortRef.current.abort();
+      setupAbortRef.current = null;
+    }
+    setIsSubmitting(false);
+    setIsSetupRunning(false);
+    setSetupProgress(0);
+    setCurrentStep('init');
+    setFailedStep(null);
+    setStepResults({});
+    setSetupLogs([]);
+    if (!options?.keepError) setErrorMessage(null);
+    if (options?.openAdvanced) setShowAdvanced(true);
+  }, []);
+
+  const runSetup = async (overrideSkipSmtp?: boolean) => {
+    const useSmtp = overrideSkipSmtp === undefined ? smtpEnabled : !overrideSkipSmtp;
+    if (overrideSkipSmtp) setSmtpEnabled(false);
+
     if (!email || !password) {
       setErrorMessage('Email and password are required.');
       return;
@@ -244,10 +269,14 @@ export function LoginView() {
       setErrorMessage('The IMAP host must be specified.');
       return;
     }
-    if (smtpEnabled && !smtpHost) {
+    if (useSmtp && !smtpHost) {
       setErrorMessage('Specify the SMTP host, or turn off sending (SMTP) to set up this account for reading only.');
       return;
     }
+
+    setupAbortRef.current?.abort();
+    const controller = new AbortController();
+    setupAbortRef.current = controller;
 
     setIsSubmitting(true);
     setIsSetupRunning(true);
@@ -274,7 +303,7 @@ export function LoginView() {
         imap_username: email.trim(),
         imap_password: password,
         display_name: displayName.trim() || email.split('@')[0],
-        ...(smtpEnabled
+        ...(useSmtp
           ? {
               smtp_host: smtpHost.trim(),
               smtp_port: Number(smtpPort),
@@ -286,25 +315,37 @@ export function LoginView() {
           : { uses_same_credentials: true }),
       };
 
-      const res = await accountsApi.setupAccountStream(payload, (event) => {
-        if (!smtpEnabled && event.step === 'smtp_verify') return;
-        setSetupProgress(event.progress);
-        setCurrentStep(event.step);
-        setStepResults((prev) => ({ ...prev, [event.step]: event.status }));
-        if (event.status === 'error') {
-          setFailedStep(event.step);
-        }
-        setSetupLogs((prev) => [
-          ...prev,
-          {
-            id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            time: new Date().toLocaleTimeString(),
-            text: event.message,
-            status: event.status,
-          },
-        ]);
-      }, { skipSmtp: !smtpEnabled });
+      const res = await accountsApi.setupAccountStream(
+        payload,
+        (event) => {
+          if (controller.signal.aborted) return;
+          if (!useSmtp && event.step === 'smtp_verify') return;
+          setSetupProgress(event.progress);
+          setCurrentStep(event.step);
+          setStepResults((prev) => ({ ...prev, [event.step]: event.status }));
+          if (event.status === 'error') {
+            setFailedStep(
+              event.step !== 'error'
+                ? event.step
+                : /smtp/i.test(event.message || '')
+                ? 'smtp_verify'
+                : 'imap_connect'
+            );
+          }
+          setSetupLogs((prev) => [
+            ...prev,
+            {
+              id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+              time: new Date().toLocaleTimeString(),
+              text: event.message,
+              status: event.status,
+            },
+          ]);
+        },
+        { skipSmtp: !useSmtp, signal: controller.signal }
+      );
 
+      if (controller.signal.aborted) return;
       if (res) {
         setSetupProgress(100);
         setCurrentStep('complete');
@@ -315,10 +356,13 @@ export function LoginView() {
         }, 1200);
       }
     } catch (err: any) {
+      if (controller.signal.aborted || err?.name === 'AbortError') {
+        return;
+      }
       const msg = err?.message || 'Connection test failed. Please verify credentials and server settings.';
       setErrorMessage(msg);
       setCurrentStep('error');
-      setFailedStep((prev) => prev || 'imap_connect');
+      setFailedStep((prev) => prev || (/smtp/i.test(msg) ? 'smtp_verify' : 'imap_connect'));
       setSetupLogs((prev) => [
         ...prev,
         {
@@ -329,8 +373,16 @@ export function LoginView() {
         },
       ]);
     } finally {
-      setIsSubmitting(false);
+      if (setupAbortRef.current === controller) {
+        setupAbortRef.current = null;
+        setIsSubmitting(false);
+      }
     }
+  };
+
+  const handleSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runSetup();
   };
 
   const renderDiscoveryBadge = () => {
@@ -526,7 +578,10 @@ export function LoginView() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setView('welcome')}
+                  onClick={() => {
+                    resetSetupState();
+                    setView('welcome');
+                  }}
                   className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer mr-1 active:scale-90"
                   title="Back to Welcome"
                 >
@@ -866,6 +921,29 @@ export function LoginView() {
                     </div>
                   </div>
 
+                  {/* Cancel / Reset Controls while provisioning is running or stuck */}
+                  {currentStep !== 'complete' && currentStep !== 'error' && (
+                    <div className="flex items-center justify-end gap-2 pt-0.5">
+                      <FluentButton
+                        type="button"
+                        variant="secondary"
+                        className="text-xs !py-1.5 !px-3"
+                        onClick={() => resetSetupState()}
+                      >
+                        Cancel &amp; Reset
+                      </FluentButton>
+                      <FluentButton
+                        type="button"
+                        variant="secondary"
+                        className="text-xs !py-1.5 !px-3 flex items-center gap-1.5"
+                        onClick={() => void runSetup()}
+                      >
+                        <RotateCw className="w-3.5 h-3.5" />
+                        <span>Retry</span>
+                      </FluentButton>
+                    </div>
+                  )}
+
                   {/* Diagnostic Resolution Panel on Error */}
                   {currentStep === 'error' && (
                     <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 space-y-2.5 animate-in fade-in duration-200">
@@ -901,27 +979,44 @@ export function LoginView() {
                       </div>
 
                       {/* Action Buttons */}
-                      <div className="grid grid-cols-2 gap-2 pt-0.5">
-                        <FluentButton
-                          type="button"
-                          variant="secondary"
-                          className="w-full text-xs"
-                          onClick={() => {
-                            setIsSetupRunning(false);
-                            setShowAdvanced(true);
-                          }}
-                        >
-                          Adjust Settings
-                        </FluentButton>
-                        <FluentButton
-                          type="button"
-                          variant="primary"
-                          className="w-full flex items-center justify-center gap-1.5 text-xs"
-                          onClick={handleSetupSubmit}
-                        >
-                          <RotateCw className="w-3.5 h-3.5" />
-                          <span>Retry</span>
-                        </FluentButton>
+                      <div className="space-y-2 pt-0.5">
+                        {(failedStep === 'smtp_verify' || /smtp/i.test(errorMessage || '')) && smtpEnabled && (
+                          <FluentButton
+                            type="button"
+                            variant="secondary"
+                            className="w-full text-xs border-amber-400/60 dark:border-amber-600/50 text-amber-800 dark:text-amber-300"
+                            onClick={() => void runSetup(true)}
+                          >
+                            Continue without SMTP (Read-only IMAP)
+                          </FluentButton>
+                        )}
+                        <div className="grid grid-cols-3 gap-2">
+                          <FluentButton
+                            type="button"
+                            variant="secondary"
+                            className="w-full text-xs !px-2"
+                            onClick={() => resetSetupState({ openAdvanced: true, keepError: true })}
+                          >
+                            Adjust
+                          </FluentButton>
+                          <FluentButton
+                            type="button"
+                            variant="secondary"
+                            className="w-full text-xs !px-2"
+                            onClick={() => resetSetupState()}
+                          >
+                            Reset
+                          </FluentButton>
+                          <FluentButton
+                            type="button"
+                            variant="primary"
+                            className="w-full flex items-center justify-center gap-1.5 text-xs !px-2"
+                            onClick={() => void runSetup()}
+                          >
+                            <RotateCw className="w-3.5 h-3.5" />
+                            <span>Retry</span>
+                          </FluentButton>
+                        </div>
                       </div>
                     </div>
                   )}
