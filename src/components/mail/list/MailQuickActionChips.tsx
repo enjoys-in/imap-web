@@ -33,7 +33,7 @@ function QuickChip({ label, icon: Icon, title, onRun }: QuickChipProps) {
       title={title}
       onClick={(event) => void run(event)}
       onDoubleClick={(event) => event.stopPropagation()}
-      className="animate-in fade-in shrink-0 inline-flex items-center gap-1 h-5 px-1.5 rounded border border-accent/40 bg-accent/10 hover:bg-accent/20 text-accent-fg text-[0.6875rem] font-semibold cursor-pointer"
+      className="relative z-20 animate-in fade-in shrink-0 inline-flex items-center gap-1 h-5 px-1.5 rounded border border-accent/40 bg-[color-mix(in_srgb,var(--accent)_12%,var(--bg-base))] hover:border-accent text-accent-fg text-[0.6875rem] font-semibold cursor-pointer"
     >
       <Current className={state === 'busy' ? 'w-3 h-3 animate-spin' : 'w-3 h-3'} />
       <span>{label}</span>

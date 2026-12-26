@@ -40,8 +40,8 @@ export function MailListItemWideRow({ email, senderText, dateFormatted, hasThrea
         >
           {email.subject || '(No subject)'}
         </span>
-        <MailCategoryChips email={email} />
         <MailQuickActionChips email={email} />
+        <MailCategoryChips email={email} />
         <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate">{email.preview}</span>
         {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400 shrink-0 ml-auto" />}
       </div>

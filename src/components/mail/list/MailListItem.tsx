@@ -160,8 +160,8 @@ export const MailListItem = React.memo(function MailListItem({
                 )}>
                   {senderProminence === 'senderFirst' ? email.subject : senderText}
                 </span>
-                <MailCategoryChips email={email} />
                 <MailQuickActionChips email={email} />
+                <MailCategoryChips email={email} />
               </div>
 
               {effectivePreviewLines > 0 && (
