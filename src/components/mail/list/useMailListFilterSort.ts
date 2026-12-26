@@ -8,6 +8,7 @@ import { classifyEmail } from '@/lib/mailClassifier';
 import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { inLocalSearchScope } from '@/lib/search/searchScope';
+import { useServerSortedEmails } from './useServerSortedEmails';
 
 export function useMailListFilterSort(activeFolderId?: string) {
   const localEmails = useMailStore((s) => s.localEmails);
@@ -18,12 +19,15 @@ export function useMailListFilterSort(activeFolderId?: string) {
   const sortDirection = useMailStore((s) => s.sortDirection);
   const splitTab = useInboxWorkflowStore((s) => s.splitTab);
   const senderOverrides = useInboxWorkflowStore((s) => s.senderOverrides);
+  // Non-date sorts come from the server so they cover the whole folder.
+  const serverSorted = useServerSortedEmails(activeFolderId, sortField, sortDirection);
   const scopePrefs = useGeneralSettingsStore(
     useShallow((s) => ({ searchScope: s.searchScope, includeDeletedInSearch: s.includeDeletedInSearch }))
   );
 
   const filteredEmails = useMemo(() => {
-    const list = serverSearchResults !== null ? serverSearchResults : localEmails;
+    const useServerOrder = serverSearchResults === null && serverSorted !== null && !searchQuery.trim();
+    const list = serverSearchResults !== null ? serverSearchResults : useServerOrder ? serverSorted : localEmails;
     const filter = parseEmailSearchQuery(searchQuery);
 
     const isSearching = Boolean(searchQuery.trim());
@@ -42,6 +46,9 @@ export function useMailListFilterSort(activeFolderId?: string) {
       if (filterTab === 'attachments' && !e.hasAttachments) return false;
       return searchQuery.trim() ? matchesEmailFilter(e, filter) : true;
     });
+
+    // The server already sorted these (its order may differ in detail, e.g. by address).
+    if (useServerOrder) return filtered;
 
     // Sort: Default latest date first (top)
     return filtered.slice().sort((a, b) => {
@@ -65,7 +72,7 @@ export function useMailListFilterSort(activeFolderId?: string) {
       const timeB = new Date(b.date).getTime();
       return sortDirection === 'asc' ? timeA - timeB : timeB - timeA;
     });
-  }, [localEmails, serverSearchResults, activeFolderId, filterTab, searchQuery, sortField, sortDirection, splitTab, senderOverrides, scopePrefs]);
+  }, [localEmails, serverSearchResults, serverSorted, activeFolderId, filterTab, searchQuery, sortField, sortDirection, splitTab, senderOverrides, scopePrefs]);
 
   const pinnedEmails = useMemo(() => filteredEmails.filter((e) => e.isPinned), [filteredEmails]);
   const unpinnedEmails = useMemo(() => filteredEmails.filter((e) => !e.isPinned), [filteredEmails]);

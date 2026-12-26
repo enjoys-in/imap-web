@@ -11,6 +11,8 @@ import {
 } from '@/lib/idb/mailCacheDb';
 import { fetchAttachmentBlob } from '@/lib/offline/attachmentCache';
 
+export { getMessageSource, decodeMessageSource } from './messageSource';
+
 export interface SendEmailPayload {
   to: string | string[];
   cc?: string | string[];
@@ -50,16 +52,22 @@ export interface EmailSearchQuery {
   [key: string]: any;
 }
 
+/** Server-side sort for a listing (RFC 5256 SORT where the server has it). */
+export type ServerSortField = 'date' | 'arrival' | 'from' | 'subject' | 'size' | 'to';
+
 export async function getEmailsMetadata(
   folder: Pick<MailFolder, 'id' | 'fullName'>,
   accountId?: string,
   page = 1,
   limit = 25,
-  options: { stored?: boolean } = {}
+  options: { stored?: boolean; sort?: ServerSortField; order?: 'asc' | 'desc' } = {}
 ): Promise<MailMessageMetadata[]> {
+  const sorted = Boolean(options.sort && !(options.sort === 'date' && options.order !== 'asc'));
   const url = `/fetch-emails?folder=${encodeURIComponent(folder.fullName)}&page=${page}&limit=${limit}${
     accountId ? `&accountId=${encodeURIComponent(accountId)}` : ''
-  }${options.stored ? '&source=stored' : ''}`;
+  }${options.stored ? '&source=stored' : ''}${
+    sorted ? `&sort=${options.sort}&order=${options.order ?? 'desc'}` : ''
+  }`;
   const data = await apiClient.get<any>(url);
   const rawList: MailMessage[] = Array.isArray(data?.result)
     ? data.result
@@ -71,7 +79,8 @@ export async function getEmailsMetadata(
     ...meta,
     folderId: folder.id,
   }));
-  return list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  // A server-sorted page is already in the requested order.
+  return sorted ? list : list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
 /**
