@@ -19,6 +19,7 @@ interface CalendarNotificationState {
   dismissReminder: (id: string) => void;
   snoozeReminder: (id: string, minutes: number) => void;
   markAllRead: () => void;
+  dismissAll: () => void;
   triggerReminder: (data: {
     appointmentId: string;
     title: string;
@@ -53,6 +54,8 @@ export const useCalendarNotificationStore = create<CalendarNotificationState>((s
       reminders: s.reminders.map((r) => ({ ...r, isRead: true })),
     }));
   },
+
+  dismissAll: () => set({ reminders: [] }),
 
   triggerReminder: ({ appointmentId, title, timeStr, location, meetUrl }) => {
     if (!useGeneralSettingsStore.getState().calendarRemindersEnabled) return;

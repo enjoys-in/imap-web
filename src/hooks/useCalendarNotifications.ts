@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useCallback, useRef } from 'react';
-import { useCalendarNotificationStore } from '@/stores';
+import { useEventListener } from '@enjoys/react-api/events';
+import { APP_EVENTS, type AppEventMap } from '@/constants';
+import { useCalendarNotificationStore } from '@/stores/useCalendarNotificationStore';
 import { calendarApi } from '@/lib/api';
 import { subscribeCalendarEvents } from '@/lib/api/handlers/calendar';
-import { requestWebPushPermission } from '@/lib/notificationDispatcher';
-import { useNotificationCenterStore } from '@/stores/useNotificationCenterStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 const REMINDER_POLL_MS = 60_000;
@@ -74,13 +74,6 @@ export function useCalendarNotifications() {
             location: apt.location,
             meetUrl,
           });
-
-          useNotificationCenterStore.getState().addNotification({
-            title: `Upcoming: ${title}`,
-            detail: `${timeStr}${apt.location ? ` • ${apt.location}` : ''}`,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            type: 'calendar',
-          });
         }
       }
       return true;
@@ -88,6 +81,10 @@ export function useCalendarNotifications() {
       return false;
     }
   }, [triggerReminder]);
+
+  useEventListener<AppEventMap, typeof APP_EVENTS.CALENDAR_SYNCED>(APP_EVENTS.CALENDAR_SYNCED, () => {
+    if (remindersEnabled) void checkUpcomingMeetings();
+  });
 
   // Settings → Notifications → Calendar reminders: when off, no polling and no SSE re-checks.
   useEffect(() => {
@@ -119,18 +116,4 @@ export function useCalendarNotifications() {
       unsubscribeSSE();
     };
   }, [checkUpcomingMeetings, remindersEnabled]);
-
-  const requestPermission = useCallback(async () => {
-    return await requestWebPushPermission();
-  }, []);
-
-  const checkNow = useCallback(async () => {
-    if (!useGeneralSettingsStore.getState().calendarRemindersEnabled) return;
-    await checkUpcomingMeetings();
-  }, [checkUpcomingMeetings]);
-
-  return {
-    requestPermission,
-    checkNow,
-  };
 }

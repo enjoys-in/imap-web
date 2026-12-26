@@ -6,7 +6,6 @@ import { Menu, Send, Settings, Sun, Moon, RefreshCw } from '@/components/ui/icon
 import { useUiStore } from '@/stores';
 import { cn } from '@/lib/utils';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
-import { CalendarNotificationBell } from '@/components/notifications/CalendarNotificationBell';
 import { useSyncManager } from '@/hooks/useSyncManager';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
@@ -110,7 +109,6 @@ export function TopHeader() {
           )}
         </button>
 
-        <CalendarNotificationBell />
         <NotificationCenter />
 
         <Link
