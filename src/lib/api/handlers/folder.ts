@@ -40,6 +40,7 @@ export async function createFolder(
   const mailboxName = parentFolderId ? `${parentFolderId}/${name}` : name;
   const res = await apiClient.patch<any>('/handle-mailbox-events?type=create', {
     mailbox: mailboxName,
+    ...(parentFolderId ? { parent: parentFolderId, name } : {}),
   });
   return (
     res?.result || {
@@ -67,6 +68,7 @@ export async function renameFolder(
   await apiClient.patch('/handle-mailbox-events?type=rename', {
     mailbox: currentFullName || folderId,
     targetMailbox: newName,
+    name: newName,
   });
   return true;
 }
