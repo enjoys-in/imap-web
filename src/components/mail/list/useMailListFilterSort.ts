@@ -13,6 +13,7 @@ import { useServerSortedEmails } from './useServerSortedEmails';
 export function useMailListFilterSort(activeFolderId?: string) {
   const localEmails = useMailStore((s) => s.localEmails);
   const serverSearchResults = useMailStore((s) => s.serverSearchResults);
+  const serverSearchQuery = useMailStore((s) => s.serverSearchQuery);
   const searchQuery = useMailStore((s) => s.searchQuery);
   const filterTab = useMailStore((s) => s.filterTab);
   const sortField = useMailStore((s) => s.sortField);
@@ -31,6 +32,7 @@ export function useMailListFilterSort(activeFolderId?: string) {
     const filter = parseEmailSearchQuery(searchQuery);
 
     const isSearching = Boolean(searchQuery.trim());
+    const serverAnswered = serverSearchResults !== null && serverSearchQuery === searchQuery.trim();
     const filtered = list.filter((e) => {
       if (!serverSearchResults) {
         // While typing, loaded messages are filtered locally within the Settings > Search scope.
@@ -44,7 +46,13 @@ export function useMailListFilterSort(activeFolderId?: string) {
       if (filterTab === 'flagged' && !e.isFlagged) return false;
       if (filterTab === 'pinned' && !e.isPinned) return false;
       if (filterTab === 'attachments' && !e.hasAttachments) return false;
-      return searchQuery.trim() ? matchesEmailFilter(e, filter) : true;
+      if (!isSearching) return true;
+      if (serverAnswered) {
+        const pinnedOk = filter.isPinned === undefined || Boolean(e.isPinned) === filter.isPinned;
+        const domainOk = !filter.domain || matchesEmailFilter(e, { raw: filter.raw, domain: filter.domain, freeTerms: [] });
+        return pinnedOk && domainOk;
+      }
+      return matchesEmailFilter(e, filter);
     });
 
     // The server already sorted these (its order may differ in detail, e.g. by address).
@@ -72,7 +80,7 @@ export function useMailListFilterSort(activeFolderId?: string) {
       const timeB = new Date(b.date).getTime();
       return sortDirection === 'asc' ? timeA - timeB : timeB - timeA;
     });
-  }, [localEmails, serverSearchResults, serverSorted, activeFolderId, filterTab, searchQuery, sortField, sortDirection, splitTab, senderOverrides, scopePrefs]);
+  }, [localEmails, serverSearchResults, serverSearchQuery, serverSorted, activeFolderId, filterTab, searchQuery, sortField, sortDirection, splitTab, senderOverrides, scopePrefs]);
 
   const pinnedEmails = useMemo(() => filteredEmails.filter((e) => e.isPinned), [filteredEmails]);
   const unpinnedEmails = useMemo(() => filteredEmails.filter((e) => !e.isPinned), [filteredEmails]);
