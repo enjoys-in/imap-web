@@ -12,6 +12,10 @@ export enum EmailStreamEventType {
   MESSAGE_FLAGS = 'message:flags',
   QUOTA_UPDATE = 'quota:update',
   WARNING = 'warning',
+  SYNC_START = 'sync:start',
+  SYNC_FOLDER = 'sync:folder',
+  SYNC_COMPLETE = 'sync:complete',
+  JOB_STATUS = 'job:status',
 }
 
 // Alias for convenience
@@ -63,6 +67,40 @@ export interface MessageFlagsEventPayload extends FolderTotalsPayload {
   flags: string[];
 }
 
+/** GET /sync-all progress. */
+export interface SyncStartEventPayload {
+  folders: number;
+}
+
+export interface SyncFolderEventPayload {
+  path: string;
+  index: number;
+  total: number;
+  newCount: number;
+  storedCount?: number;
+  removedCount?: number;
+  totalCount?: number;
+  unreadCount?: number;
+}
+
+export interface SyncCompleteEventPayload {
+  folders: number;
+  newMessages: number;
+  mailboxes?: unknown[];
+  quota?: StorageQuotaInfo | null;
+}
+
+/** A background job you started (delete all, move all, mark all, empty folder). */
+export interface JobStatusEventPayload {
+  id: string;
+  type: string;
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  error: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+}
+
 export interface ConnectedEventPayload {
   email: string;
   time: string;
@@ -74,7 +112,11 @@ export interface EmailStreamHandlers {
   onMailboxExpunge?: (data: MailboxExpungeEventPayload) => void;
   onMessageFlags?: (data: MessageFlagsEventPayload) => void;
   onQuotaUpdate?: (data: QuotaUpdateEventPayload) => void;
-  onWarning?: (data: { message: string }) => void;
+  onWarning?: (data: { message: string; retry?: boolean; retryAfterMs?: number }) => void;
+  onSyncStart?: (data: SyncStartEventPayload) => void;
+  onSyncFolder?: (data: SyncFolderEventPayload) => void;
+  onSyncComplete?: (data: SyncCompleteEventPayload) => void;
+  onJobStatus?: (data: JobStatusEventPayload) => void;
   onError?: (err: Event) => void;
   onEvent?: (eventType: EmailStreamEventType, data: any) => void;
 }
@@ -122,6 +164,10 @@ export function subscribeToEmailStream(handlers: EmailStreamHandlers): () => voi
   registerListener(EmailStreamEventType.MESSAGE_FLAGS, handlers.onMessageFlags);
   registerListener(EmailStreamEventType.QUOTA_UPDATE, handlers.onQuotaUpdate);
   registerListener(EmailStreamEventType.WARNING, handlers.onWarning);
+  registerListener(EmailStreamEventType.SYNC_START, handlers.onSyncStart);
+  registerListener(EmailStreamEventType.SYNC_FOLDER, handlers.onSyncFolder);
+  registerListener(EmailStreamEventType.SYNC_COMPLETE, handlers.onSyncComplete);
+  registerListener(EmailStreamEventType.JOB_STATUS, handlers.onJobStatus);
 
   eventSource.onerror = (err) => {
     handlers.onError?.(err);

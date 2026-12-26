@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 const STATUS_CLASS: Record<ImapJobInfo['status'], string> = {
   completed: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  processing: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   running: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
   queued: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
   failed: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',

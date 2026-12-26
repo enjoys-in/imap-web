@@ -3,7 +3,8 @@ import { apiClient } from '../client';
 export interface ImapJobInfo {
   id: string;
   type: string;
-  status: 'queued' | 'running' | 'completed' | 'failed';
+  /** The server reports 'processing' while a job runs ('running' kept for older servers). */
+  status: 'queued' | 'processing' | 'running' | 'completed' | 'failed';
   result?: any;
   error?: string;
   createdAt: string;

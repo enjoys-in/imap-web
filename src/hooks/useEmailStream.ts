@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useEventListener, useReactEvent } from '@enjoys/react-api/events';
+import { useToastStore } from '@/stores/useToastStore';
 import {
   EmailStreamEventType,
   subscribeToEmailStream,
@@ -11,6 +12,10 @@ import {
   type MessageFlagsEventPayload,
   type QuotaUpdateEventPayload,
   type EmailStreamHandlers,
+  type SyncStartEventPayload,
+  type SyncFolderEventPayload,
+  type SyncCompleteEventPayload,
+  type JobStatusEventPayload,
 } from '@/lib/api';
 
 /**
@@ -22,8 +27,34 @@ export type AirSendEventMap = {
   [EmailStreamEventType.MAILBOX_EXPUNGE]: MailboxExpungeEventPayload;
   [EmailStreamEventType.MESSAGE_FLAGS]: MessageFlagsEventPayload;
   [EmailStreamEventType.QUOTA_UPDATE]: QuotaUpdateEventPayload;
-  [EmailStreamEventType.WARNING]: { message: string };
+  [EmailStreamEventType.WARNING]: { message: string; retry?: boolean; retryAfterMs?: number };
+  [EmailStreamEventType.SYNC_START]: SyncStartEventPayload;
+  [EmailStreamEventType.SYNC_FOLDER]: SyncFolderEventPayload;
+  [EmailStreamEventType.SYNC_COMPLETE]: SyncCompleteEventPayload;
+  [EmailStreamEventType.JOB_STATUS]: JobStatusEventPayload;
 };
+
+const JOB_LABELS: Record<string, string> = {
+  'imap:delete_messages': 'Delete',
+  'imap:delete_all_messages': 'Empty folder',
+  'imap:move_all_messages': 'Move all',
+  'imap:mark_all_read': 'Mark all as read',
+  'imap:mark_all_unread': 'Mark all as unread',
+  'imap:global_sync': 'Full sync',
+  'imap:expunge_mailbox': 'Clean up folder',
+  'imap:bulk_flag_update': 'Update flags',
+};
+
+/** Tells the user how a background job they started ended. */
+function announceJob(job: JobStatusEventPayload): void {
+  if (job.status !== 'completed' && job.status !== 'failed') return;
+  const label = JOB_LABELS[job.type] ?? 'Background task';
+  useToastStore.getState().addToast(
+    job.status === 'completed'
+      ? { title: `${label} finished`, description: 'The server has finished the task.', type: 'success' }
+      : { title: `${label} failed`, description: job.error || 'The server could not finish the task.', type: 'error' }
+  );
+}
 
 /**
  * Custom hook to listen to typed AirSend email events anywhere in the app
@@ -71,6 +102,18 @@ export function useEmailStream(callbacks?: EmailStreamHandlers): void {
   const { emit: emitWarning } = useReactEvent<AirSendEventMap, EmailStreamEventType.WARNING>(
     EmailStreamEventType.WARNING
   );
+  const { emit: emitSyncStart } = useReactEvent<AirSendEventMap, EmailStreamEventType.SYNC_START>(
+    EmailStreamEventType.SYNC_START
+  );
+  const { emit: emitSyncFolder } = useReactEvent<AirSendEventMap, EmailStreamEventType.SYNC_FOLDER>(
+    EmailStreamEventType.SYNC_FOLDER
+  );
+  const { emit: emitSyncComplete } = useReactEvent<AirSendEventMap, EmailStreamEventType.SYNC_COMPLETE>(
+    EmailStreamEventType.SYNC_COMPLETE
+  );
+  const { emit: emitJobStatus } = useReactEvent<AirSendEventMap, EmailStreamEventType.JOB_STATUS>(
+    EmailStreamEventType.JOB_STATUS
+  );
 
   const callbacksRef = useRef(callbacks);
   callbacksRef.current = callbacks;
@@ -101,6 +144,23 @@ export function useEmailStream(callbacks?: EmailStreamHandlers): void {
         emitWarning(data);
         callbacksRef.current?.onWarning?.(data);
       },
+      onSyncStart: (data) => {
+        emitSyncStart(data);
+        callbacksRef.current?.onSyncStart?.(data);
+      },
+      onSyncFolder: (data) => {
+        emitSyncFolder(data);
+        callbacksRef.current?.onSyncFolder?.(data);
+      },
+      onSyncComplete: (data) => {
+        emitSyncComplete(data);
+        callbacksRef.current?.onSyncComplete?.(data);
+      },
+      onJobStatus: (data) => {
+        emitJobStatus(data);
+        announceJob(data);
+        callbacksRef.current?.onJobStatus?.(data);
+      },
       onError: (err) => {
         callbacksRef.current?.onError?.(err);
       },
@@ -116,5 +176,9 @@ export function useEmailStream(callbacks?: EmailStreamHandlers): void {
     emitMessageFlags,
     emitQuotaUpdate,
     emitWarning,
+    emitSyncStart,
+    emitSyncFolder,
+    emitSyncComplete,
+    emitJobStatus,
   ]);
 }
