@@ -30,6 +30,8 @@ interface UnifiedInboxState {
   reloadAccount: (email: string) => Promise<void>;
   /** The next page of every account that has older messages. */
   loadOlder: () => Promise<void>;
+  patchMessage: (rowKey: string, change: Partial<UnifiedMessage>) => void;
+  removeMessage: (rowKey: string) => void;
 }
 
 let generation = 0;
@@ -100,8 +102,24 @@ export const useUnifiedInboxStore = create<UnifiedInboxState>((set, get) => {
     }
   }
 
+  const editMessages = (rowKey: string, edit: (message: UnifiedMessage) => UnifiedMessage[]) =>
+    set((s) => ({
+      accounts: s.accounts.map((account) => {
+        const before = account.messages.find((m) => m.rowKey === rowKey);
+        if (!before) return account;
+        const messages = account.messages.flatMap((m) => (m.rowKey === rowKey ? edit(m) : [m]));
+        const after = messages.find((m) => m.rowKey === rowKey);
+        const unreadDelta = Number(after ? !after.isRead : false) - Number(!before.isRead);
+        const inbox = account.inbox && { ...account.inbox, unreadCount: Math.max(0, account.inbox.unreadCount + unreadDelta) };
+        return { ...account, messages, inbox };
+      }),
+    }));
+
   return {
     accounts: [],
+
+    patchMessage: (rowKey, change) => editMessages(rowKey, (message) => [{ ...message, ...change }]),
+    removeMessage: (rowKey) => editMessages(rowKey, () => []),
 
     loadInboxes: async (options = {}) => {
       const run = ++generation;

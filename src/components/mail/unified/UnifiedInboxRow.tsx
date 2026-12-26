@@ -10,10 +10,11 @@ import { cn } from '@/lib/utils';
 interface UnifiedInboxRowProps {
   message: UnifiedMessage;
   onOpen: (message: UnifiedMessage) => void;
+  onContextMenu: (event: React.MouseEvent, message: UnifiedMessage) => void;
 }
 
 /** One message in All Inboxes, with a chip naming the account it came to. */
-export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, onOpen }: UnifiedInboxRowProps) {
+export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, onOpen, onContextMenu }: UnifiedInboxRowProps) {
   const isCompact = useGeneralSettingsStore((s) => s.density === 'compact');
   const dateDisplayFormat = useGeneralSettingsStore((s) => s.dateDisplayFormat || 'relative');
   const unread = !message.isRead;
@@ -22,6 +23,7 @@ export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, on
     <button
       type="button"
       onClick={() => onOpen(message)}
+      onContextMenu={(event) => onContextMenu(event, message)}
       className={cn(
         'w-full text-left flex gap-2.5 border-b border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer',
         isCompact ? 'px-2.5 py-2' : 'px-3 py-2.5',
