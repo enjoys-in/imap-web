@@ -19,7 +19,7 @@ export function SettingsCard({ title, description, icon: Icon, actions, classNam
     <section
       data-ui="appearance-card"
       className={cn(
-        'p-5 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-[#1c1c1c] shadow-xs space-y-4',
+        'p-5 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-surface shadow-xs space-y-4',
         className
       )}
     >
@@ -28,11 +28,11 @@ export function SettingsCard({ title, description, icon: Icon, actions, classNam
           <div className="min-w-0">
             {title && (
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                {Icon && <Icon className="w-4 h-4 text-[#0078d4]" />}
+                {Icon && <Icon className="w-4 h-4 text-accent-fg" />}
                 <span>{title}</span>
               </h3>
             )}
-            {description && <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">{description}</p>}
+            {description && <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">{description}</p>}
           </div>
           {actions && <div className="shrink-0 flex items-center gap-2">{actions}</div>}
         </div>

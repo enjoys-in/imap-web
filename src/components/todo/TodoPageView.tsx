@@ -33,14 +33,14 @@ export function TodoPageView() {
   const categories = [
     { id: 'my-day', label: 'My Day', icon: Sun, color: 'text-amber-500' },
     { id: 'important', label: 'Important', icon: Star, color: 'text-rose-500' },
-    { id: 'all', label: 'Tasks', icon: CheckSquare, color: 'text-blue-500' },
+    { id: 'all', label: 'Tasks', icon: CheckSquare, color: 'text-accent-fg' },
     { id: 'completed', label: 'Completed', icon: Check, color: 'text-emerald-500' },
   ];
 
   return (
-    <div className="flex-1 flex h-full overflow-hidden bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-100 transition-colors">
+    <div className="flex-1 flex h-full overflow-hidden bg-white dark:bg-surface text-neutral-800 dark:text-neutral-100 transition-colors">
       {/* Todo Lists Sidebar */}
-      <div className="w-64 border-r border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#161616] p-3 flex flex-col gap-1 shrink-0">
+      <div className="w-64 border-r border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-surface p-3 flex flex-col gap-1 shrink-0">
         <h2 className="text-sm font-bold text-neutral-900 dark:text-white px-3 py-2">To Do</h2>
         {categories.map(({ id, label, icon: Icon, color }) => {
           const isActive = activeCategory === id;
@@ -52,8 +52,8 @@ export function TodoPageView() {
               className={cn(
                 'flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors',
                 isActive
-                  ? 'bg-white dark:bg-[#252525] text-neutral-900 dark:text-white shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800'
+                  ? 'bg-white dark:bg-elevated text-neutral-900 dark:text-white shadow-xs font-semibold'
+                  : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover'
               )}
             >
               <Icon className={cn('w-4 h-4', color)} />
@@ -74,8 +74,8 @@ export function TodoPageView() {
 
         {/* Add Task Box */}
         <form onSubmit={handleAdd} className="mb-4">
-          <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#202020] focus-within:border-[#0078d4] focus-within:bg-white dark:focus-within:bg-[#181818] transition-colors shadow-2xs">
-            <Plus className="w-4 h-4 text-[#0078d4]" />
+          <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-elevated focus-within:border-accent focus-within:bg-white dark:focus-within:bg-[#181818] transition-colors shadow-2xs">
+            <Plus className="w-4 h-4 text-accent-fg" />
             <input
               type="text"
               value={newTitle}
@@ -86,7 +86,7 @@ export function TodoPageView() {
             <button
               type="submit"
               disabled={!newTitle.trim()}
-              className="px-3 py-1 bg-[#0078d4] disabled:opacity-40 hover:bg-[#106ebe] text-white rounded text-xs font-semibold cursor-pointer transition-colors"
+              className="px-3 py-1 bg-accent disabled:opacity-40 hover:bg-accent-hover text-white rounded text-xs font-semibold cursor-pointer transition-colors"
             >
               Add
             </button>
@@ -98,7 +98,7 @@ export function TodoPageView() {
           {filtered.map((todo) => (
             <div
               key={todo.id}
-              className="group flex items-center justify-between p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:border-[#0078d4] transition-colors shadow-2xs"
+              className="group flex items-center justify-between p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-elevated hover:border-accent transition-colors shadow-2xs"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <button
@@ -107,8 +107,8 @@ export function TodoPageView() {
                   className={cn(
                     'w-5 h-5 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors',
                     todo.completed
-                      ? 'bg-[#0078d4] border-[#0078d4] text-white'
-                      : 'border-neutral-400 dark:border-neutral-600 hover:border-[#0078d4]'
+                      ? 'bg-accent border-accent text-white'
+                      : 'border-neutral-400 dark:border-neutral-600 hover:border-accent'
                   )}
                 >
                   {todo.completed && <Check className="w-3 h-3 stroke-[3]" />}
@@ -131,7 +131,7 @@ export function TodoPageView() {
                   value={todo.dueDate || ''}
                   onChange={(e) => updateTodoDueDate(todo.id, e.target.value || undefined)}
                   title="Schedule due date (syncs to Calendar)"
-                  className="h-6 px-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-transparent text-[10px] text-neutral-500 cursor-pointer"
+                  className="h-6 px-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-transparent text-[0.625rem] text-neutral-500 cursor-pointer"
                 />
                 <button
                   type="button"

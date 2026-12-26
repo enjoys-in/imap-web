@@ -31,21 +31,21 @@ export function ReadingPanePhishingBanner({ emailId, bodyHtml }: ReadingPanePhis
               <span className="font-bold text-red-900 dark:text-red-200">
                 Security Warning: Deceptive Link Detected
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+              <span className="text-[0.625rem] font-bold px-1.5 py-0.2 rounded-full bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
                 Phishing Risk
               </span>
             </div>
 
-            <p className="text-[11px] text-neutral-700 dark:text-neutral-300">
+            <p className="text-[0.6875rem] text-neutral-700 dark:text-neutral-300">
               {suspicious.reason}
             </p>
 
-            <div className="p-2 rounded bg-white/80 dark:bg-neutral-800/80 border border-red-200/60 dark:border-red-900/40 text-[11px] font-mono break-all text-neutral-800 dark:text-neutral-200">
+            <div className="p-2 rounded bg-white/80 dark:bg-neutral-800/80 border border-red-200/60 dark:border-red-900/40 text-[0.6875rem] font-mono break-all text-neutral-800 dark:text-neutral-200">
               <span className="text-neutral-400 font-sans">Destination: </span>
               {suspicious.actualUrl}
             </div>
 
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+            <p className="text-[0.625rem] text-neutral-500 dark:text-neutral-400">
               Never enter account passwords or personal payment information on unverified sites.
             </p>
           </div>

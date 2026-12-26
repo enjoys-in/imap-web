@@ -44,14 +44,14 @@ export default function MailOAuthReturnPage() {
             <button
               type="button"
               onClick={() => router.replace(ROUTES.LOGIN)}
-              className="mt-2 inline-flex h-9 items-center rounded-xl bg-[#0078d4] px-4 text-sm font-medium text-white hover:bg-[#106ebe]"
+              className="mt-2 inline-flex h-9 items-center rounded-xl bg-accent px-4 text-sm font-medium text-white hover:bg-accent-hover"
             >
               Back to sign in
             </button>
           </>
         ) : (
           <>
-            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[#0078d4] border-t-transparent" />
+            <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
             <p className="text-sm text-gray-600 dark:text-gray-400">Signing you in…</p>
           </>
         )}

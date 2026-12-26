@@ -35,11 +35,11 @@ function NotificationPreview({ buttons, dark }: { buttons: NotificationActionTyp
     <div
       className={cn(
         'max-w-sm rounded-lg border p-3 shadow-md',
-        dark ? 'bg-[#2b2b2b] border-neutral-700 text-white' : 'bg-white dark:bg-[#202020] border-neutral-200 dark:border-neutral-700'
+        dark ? 'bg-[#2b2b2b] border-neutral-700 text-white' : 'bg-white dark:bg-elevated border-neutral-200 dark:border-neutral-700'
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="w-8 h-8 rounded-full bg-[#0078d4]/15 text-[#0078d4] flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-full bg-accent/15 text-accent-fg flex items-center justify-center shrink-0">
           <Mail className="w-4 h-4" />
         </span>
         <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
@@ -51,7 +51,7 @@ function NotificationPreview({ buttons, dark }: { buttons: NotificationActionTyp
         {buttons.map((id) => (
           <span
             key={id}
-            className="flex-1 text-center text-[11px] font-semibold py-1 rounded border border-neutral-300 dark:border-neutral-600"
+            className="flex-1 text-center text-[0.6875rem] font-semibold py-1 rounded border border-neutral-300 dark:border-neutral-600"
           >
             {NOTIFICATION_ACTION_OPTIONS.find((o) => o.value === id)?.label ?? id}
           </span>
@@ -83,7 +83,7 @@ export function NotificationButtonsSection({ channel }: { channel: keyof typeof 
       icon={config.icon}
       description={config.description}
       actions={
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#0078d4]/10 text-[#0078d4]">
+        <span className="text-[0.6875rem] font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent-fg">
           {buttons.length} of {MAX_NOTIFICATION_BUTTONS}
         </span>
       }

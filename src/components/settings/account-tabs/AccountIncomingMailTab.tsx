@@ -114,7 +114,7 @@ export function AccountIncomingMailTab({ settings, onChange }: AccountIncomingMa
           </div>
         </SettingsField>
         {fileError && (
-          <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+          <p role="alert" className="text-[0.6875rem] text-red-600 dark:text-red-400">
             {fileError}
           </p>
         )}

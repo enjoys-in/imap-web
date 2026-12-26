@@ -102,8 +102,8 @@ export function ComposeEmojiMenu({ onSelect, className }: ComposeEmojiMenuProps)
         type="button"
         onClick={handleToggle}
         className={cn(
-          'p-1 hover:bg-neutral-200 dark:hover:bg-[#383838] rounded text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-0.5 shrink-0 cursor-pointer',
-          isOpen && 'bg-neutral-200 dark:bg-[#383838]',
+          'p-1 hover:bg-neutral-200 dark:hover:bg-hover rounded text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-0.5 shrink-0 cursor-pointer',
+          isOpen && 'bg-neutral-200 dark:bg-hover',
           className
         )}
         title="Insert emoji"
@@ -117,7 +117,7 @@ export function ComposeEmojiMenu({ onSelect, className }: ComposeEmojiMenuProps)
         <div
           ref={popoverRef}
           style={{ position: 'fixed', top: position.top, left: position.left, width: PICKER_WIDTH, minHeight: PICKER_HEIGHT }}
-          className="z-50 rounded-lg shadow-2xl border border-neutral-200 dark:border-neutral-700 overflow-hidden bg-white dark:bg-[#1f1f1f] select-text"
+          className="z-50 rounded-lg shadow-2xl border border-neutral-200 dark:border-neutral-700 overflow-hidden bg-white dark:bg-canvas select-text"
         >
           <div ref={hostRef} />
         </div>

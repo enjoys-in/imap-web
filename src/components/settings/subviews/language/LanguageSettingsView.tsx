@@ -78,7 +78,7 @@ export function LanguageSettingsView() {
           />
         </SettingsField>
         <SettingsField label="Preview" description="How a message received now and one from last year will look.">
-          <div className="text-right text-[11px] text-neutral-600 dark:text-neutral-300 space-y-0.5">
+          <div className="text-right text-[0.6875rem] text-neutral-600 dark:text-neutral-300 space-y-0.5">
             <div className="font-mono">{formatFullDateTime(samples.now, prefs)}</div>
             <div className="font-mono">{formatDisplayDate(samples.old, 'relative', prefs)}</div>
           </div>

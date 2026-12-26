@@ -30,7 +30,7 @@ export function ReadingPaneLayoutGrid({
             <div
               className={cn(
                 'w-full aspect-[4/3] rounded-lg p-1.5 flex flex-col gap-1 transition-all bg-neutral-900 border border-neutral-700 shadow-sm overflow-hidden',
-                isSelected ? 'border-2 border-[#0078d4] ring-2 ring-[#0078d4]/40 bg-[#161616]' : 'group-hover:border-neutral-500'
+                isSelected ? 'border-2 border-accent ring-2 ring-accent/40 bg-[#161616]' : 'group-hover:border-neutral-500'
               )}
             >
               <div className="h-2 w-full bg-neutral-700/80 rounded-xs shrink-0" />
@@ -39,20 +39,20 @@ export function ReadingPaneLayoutGrid({
                 {opt.id === 'right' && (
                   <>
                     <div className="w-1/3 h-full bg-neutral-800 rounded-xs shrink-0" />
-                    <div className="flex-1 h-full bg-[#0078d4] rounded-xs" />
+                    <div className="flex-1 h-full bg-accent rounded-xs" />
                   </>
                 )}
                 {opt.id === 'bottom' && (
                   <div className="flex-1 flex flex-col gap-1 h-full min-h-0">
                     <div className="flex-1 bg-neutral-800 rounded-xs" />
-                    <div className="h-1/2 bg-[#0078d4] rounded-xs shrink-0" />
+                    <div className="h-1/2 bg-accent rounded-xs shrink-0" />
                   </div>
                 )}
-                {opt.id === 'fillScreen' && <div className="flex-1 h-full bg-[#0078d4] rounded-xs" />}
+                {opt.id === 'fillScreen' && <div className="flex-1 h-full bg-accent rounded-xs" />}
                 {opt.id === 'popoutOnly' && (
                   <>
                     <div className="flex-1 h-full bg-neutral-800 rounded-xs" />
-                    <div className="absolute inset-x-3 inset-y-2.5 bg-[#0078d4] rounded border border-white/50 shadow-md flex items-center justify-center">
+                    <div className="absolute inset-x-3 inset-y-2.5 bg-accent rounded border border-white/50 shadow-md flex items-center justify-center">
                       <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
                     </div>
                   </>
@@ -62,7 +62,7 @@ export function ReadingPaneLayoutGrid({
             <span
               className={cn(
                 'text-xs transition-colors',
-                isSelected ? 'font-bold text-[#0078d4] dark:text-blue-400' : 'text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white'
+                isSelected ? 'font-bold text-accent-fg dark:text-accent-fg' : 'text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white'
               )}
             >
               {opt.label}

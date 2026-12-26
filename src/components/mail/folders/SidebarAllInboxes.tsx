@@ -42,13 +42,13 @@ export function SidebarAllInboxes({ compact = false }: SidebarAllInboxesProps) {
         compact ? 'justify-center p-2' : 'px-2 py-1.5',
         isOpen
           ? 'bg-[#dbeafa] dark:bg-[#26384d] text-neutral-900 dark:text-white font-semibold'
-          : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800'
+          : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-hover'
       )}
     >
-      <Layers className="w-4 h-4 shrink-0 text-[#0078d4]" />
+      <Layers className="w-4 h-4 shrink-0 text-accent-fg" />
       {!compact && <span className="truncate">All Inboxes</span>}
       {unread > 0 && (
-        <span className={cn('text-xs font-semibold text-[#0078d4] dark:text-[#4da3ff]', compact ? 'sr-only' : 'ml-auto')}>
+        <span className={cn('text-xs font-semibold text-accent-fg dark:text-accent-fg', compact ? 'sr-only' : 'ml-auto')}>
           {unread}
         </span>
       )}

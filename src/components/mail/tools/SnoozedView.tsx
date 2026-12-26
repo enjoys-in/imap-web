@@ -42,7 +42,7 @@ export function SnoozedView() {
             }
           >
             {editing === key && (
-              <div className="rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#222222] py-1">
+              <div className="rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated py-1">
                 <SnoozeOptions
                   dense
                   onPick={(next) => {

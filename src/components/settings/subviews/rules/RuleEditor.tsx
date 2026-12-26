@@ -45,7 +45,7 @@ export function RuleEditor({ title, initial, folders, scopes, onSave, onCancel }
   };
 
   return (
-    <SettingsCard title={title} className="border-[#0078d4]">
+    <SettingsCard title={title} className="border-accent">
       <SettingsField label="Name" stacked>
         <input
           type="text"
@@ -141,7 +141,7 @@ export function RuleEditor({ title, initial, folders, scopes, onSave, onCancel }
         <button
           type="button"
           onClick={handleSave}
-          className="h-8 px-4 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded cursor-pointer shadow-xs"
+          className="h-8 px-4 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded cursor-pointer shadow-xs"
         >
           Save rule
         </button>

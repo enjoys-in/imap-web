@@ -68,14 +68,14 @@ export function VipSendersCard({ draft, setField }: NotificationCardProps) {
         </form>
 
         {starred.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <div className="flex flex-wrap items-center gap-1.5 text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
             <span>Starred contacts:</span>
             {starred.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 onClick={() => add(c.email)}
-                className="px-2 py-0.5 rounded-full border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] hover:text-[#0078d4] cursor-pointer"
+                className="px-2 py-0.5 rounded-full border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-accent hover:text-accent-fg cursor-pointer"
               >
                 + {c.name || c.email}
               </button>
@@ -84,13 +84,13 @@ export function VipSendersCard({ draft, setField }: NotificationCardProps) {
         )}
 
         {vips.length === 0 ? (
-          <p className="text-[11px] text-neutral-400">No VIP senders yet.</p>
+          <p className="text-[0.6875rem] text-neutral-400">No VIP senders yet.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {vips.map((address) => (
               <span
                 key={address}
-                className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-[#0078d4]/10 text-[11px] text-neutral-800 dark:text-neutral-200"
+                className="inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-accent/10 text-[0.6875rem] text-neutral-800 dark:text-neutral-200"
               >
                 <Star className="w-3 h-3 text-amber-500" />
                 <span>{address}</span>

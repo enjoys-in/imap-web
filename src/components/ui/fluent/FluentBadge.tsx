@@ -17,7 +17,7 @@ export interface FluentBadgeProps {
  */
 export function FluentBadge({ icon, label, sub, variant = 'info', trailing, className }: FluentBadgeProps) {
   const variantStyles = {
-    info: 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-200/80 dark:border-blue-900/60 text-blue-900 dark:text-blue-300',
+    info: 'bg-accent/10 dark:bg-accent/20 border-accent/40 dark:border-accent/40 text-blue-900 dark:text-accent-fg',
     success: 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200/80 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-300',
     warning: 'bg-amber-50/80 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-900/60 text-amber-900 dark:text-amber-300',
   };
@@ -33,7 +33,7 @@ export function FluentBadge({ icon, label, sub, variant = 'info', trailing, clas
       {icon && <span className="shrink-0">{icon}</span>}
       <div className="flex-1">
         <span className="font-semibold block">{label}</span>
-        {sub && <span className="opacity-75 block text-[11px] mt-0.5">{sub}</span>}
+        {sub && <span className="opacity-75 block text-[0.6875rem] mt-0.5">{sub}</span>}
       </div>
       {trailing && <span className="shrink-0">{trailing}</span>}
     </div>

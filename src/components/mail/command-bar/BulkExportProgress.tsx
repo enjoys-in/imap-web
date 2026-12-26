@@ -25,7 +25,7 @@ export function BulkExportProgress() {
       className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[9980] w-[min(360px,calc(100vw-2rem))] bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl p-3 text-xs"
     >
       <div className="flex items-center gap-2">
-        <Download className="w-4 h-4 text-[#0078d4] shrink-0 animate-pulse" />
+        <Download className="w-4 h-4 text-accent-fg shrink-0 animate-pulse" />
         <div className="flex-1 min-w-0">
           <div className="font-semibold truncate">
             Exporting {job.label} as .{job.format}
@@ -45,7 +45,7 @@ export function BulkExportProgress() {
       </div>
       <div className="mt-2 h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden">
         <div
-          className="h-full bg-[#0078d4] transition-[width] duration-200"
+          className="h-full bg-accent transition-[width] duration-200"
           style={{ width: job.phase === 'listing' ? '8%' : `${percent}%` }}
         />
       </div>

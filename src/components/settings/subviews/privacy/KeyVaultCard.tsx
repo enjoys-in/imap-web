@@ -60,12 +60,12 @@ export function KeyVaultCard() {
           value={armored}
           onChange={(e) => setArmored(e.target.value)}
           placeholder="-----BEGIN PGP PUBLIC KEY BLOCK----- or -----BEGIN CERTIFICATE-----"
-          className={cn(SETTINGS_INPUT_CLASS, 'w-full h-auto p-2 font-mono text-[10px]')}
+          className={cn(SETTINGS_INPUT_CLASS, 'w-full h-auto p-2 font-mono text-[0.625rem]')}
         />
         <button
           type="button"
           onClick={() => void handleImport()}
-          className="h-8 px-3 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          className="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Import key</span>
@@ -79,11 +79,11 @@ export function KeyVaultCard() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold truncate">{k.email}</span>
-                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <span className="text-[0.625rem] uppercase px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-semibold">
                     {k.type}
                   </span>
                 </div>
-                <div className="font-mono text-[10px] text-neutral-400 truncate mt-0.5">SHA-256: {k.fingerprint}</div>
+                <div className="font-mono text-[0.625rem] text-neutral-400 truncate mt-0.5">SHA-256: {k.fingerprint}</div>
               </div>
               <button
                 type="button"

@@ -15,7 +15,7 @@ export function OfflineBanner() {
         <WifiOff className="w-3.5 h-3.5 shrink-0" />
         <span>Working Offline — You are disconnected from the network.</span>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] bg-black/15 px-2 py-0.5 rounded-full">
+      <div className="flex items-center gap-1.5 text-[0.6875rem] bg-black/15 px-2 py-0.5 rounded-full">
         <Database className="w-3 h-3" />
         <span>IndexedDB Cache: {cachedEmailsCount} messages available</span>
       </div>

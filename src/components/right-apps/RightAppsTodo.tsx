@@ -33,8 +33,8 @@ export function RightAppsTodo() {
     <div className="flex-1 flex flex-col h-full overflow-hidden text-xs text-neutral-800 dark:text-neutral-200">
       {/* Quick Add Form */}
       <form onSubmit={handleAdd} className="p-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40">
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] focus-within:border-[#0078d4] transition-colors">
-          <Plus className="w-3.5 h-3.5 text-[#0078d4] shrink-0" />
+        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-surface focus-within:border-accent transition-colors">
+          <Plus className="w-3.5 h-3.5 text-accent-fg shrink-0" />
           <input
             type="text"
             value={inputTitle}
@@ -45,14 +45,14 @@ export function RightAppsTodo() {
           <button
             type="submit"
             disabled={!inputTitle.trim()}
-            className="px-2 py-0.5 bg-[#0078d4] disabled:opacity-40 hover:bg-[#106ebe] text-white rounded text-[11px] font-medium cursor-pointer transition-colors"
+            className="px-2 py-0.5 bg-accent disabled:opacity-40 hover:bg-accent-hover text-white rounded text-[0.6875rem] font-medium cursor-pointer transition-colors"
           >
             Add
           </button>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 mt-2.5 overflow-x-auto scrollbar-none text-[11px]">
+        <div className="flex items-center gap-1 mt-2.5 overflow-x-auto scrollbar-none text-[0.6875rem]">
           {(['all', 'pending', 'completed', 'starred'] as const).map((mode) => (
             <button
               key={mode}
@@ -61,8 +61,8 @@ export function RightAppsTodo() {
               className={cn(
                 'px-2 py-0.5 rounded-full capitalize transition-colors cursor-pointer shrink-0',
                 filter === mode
-                  ? 'bg-[#0078d4] text-white font-semibold'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800'
+                  ? 'bg-accent text-white font-semibold'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-hover'
               )}
             >
               {mode}
@@ -76,7 +76,7 @@ export function RightAppsTodo() {
         {filtered.map((todo) => (
           <div
             key={todo.id}
-            className="group flex items-center justify-between gap-2 p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-[#252525] transition-colors border border-transparent hover:border-neutral-200 dark:hover:border-neutral-800"
+            className="group flex items-center justify-between gap-2 p-2 rounded-md hover:bg-neutral-100 dark:hover:bg-hover transition-colors border border-transparent hover:border-neutral-200 dark:hover:border-neutral-800"
           >
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <button
@@ -85,8 +85,8 @@ export function RightAppsTodo() {
                 className={cn(
                   'w-4 h-4 rounded border flex items-center justify-center shrink-0 cursor-pointer transition-colors',
                   todo.completed
-                    ? 'bg-[#0078d4] border-[#0078d4] text-white'
-                    : 'border-neutral-400 dark:border-neutral-600 hover:border-[#0078d4]'
+                    ? 'bg-accent border-accent text-white'
+                    : 'border-neutral-400 dark:border-neutral-600 hover:border-accent'
                 )}
               >
                 {todo.completed && <Check className="w-2.5 h-2.5 stroke-[3]" />}

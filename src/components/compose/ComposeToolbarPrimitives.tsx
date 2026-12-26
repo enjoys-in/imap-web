@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils';
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
 export const toolbarButtonClass =
-  'p-1 rounded text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-0.5 shrink-0 cursor-pointer hover:bg-neutral-200 dark:hover:bg-[#383838] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent';
-const activeClass = 'bg-[#0078d4]/15 text-[#0078d4] dark:bg-[#0078d4]/25 dark:text-[#4aa3ff]';
+  'p-1 rounded text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-0.5 shrink-0 cursor-pointer hover:bg-neutral-200 dark:hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent';
+const activeClass = 'bg-accent/15 text-accent-fg dark:bg-accent/25 dark:text-accent-fg';
 
 interface ToolbarButtonProps {
   title: string;
@@ -108,7 +108,7 @@ export function ToolbarMenu({ title, label, disabled, active, width = 200, child
             role="menu"
             onMouseDown={keepFocus}
             style={{ top: pos.top, left: pos.left, width }}
-            className="fixed z-[60] py-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#252525] shadow-xl text-xs text-neutral-800 dark:text-neutral-200"
+            className="fixed z-[60] py-1 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated shadow-xl text-xs text-neutral-800 dark:text-neutral-200"
           >
             {children(close)}
           </div>,
@@ -134,11 +134,11 @@ export function ToolbarMenuItem({ label, onSelect, checked, hint, disabled }: To
       aria-checked={checked}
       disabled={disabled}
       onClick={onSelect}
-      className="w-full px-3 py-1.5 flex items-center gap-2 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+      className="w-full px-3 py-1.5 flex items-center gap-2 text-left hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
     >
-      <span className="w-3.5 shrink-0">{checked && <Check className="w-3.5 h-3.5 text-[#0078d4]" />}</span>
+      <span className="w-3.5 shrink-0">{checked && <Check className="w-3.5 h-3.5 text-accent-fg" />}</span>
       <span className="flex-1 min-w-0 truncate">{label}</span>
-      {hint && <span className="text-[10px] text-neutral-400">{hint}</span>}
+      {hint && <span className="text-[0.625rem] text-neutral-400">{hint}</span>}
     </button>
   );
 }

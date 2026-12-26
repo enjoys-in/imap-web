@@ -55,14 +55,14 @@ export function RightAppsCalendar() {
           <button
             type="button"
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-            className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 cursor-pointer text-neutral-500"
+            className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-hover cursor-pointer text-neutral-500"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-            className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 cursor-pointer text-neutral-500"
+            className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-hover cursor-pointer text-neutral-500"
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -71,7 +71,7 @@ export function RightAppsCalendar() {
 
       {/* Mini Calendar Grid */}
       <div className="p-3 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-neutral-400 mb-1">
+        <div className="grid grid-cols-7 gap-1 text-center text-[0.625rem] font-semibold text-neutral-400 mb-1">
           <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-xs">
@@ -83,12 +83,12 @@ export function RightAppsCalendar() {
                 key={day.toISOString()}
                 type="button"
                 onClick={() => setSelectedDate(day)}
-                className={`h-6 w-full rounded flex items-center justify-center cursor-pointer transition-colors text-[11px] ${
+                className={`h-6 w-full rounded flex items-center justify-center cursor-pointer transition-colors text-[0.6875rem] ${
                   isSelected
-                    ? 'bg-[#0078d4] text-white font-bold'
+                    ? 'bg-accent text-white font-bold'
                     : isToday
-                    ? 'border border-[#0078d4] text-[#0078d4] font-semibold'
-                    : 'hover:bg-neutral-200/60 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                    ? 'border border-accent text-accent-fg font-semibold'
+                    : 'hover:bg-neutral-200/60 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300'
                 }`}
               >
                 {format(day, 'd')}
@@ -101,13 +101,13 @@ export function RightAppsCalendar() {
       {/* Agenda Header & Add button */}
       <div className="p-3 pb-1 flex items-center justify-between">
         <span className="font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-          <CalendarIcon className="w-3.5 h-3.5 text-[#0078d4]" />
+          <CalendarIcon className="w-3.5 h-3.5 text-accent-fg" />
           <span>Agenda &bull; {format(selectedDate, 'EEE, MMM d')}</span>
         </span>
         <button
           type="button"
           onClick={() => setIsAdding((v) => !v)}
-          className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 text-[#0078d4] cursor-pointer"
+          className="p-1 rounded hover:bg-neutral-200 dark:hover:bg-hover text-accent-fg cursor-pointer"
           title="Add event"
         >
           <Plus className="w-4 h-4" />
@@ -122,7 +122,7 @@ export function RightAppsCalendar() {
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             placeholder="Event title"
-            className="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-[#1f1f1f] text-xs focus:outline-none"
+            className="w-full px-2 py-1 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-canvas text-xs focus:outline-none"
             autoFocus
           />
           <div className="flex items-center justify-between">
@@ -130,11 +130,11 @@ export function RightAppsCalendar() {
               type="text"
               value={newTime}
               onChange={(e) => setNewTime(e.target.value)}
-              className="w-24 px-1.5 py-0.5 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-[#1f1f1f] text-[11px]"
+              className="w-24 px-1.5 py-0.5 rounded border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-canvas text-[0.6875rem]"
             />
             <div className="flex gap-1">
-              <button type="button" onClick={() => setIsAdding(false)} className="px-2 py-0.5 rounded text-[11px] text-neutral-500 hover:text-neutral-900 cursor-pointer">Cancel</button>
-              <button type="submit" disabled={!newTitle.trim()} className="px-2.5 py-0.5 bg-[#0078d4] text-white rounded text-[11px] font-medium disabled:opacity-40 cursor-pointer">Save</button>
+              <button type="button" onClick={() => setIsAdding(false)} className="px-2 py-0.5 rounded text-[0.6875rem] text-neutral-500 hover:text-neutral-900 cursor-pointer">Cancel</button>
+              <button type="submit" disabled={!newTitle.trim()} className="px-2.5 py-0.5 bg-accent text-white rounded text-[0.6875rem] font-medium disabled:opacity-40 cursor-pointer">Save</button>
             </div>
           </div>
         </form>
@@ -145,13 +145,13 @@ export function RightAppsCalendar() {
         {events.map((ev) => (
           <div
             key={ev.id}
-            className="p-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:border-[#0078d4] transition-colors shadow-2xs"
+            className="p-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-elevated hover:border-accent transition-colors shadow-2xs"
           >
             <div className="flex items-center gap-1.5 font-semibold text-neutral-900 dark:text-neutral-100">
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: ev.color }} />
               <span className="truncate">{ev.title}</span>
             </div>
-            <div className="flex items-center gap-1 text-[11px] text-neutral-500 mt-1 pl-3.5">
+            <div className="flex items-center gap-1 text-[0.6875rem] text-neutral-500 mt-1 pl-3.5">
               <Clock className="w-3 h-3 text-neutral-400" />
               <span>{ev.start} &ndash; {ev.end}</span>
             </div>

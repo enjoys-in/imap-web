@@ -44,7 +44,7 @@ export function CalendarInviteModal({
         {/* Header */}
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div className="w-9 h-9 rounded-xl bg-accent/10 dark:bg-accent/20 border border-accent/40 dark:border-accent/40 flex items-center justify-center text-accent-fg dark:text-accent-fg">
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
@@ -58,7 +58,7 @@ export function CalendarInviteModal({
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -76,10 +76,10 @@ export function CalendarInviteModal({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="colleague@example.com"
-              className="w-full h-9 pl-9 pr-3 text-xs bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              className="w-full h-9 pl-9 pr-3 text-xs bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
             />
           </div>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
             Teammates will only see busy/free time blocks. Private and confidential meeting details remain concealed.
           </p>
         </div>
@@ -89,7 +89,7 @@ export function CalendarInviteModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-4 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -97,7 +97,7 @@ export function CalendarInviteModal({
             type="button"
             onClick={handleSend}
             disabled={isSubmitting || sentSuccess}
-            className="px-4 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-4 h-8 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

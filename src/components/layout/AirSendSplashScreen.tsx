@@ -95,7 +95,7 @@ export function AirSendSplashScreen({
           <div className="space-y-1 mb-6">
             <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-center justify-center gap-1.5">
               <span>AirSend</span>
-              <Sparkles className="w-4 h-4 text-[#0078d4] dark:text-blue-400 inline" />
+              <Sparkles className="w-4 h-4 text-accent-fg dark:text-accent-fg inline" />
             </h1>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
               Fluent Mail & Productivity
@@ -104,18 +104,18 @@ export function AirSendSplashScreen({
 
           {/* Windows 11 Indeterminate Fluent Progress Bar */}
           <div className="w-60 h-2 bg-neutral-200/90 dark:bg-neutral-800/90 rounded-full overflow-hidden mb-4 relative shadow-inner">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#0078d4] via-[#38bdf8] to-[#0078d4] animate-[progress_1.4s_ease-in-out_infinite]" />
+            <div className="h-full rounded-full bg-gradient-to-r from-accent via-[#38bdf8] to-accent animate-[progress_1.4s_ease-in-out_infinite]" />
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[progress_1.4s_ease-in-out_infinite]" />
           </div>
 
           {/* Fluent Status Pill */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-900/50 text-[11px] font-medium text-blue-900 dark:text-blue-200 max-w-full">
-            <span className="w-2 h-2 rounded-full bg-[#0078d4] dark:bg-blue-400 animate-pulse shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/10 dark:bg-accent/20 border border-accent/40 dark:border-accent/40 text-[0.6875rem] font-medium text-blue-900 dark:text-blue-200 max-w-full">
+            <span className="w-2 h-2 rounded-full bg-accent dark:bg-blue-400 animate-pulse shrink-0" />
             <span className="truncate">{statusMessage}</span>
           </div>
 
           {/* Security Footnote */}
-          <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 dark:text-neutral-500 mt-5 pt-3 border-t border-neutral-200/50 dark:border-neutral-800/50">
+          <div className="flex items-center gap-1.5 text-[0.625rem] text-neutral-400 dark:text-neutral-500 mt-5 pt-3 border-t border-neutral-200/50 dark:border-neutral-800/50">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>Encrypted Session • TLS 1.3 Verified</span>
           </div>

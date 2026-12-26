@@ -25,7 +25,7 @@ export function ReadingPaneHistory({ messages, conversationKey, hidden, onToggle
         <button
           type="button"
           onClick={onToggle}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#0078d4] hover:text-[#106ebe] dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer select-none"
+          className="flex items-center gap-1.5 text-xs font-semibold text-accent-fg hover:text-accent-fg dark:text-accent-fg dark:hover:text-accent-fg transition-colors cursor-pointer select-none"
         >
           <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-250 ease-in-out', hidden && '-rotate-90')} />
           <span>{hidden ? `Show message history${count}` : `Hide message history${count}`}</span>

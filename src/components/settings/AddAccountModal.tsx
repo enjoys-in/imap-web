@@ -51,10 +51,10 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-label="Add account">
-      <div className="bg-white dark:bg-[#1c1c1c] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white dark:bg-surface border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh]">
         <div className="p-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <Mail className="w-5 h-5 text-[#0078d4]" />
+            <Mail className="w-5 h-5 text-accent-fg" />
             <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Add account (IMAP / SMTP)</h3>
           </div>
           <button type="button" onClick={handleClose} aria-label="Close" className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer">
@@ -63,8 +63,8 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-4 space-y-3.5 text-xs overflow-y-auto">
-          <p className="flex items-start gap-2 p-2.5 rounded-md bg-[#0078d4]/10 text-neutral-700 dark:text-neutral-300">
-            <Info className="w-3.5 h-3.5 mt-px shrink-0 text-[#0078d4]" />
+          <p className="flex items-start gap-2 p-2.5 rounded-md bg-accent/10 text-neutral-700 dark:text-neutral-300">
+            <Info className="w-3.5 h-3.5 mt-px shrink-0 text-accent-fg" />
             <span>
               AirSend opens one mailbox at a time. Connecting signs you in to the new account; the current one stays
               set up and you can sign back in to it any time.
@@ -73,7 +73,7 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label className="block">
-              <span className="text-[11px] text-neutral-600 dark:text-neutral-400 block mb-1">Display name</span>
+              <span className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 block mb-1">Display name</span>
               <input
                 type="text"
                 value={form.displayName}
@@ -83,7 +83,7 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] text-neutral-600 dark:text-neutral-400 block mb-1">Email address</span>
+              <span className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 block mb-1">Email address</span>
               <input
                 type="email"
                 required
@@ -107,7 +107,7 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
             <button
               type="submit"
               disabled={provisioning.isRunning}
-              className="h-8 px-4 bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="h-8 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{provisioning.isRunning ? 'Connecting…' : 'Connect account'}</span>

@@ -42,12 +42,8 @@ function getInitialTheme(): ThemeMode {
   return 'dark';
 }
 
-function persistAndToggleClass(theme: ThemeMode) {
+function persistTheme(theme: ThemeMode) {
   if (typeof document === 'undefined') return;
-  const sched = readSchedule();
-  const isDark = resolveIsDarkMode(theme, sched.light, sched.dark);
-  document.documentElement.classList.toggle('dark', isDark);
-  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   try {
     localStorage.setItem('airsend_theme', theme);
   } catch {
@@ -62,7 +58,7 @@ export const useUiStore = create<UiState>((set) => ({
   setActiveSection: (section) => set({ activeSection: section }),
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
   setTheme: (theme) => {
-    persistAndToggleClass(theme);
+    persistTheme(theme);
     set({ theme });
   },
   toggleTheme: () => {
@@ -70,7 +66,7 @@ export const useUiStore = create<UiState>((set) => ({
       const sched = readSchedule();
       const isCurrentlyDark = resolveIsDarkMode(s.theme, sched.light, sched.dark);
       const nextTheme: ThemeMode = isCurrentlyDark ? 'light' : 'dark';
-      persistAndToggleClass(nextTheme);
+      persistTheme(nextTheme);
       return { theme: nextTheme };
     });
   },

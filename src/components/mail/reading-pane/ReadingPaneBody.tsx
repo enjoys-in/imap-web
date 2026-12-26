@@ -39,12 +39,12 @@ export function ReadingPaneBody({ isLoading, hasError, onRetry, bodyHtml, bodyTe
         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
         <div className="flex-1 text-xs text-amber-900 dark:text-amber-200">
           <p className="font-semibold">This message couldn&rsquo;t be downloaded.</p>
-          <p className="text-[11px] opacity-80">Check your connection, then try again.</p>
+          <p className="text-[0.6875rem] opacity-80">Check your connection, then try again.</p>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="h-7 px-3 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+          className="h-7 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Retry</span>
@@ -66,7 +66,7 @@ export function ReadingPaneBody({ isLoading, hasError, onRetry, bodyHtml, bodyTe
 /** Shown when nothing is selected, or the selected message no longer exists. */
 export function ReadingPaneEmpty({ notFound = false }: { notFound?: boolean }) {
   return (
-    <div data-ui="reading-pane" className="flex-1 flex flex-col items-center justify-center text-neutral-400 select-none bg-white dark:bg-[#1f1f1f] transition-colors">
+    <div data-ui="reading-pane" className="flex-1 flex flex-col items-center justify-center text-neutral-400 select-none bg-white dark:bg-canvas transition-colors">
       <Mail className="w-12 h-12 stroke-[1.2] text-neutral-300 dark:text-neutral-700 mb-2" />
       <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
         {notFound ? 'This message is no longer available' : 'Select an item to read'}

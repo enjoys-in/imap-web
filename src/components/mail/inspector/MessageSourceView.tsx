@@ -21,7 +21,7 @@ interface MessageSourceViewProps {
 }
 
 const BUTTON =
-  'h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 text-xs cursor-pointer disabled:opacity-60 disabled:cursor-wait';
+  'h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 text-xs cursor-pointer disabled:opacity-60 disabled:cursor-wait';
 
 /** The RFC 822 message as stored on the server (its first 512 KB for large ones), with Copy and Download original. */
 export function MessageSourceView({
@@ -40,7 +40,7 @@ export function MessageSourceView({
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-xs text-neutral-500" aria-busy="true">
-        <Loader2 className="w-4 h-4 animate-spin text-[#0078d4]" />
+        <Loader2 className="w-4 h-4 animate-spin text-accent-fg" />
         Loading the message source from the server…
       </div>
     );
@@ -75,7 +75,7 @@ export function MessageSourceView({
   return (
     <section className="flex flex-col min-h-0 flex-1">
       <div className="flex items-center justify-between mb-2 gap-2">
-        <p className="text-[11px] text-neutral-500">{note}</p>
+        <p className="text-[0.6875rem] text-neutral-500">{note}</p>
         <div className="flex items-center gap-1 shrink-0">
           <button type="button" onClick={copy} className={BUTTON}>
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -87,7 +87,7 @@ export function MessageSourceView({
           </button>
         </div>
       </div>
-      <pre className="flex-1 min-h-[240px] overflow-auto rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-3 text-[11px] leading-relaxed font-mono text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-all select-text">
+      <pre className="flex-1 min-h-[240px] overflow-auto rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-3 text-[0.6875rem] leading-relaxed font-mono text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-all select-text">
         {text}
       </pre>
     </section>

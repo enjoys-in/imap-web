@@ -30,7 +30,7 @@ export function FilesItemList({
         return <Archive className="w-4 h-4 text-amber-500" />;
       case 'doc':
       default:
-        return <FileCode className="w-4 h-4 text-[#0078d4]" />;
+        return <FileCode className="w-4 h-4 text-accent-fg" />;
     }
   };
 
@@ -44,11 +44,11 @@ export function FilesItemList({
   }
 
   return (
-    <div className="border border-neutral-200 dark:border-neutral-800 rounded-xl bg-white dark:bg-[#202020] overflow-hidden shadow-xs">
+    <div className="border border-neutral-200 dark:border-neutral-800 rounded-xl bg-white dark:bg-elevated overflow-hidden shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#1a1a1a] text-neutral-500">
+            <tr className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-surface text-neutral-500">
               <th className="py-2.5 px-3 w-8" />
               <th className="py-2.5 px-3 font-semibold">Name</th>
               <th className="py-2.5 px-3 font-semibold hidden md:table-cell">Source</th>
@@ -62,7 +62,7 @@ export function FilesItemList({
               <tr
                 key={file.id}
                 onClick={() => onPreview(file)}
-                className="hover:bg-neutral-50/70 dark:hover:bg-[#252525] transition-colors cursor-pointer group"
+                className="hover:bg-neutral-50/70 dark:hover:bg-hover transition-colors cursor-pointer group"
               >
                 <td className="py-2 px-3 text-center" onClick={(e) => e.stopPropagation()}>
                   <button
@@ -76,19 +76,19 @@ export function FilesItemList({
                 <td className="py-2 px-3">
                   <div className="flex items-center gap-2.5 truncate max-w-xs md:max-w-md">
                     {getFileIcon(file.type)}
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0078d4] transition-colors">
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:text-accent-fg transition-colors">
                       {file.name}
                     </span>
                   </div>
                 </td>
                 <td className="py-2 px-3 hidden md:table-cell text-neutral-500">
                   {file.isEmailAttachment ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400">
+                    <span className="inline-flex items-center gap-1 text-[0.6875rem] text-blue-600 dark:text-blue-400">
                       <Mail className="w-3 h-3" />
                       <span className="truncate max-w-[140px]">{file.emailSubject || 'Email'}</span>
                     </span>
                   ) : (
-                    <span className="text-[11px] text-neutral-400">Cloud Storage</span>
+                    <span className="text-[0.6875rem] text-neutral-400">Cloud Storage</span>
                   )}
                 </td>
                 <td className="py-2 px-3 text-neutral-500 whitespace-nowrap">{file.size}</td>

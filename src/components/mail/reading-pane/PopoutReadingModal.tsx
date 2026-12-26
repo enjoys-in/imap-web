@@ -17,16 +17,16 @@ export function PopoutReadingModal({ mailId, onClose }: PopoutReadingModalProps)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-xs animate-in fade-in">
       <div
-        className={`bg-white dark:bg-[#1c1c1c] rounded-xl shadow-2xl border border-neutral-200 dark:border-neutral-700/80 flex flex-col overflow-hidden transition-all duration-200 ${
+        className={`bg-white dark:bg-surface rounded-xl shadow-2xl border border-neutral-200 dark:border-neutral-700/80 flex flex-col overflow-hidden transition-all duration-200 ${
           isMaximized
             ? 'w-full h-full rounded-none'
             : 'w-full max-w-5xl h-[85vh] max-h-[900px]'
         }`}
       >
         {/* Popout Title Bar */}
-        <div className="h-9 px-3 bg-neutral-100 dark:bg-[#252525] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between shrink-0 select-none">
+        <div className="h-9 px-3 bg-neutral-100 dark:bg-elevated border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between shrink-0 select-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate">
-            <ExternalLink className="w-3.5 h-3.5 text-[#0078d4]" />
+            <ExternalLink className="w-3.5 h-3.5 text-accent-fg" />
             <span>Message Popout Window</span>
           </div>
 

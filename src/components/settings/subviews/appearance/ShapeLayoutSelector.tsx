@@ -34,8 +34,8 @@ const LIST_LAYOUT_OPTIONS: readonly { value: ListLayout; label: string; desc: st
   { value: 'cards', label: 'Cards', desc: 'Floating rows · macOS, Proton' },
 ];
 
-const SELECTED = 'border-[#0078d4] bg-[#0078d4]/10 ring-1 ring-[#0078d4]';
-const IDLE = 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-600';
+const SELECTED = 'border-accent bg-accent/10 ring-1 ring-accent';
+const IDLE = 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-600';
 
 function cornerRadius(value: CornerStyle, styleRadius: string): string {
   return value === 'auto' ? styleRadius : CORNER_PRESETS[value]['--r-btn'];
@@ -44,10 +44,10 @@ function cornerRadius(value: CornerStyle, styleRadius: string): string {
 function SelectionSwatch({ value }: { value: SelectionStyle }) {
   const base = 'h-3 w-full rounded-sm flex items-center px-1';
   const line = <span className="h-0.5 w-2/3 rounded-full bg-current opacity-70" />;
-  if (value === 'filled') return <span className={cn(base, 'bg-[#0078d4] text-white')}>{line}</span>;
-  if (value === 'soft') return <span className={cn(base, 'bg-[#0078d4]/25 text-neutral-600 dark:text-neutral-300')}>{line}</span>;
+  if (value === 'filled') return <span className={cn(base, 'bg-accent text-white')}>{line}</span>;
+  if (value === 'soft') return <span className={cn(base, 'bg-accent/25 text-neutral-600 dark:text-neutral-300')}>{line}</span>;
   if (value === 'stripe')
-    return <span className={cn(base, 'bg-[#0078d4]/15 text-neutral-600 dark:text-neutral-300 shadow-[inset_3px_0_0_var(--accent)]')}>{line}</span>;
+    return <span className={cn(base, 'bg-accent/15 text-neutral-600 dark:text-neutral-300 shadow-[inset_3px_0_0_var(--accent)]')}>{line}</span>;
   if (value === 'outline')
     return <span className={cn(base, 'text-neutral-600 dark:text-neutral-300 shadow-[inset_0_0_0_1.5px_var(--accent)]')}>{line}</span>;
   return <span className={cn(base, 'bg-neutral-300/60 dark:bg-neutral-700/60 text-neutral-500')}>{line}</span>;
@@ -65,10 +65,10 @@ export function ShapeLayoutSelector() {
     <div className="space-y-4">
       <div>
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs flex items-center gap-1.5">
-          <Shapes className="w-3.5 h-3.5 text-[#0078d4]" />
+          <Shapes className="w-3.5 h-3.5 text-accent-fg" />
           <span>Shape &amp; Layout</span>
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Override the {style.label} look&rsquo;s geometry. &ldquo;Match style&rdquo; keeps what the Look/Style defines.
         </p>
       </div>
@@ -84,10 +84,10 @@ export function ShapeLayoutSelector() {
               className={cn('p-2 rounded-md border cursor-pointer transition-all flex flex-col items-center gap-1.5', cornerStyle === opt.value ? SELECTED : IDLE)}
             >
               <span
-                className="h-6 w-14 border-2 border-[#0078d4] bg-[#0078d4]/10"
+                className="h-6 w-14 border-2 border-accent bg-accent/10"
                 style={{ borderRadius: cornerRadius(opt.value, style.preview.buttonRadius) }}
               />
-              <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300">{opt.label}</span>
+              <span className="text-[0.6875rem] font-medium text-neutral-700 dark:text-neutral-300">{opt.label}</span>
             </button>
           ))}
         </div>
@@ -104,7 +104,7 @@ export function ShapeLayoutSelector() {
               className={cn('p-2 rounded-md border cursor-pointer transition-all flex flex-col gap-1.5', selectionStyle === opt.value ? SELECTED : IDLE)}
             >
               <SelectionSwatch value={opt.value} />
-              <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300 text-center">{opt.label}</span>
+              <span className="text-[0.6875rem] font-medium text-neutral-700 dark:text-neutral-300 text-center">{opt.label}</span>
             </button>
           ))}
         </div>
@@ -133,7 +133,7 @@ export function ShapeLayoutSelector() {
               </span>
               <span className="min-w-0">
                 <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200 block">{opt.label}</span>
-                <span className="text-[10px] text-neutral-500 block truncate">{opt.desc}</span>
+                <span className="text-[0.625rem] text-neutral-500 block truncate">{opt.desc}</span>
               </span>
             </button>
           ))}

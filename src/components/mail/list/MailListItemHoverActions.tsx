@@ -53,14 +53,14 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
 
   return (
     <div
-      className="absolute right-2 top-2 hidden group-hover:flex items-center gap-1 bg-white dark:bg-[#2b2b2b] border border-neutral-200 dark:border-neutral-700/80 rounded px-1.5 py-0.5 shadow-md z-10 text-neutral-600 dark:text-neutral-300 transition-colors"
+      className="absolute right-2 top-2 hidden group-hover:flex items-center gap-1 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded px-1.5 py-0.5 shadow-md z-10 text-neutral-600 dark:text-neutral-300 transition-colors"
       onClick={(e) => e.stopPropagation()}
     >
       {/* 1. Move to a folder */}
       {quickActions.includes('move') && (
         <button
           onClick={onMove}
-          className="p-1 hover:text-[#0078d4] text-neutral-600 dark:text-neutral-300 cursor-pointer transition-colors"
+          className="p-1 hover:text-accent-fg text-neutral-600 dark:text-neutral-300 cursor-pointer transition-colors"
           title="Move to a folder"
         >
           <FolderInput className="w-3.5 h-3.5" />
@@ -71,7 +71,7 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
       {quickActions.includes('read') && (
         <button
           onClick={() => onToggleRead(id)}
-          className="p-1 hover:text-[#0078d4] text-neutral-600 dark:text-neutral-300 cursor-pointer transition-colors"
+          className="p-1 hover:text-accent-fg text-neutral-600 dark:text-neutral-300 cursor-pointer transition-colors"
           title={isRead ? 'Mark as unread' : 'Mark as read'}
         >
           {isRead ? <Mail className="w-3.5 h-3.5" /> : <MailOpen className="w-3.5 h-3.5" />}
@@ -98,7 +98,7 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
           onClick={() => onTogglePin(id)}
           className={cn(
             'p-1 hover:text-neutral-900 dark:hover:text-white cursor-pointer transition-colors',
-            isPinned ? 'text-[#0078d4] dark:text-white' : 'text-neutral-600 dark:text-neutral-300'
+            isPinned ? 'text-accent-fg dark:text-white' : 'text-neutral-600 dark:text-neutral-300'
           )}
           title={isPinned ? 'Unpin' : 'Pin to top'}
         >

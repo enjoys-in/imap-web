@@ -71,7 +71,7 @@ export function MailCommandBarMoveMenu({
           className={cn(
             'w-full flex items-center justify-between px-3 py-1.5 text-xs text-left transition-colors cursor-pointer',
             enabled
-              ? 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
+              ? 'hover:bg-neutral-100 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200'
               : 'opacity-40 text-neutral-400 cursor-not-allowed'
           )}
         >
@@ -83,13 +83,13 @@ export function MailCommandBarMoveMenu({
         </button>
 
         {isOpen && enabled && (
-          <div className="pl-6 pr-2 py-1 space-y-0.5 bg-neutral-50 dark:bg-[#1a1a1a] border-y border-neutral-200 dark:border-neutral-800 animate-in fade-in duration-100">
+          <div className="pl-6 pr-2 py-1 space-y-0.5 bg-neutral-50 dark:bg-surface border-y border-neutral-200 dark:border-neutral-800 animate-in fade-in duration-100">
             {targetFolders.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => handleSelectFolder(f.id, f.name)}
-                className="w-full text-left px-2 py-1 text-[11px] rounded hover:bg-neutral-200/60 dark:hover:bg-neutral-750 text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                className="w-full text-left px-2 py-1 text-[0.6875rem] rounded hover:bg-neutral-200/60 dark:hover:bg-neutral-750 text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
               >
                 {f.name}
               </button>
@@ -110,7 +110,7 @@ export function MailCommandBarMoveMenu({
         className={cn(
           'h-7 px-2 rounded flex items-center gap-1.5 transition-colors text-xs whitespace-nowrap select-none',
           enabled
-            ? 'hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 cursor-pointer active:scale-95'
+            ? 'hover:bg-neutral-200 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200 cursor-pointer active:scale-95'
             : 'opacity-35 text-neutral-400 dark:text-neutral-500 cursor-not-allowed pointer-events-none',
           className
         )}
@@ -122,13 +122,13 @@ export function MailCommandBarMoveMenu({
       </button>
 
       {isOpen && enabled && (
-        <div style={menuStyle} className="bg-white dark:bg-[#252525] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+        <div style={menuStyle} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
           {targetFolders.map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => handleSelectFolder(f.id, f.name)}
-              className="w-full text-left px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+              className="w-full text-left px-3 py-1.5 text-xs text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer transition-colors"
             >
               {f.name}
             </button>

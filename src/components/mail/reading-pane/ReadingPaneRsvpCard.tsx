@@ -260,7 +260,7 @@ export function ReadingPaneRsvpCard({
   if (isLoadingIcs) {
     return (
       <div className="mx-4 my-2.5 p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-800/40 animate-pulse flex items-center gap-3">
-        <Loader2 className="w-5 h-5 text-blue-600 animate-spin" />
+        <Loader2 className="w-5 h-5 text-accent-fg animate-spin" />
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
           Loading calendar invitation details...
         </span>
@@ -293,14 +293,14 @@ export function ReadingPaneRsvpCard({
         <div className="flex items-start gap-4">
           {/* Outlook-style Calendar Month/Day Badge */}
           <div className="w-13 sm:w-14 shrink-0 rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-700/80 shadow-xs text-center bg-neutral-50 dark:bg-neutral-800">
-            <div className="bg-blue-600 text-[10px] font-black uppercase text-white py-0.5 tracking-wider">
+            <div className="bg-accent text-[0.625rem] font-black uppercase text-white py-0.5 tracking-wider">
               {format(invite.start, 'MMM')}
             </div>
             <div className="py-1">
               <span className="text-lg sm:text-xl font-extrabold text-neutral-900 dark:text-neutral-100 leading-none block">
                 {format(invite.start, 'd')}
               </span>
-              <span className="text-[9px] font-semibold uppercase text-neutral-400 dark:text-neutral-500 tracking-tight block mt-0.5">
+              <span className="text-[0.5625rem] font-semibold uppercase text-neutral-400 dark:text-neutral-500 tracking-tight block mt-0.5">
                 {format(invite.start, 'EEE')}
               </span>
             </div>
@@ -309,32 +309,32 @@ export function ReadingPaneRsvpCard({
           {/* Title & Metadata */}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md border border-blue-200/80 dark:border-blue-900/60">
+              <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-accent-fg dark:text-accent-fg bg-accent/10 dark:bg-accent/20 px-2 py-0.5 rounded-md border border-accent/40 dark:border-accent/40">
                 <CalendarIcon className="w-3 h-3" />
                 Calendar Invitation
               </span>
 
               {invite.recurrenceRule && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded-md border border-purple-200/80 dark:border-purple-900/60">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded-md border border-purple-200/80 dark:border-purple-900/60">
                   <Repeat className="w-3 h-3" />
                   Recurring
                 </span>
               )}
 
               {userRsvp === 'accepted' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-900/60">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-900/60">
                   <Check className="w-3 h-3 stroke-[2.5]" />
                   You accepted
                 </span>
               )}
               {userRsvp === 'tentative' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900/60">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-900/60">
                   <HelpCircle className="w-3 h-3 stroke-[2.5]" />
                   You tentatively accepted
                 </span>
               )}
               {userRsvp === 'declined' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-md border border-red-200 dark:border-red-900/60">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-md border border-red-200 dark:border-red-900/60">
                   <X className="w-3 h-3 stroke-[2.5]" />
                   You declined
                 </span>
@@ -402,7 +402,7 @@ export function ReadingPaneRsvpCard({
               className={cn(
                 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60',
                 userRsvp === 'accepted'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white border border-emerald-200 dark:border-emerald-800/60'
               )}
             >
@@ -452,7 +452,7 @@ export function ReadingPaneRsvpCard({
                 href={invite.meetingUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-accent hover:bg-accent-hover text-white shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Video className="w-3.5 h-3.5" />
                 <span>Join Meeting</span>
@@ -470,7 +470,7 @@ export function ReadingPaneRsvpCard({
                 {isAddingToCalendar ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <CalendarPlus className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <CalendarPlus className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />
                 )}
                 <span>Add to Calendar</span>
               </button>
@@ -485,7 +485,7 @@ export function ReadingPaneRsvpCard({
               <button
                 type="button"
                 onClick={onReply}
-                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer flex items-center gap-1"
                 title="Send a message to the organizer"
               >
                 <Mail className="w-3.5 h-3.5" />

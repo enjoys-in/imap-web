@@ -136,10 +136,10 @@ export function SidebarUpcomingMeetings() {
           onClick={() => setIsOpen((prev) => !prev)}
           className="flex-1 flex items-center gap-1.5 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer text-left"
         >
-          <Calendar className="w-3.5 h-3.5 text-[#0078d4] shrink-0" />
+          <Calendar className="w-3.5 h-3.5 text-accent-fg shrink-0" />
           <span className="truncate">Upcoming Meetings</span>
           {meetings.length > 0 && (
-            <span className="ml-1 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
+            <span className="ml-1 text-[0.625rem] font-bold px-1.5 py-0.2 rounded-full bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg border border-accent/40 dark:border-accent/40">
               {meetings.length}
             </span>
           )}
@@ -149,7 +149,7 @@ export function SidebarUpcomingMeetings() {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? 'Collapse upcoming meetings' : 'Expand upcoming meetings'}
-          className="p-1 rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="p-1 rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
         >
           <ChevronDown
             className={cn(
@@ -188,14 +188,14 @@ export function SidebarUpcomingMeetings() {
                   className={cn(
                     'p-2 rounded-lg border transition-all flex flex-col gap-1',
                     isHappeningNow
-                      ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/60 shadow-xs'
+                      ? 'bg-accent/10 dark:bg-accent/20 border-accent/40 dark:border-accent/40 shadow-xs'
                       : 'bg-neutral-50 dark:bg-neutral-850/70 border-neutral-100 dark:border-neutral-800/80 hover:border-neutral-300 dark:hover:border-neutral-700'
                   )}
                 >
                   <div className="flex items-start justify-between gap-1.5">
                     <Link
                       href="/calendar"
-                      className="font-medium text-xs text-neutral-800 dark:text-neutral-200 hover:text-[#0078d4] dark:hover:text-blue-400 transition-colors truncate block flex-1"
+                      className="font-medium text-xs text-neutral-800 dark:text-neutral-200 hover:text-accent-fg dark:hover:text-accent-fg transition-colors truncate block flex-1"
                       title={meeting.title}
                     >
                       {meeting.title || 'Untitled Meeting'}
@@ -206,7 +206,7 @@ export function SidebarUpcomingMeetings() {
                         href={meetingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold flex items-center gap-1 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors shrink-0"
+                        className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[0.625rem] font-semibold flex items-center gap-1 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors shrink-0"
                         title="Join Meeting"
                       >
                         <Video className="w-2.5 h-2.5" />
@@ -215,7 +215,7 @@ export function SidebarUpcomingMeetings() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-[10px] text-neutral-400 dark:text-neutral-500">
+                  <div className="flex items-center justify-between text-[0.625rem] text-neutral-400 dark:text-neutral-500">
                     <span className="font-mono flex items-center gap-1">
                       {isHappeningNow && (
                         <span

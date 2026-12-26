@@ -143,15 +143,15 @@ function MenuPanel({ anchor, items, level, autoFocus, onClose, onBack }: MenuPan
         onKeyDown={handleKeyDown}
         onScroll={() => setSubmenu(null)}
         style={{ left: position?.left ?? 0, top: position?.top ?? 0, visibility: position ? 'visible' : 'hidden', zIndex: 9999 + level }}
-        className="fixed min-w-52 max-w-72 max-h-[calc(100vh-16px)] overflow-y-auto bg-white dark:bg-[#202020] border border-neutral-200 dark:border-[#383838] rounded-lg shadow-2xl py-1 text-xs select-none text-neutral-800 dark:text-neutral-100 ring-1 ring-black/5 dark:ring-white/10 outline-none"
+        className="animate-in fade-in slide-in-from-top-1 fixed min-w-52 max-w-72 max-h-[calc(100vh-16px)] overflow-y-auto bg-white dark:bg-elevated border border-neutral-200 dark:border-line-strong rounded-lg shadow-2xl py-1 text-xs select-none text-neutral-800 dark:text-neutral-100 ring-1 ring-black/5 dark:ring-white/10 outline-none"
       >
         {items.map((item, index) => {
           if (item.divider) {
-            return <div key={index} role="separator" className="my-1 border-t border-neutral-200 dark:border-[#383838]" />;
+            return <div key={index} role="separator" className="my-1 border-t border-neutral-200 dark:border-line-strong" />;
           }
           if (item.heading) {
             return (
-              <div key={index} className="px-3 py-1 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
+              <div key={index} className="px-3 py-1 text-[0.6875rem] font-semibold text-neutral-500 dark:text-neutral-400 truncate">
                 {item.label}
               </div>
             );
@@ -175,10 +175,10 @@ function MenuPanel({ anchor, items, level, autoFocus, onClose, onBack }: MenuPan
               onClick={(event) => activate(item, index, event.currentTarget, event.detail === 0)}
               className={cn(
                 'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer outline-none disabled:opacity-40 disabled:cursor-not-allowed',
-                isOpen && 'bg-neutral-100 dark:bg-[#2c2c2c]',
+                isOpen && 'bg-neutral-100 dark:bg-hover',
                 item.destructive
-                  ? 'text-red-600 hover:bg-red-50 focus:bg-red-50 dark:text-[#f46a6a] dark:hover:bg-red-950/40 dark:focus:bg-red-950/40'
-                  : 'text-neutral-700 hover:bg-neutral-100 focus:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-[#2c2c2c] dark:focus:bg-[#2c2c2c]'
+                  ? 'text-red-600 hover:bg-red-50 focus:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/40 dark:focus:bg-red-950/40'
+                  : 'text-neutral-700 hover:bg-neutral-100 focus:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-hover dark:focus:bg-hover'
               )}
             >
               <span className="flex items-center gap-2.5 min-w-0">
@@ -186,7 +186,7 @@ function MenuPanel({ anchor, items, level, autoFocus, onClose, onBack }: MenuPan
                   <Icon
                     className={cn(
                       'w-4 h-4 shrink-0',
-                      item.destructive ? 'text-red-600 dark:text-[#f46a6a]' : item.iconColor || 'text-neutral-500 dark:text-neutral-400'
+                      item.destructive ? 'text-red-600 dark:text-red-300' : item.iconColor || 'text-neutral-500 dark:text-neutral-400'
                     )}
                   />
                 )}

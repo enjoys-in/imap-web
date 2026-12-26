@@ -50,7 +50,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
   ];
 
   return (
-    <div data-ui="mail-list-header" className="border-b border-neutral-200 dark:border-neutral-800 shrink-0 select-none bg-neutral-50 dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 transition-colors">
+    <div data-ui="mail-list-header" className="border-b border-neutral-200 dark:border-neutral-800 shrink-0 select-none bg-neutral-50 dark:bg-canvas text-neutral-700 dark:text-neutral-300 transition-colors">
       {/* Top Row: Select All & Folder Title */}
       <div className="h-9 px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -59,11 +59,11 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
             className="text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
             title={isAllSelected ? 'Deselect all' : 'Select all'}
           >
-            {isAllSelected ? <CheckSquare className="w-4 h-4 text-[#0078d4]" /> : isSomeSelected ? <MinusSquare className="w-4 h-4 text-[#0078d4]" /> : <Square className="w-4 h-4" />}
+            {isAllSelected ? <CheckSquare className="w-4 h-4 text-accent-fg" /> : isSomeSelected ? <MinusSquare className="w-4 h-4 text-accent-fg" /> : <Square className="w-4 h-4" />}
           </button>
           <div className="flex items-center gap-1.5 font-bold text-xs text-neutral-900 dark:text-white">
             <span>{folderTitle}</span>
-            <span className="text-[10px] font-normal text-neutral-400">({totalEmailsCount})</span>
+            <span className="text-[0.625rem] font-normal text-neutral-400">({totalEmailsCount})</span>
           </div>
         </div>
 
@@ -83,9 +83,9 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
               key={tab.id}
               onClick={() => setFilterTab(tab.id)}
               className={cn(
-                'h-6 px-2 rounded-full text-[11px] font-medium transition-all flex items-center gap-1 cursor-pointer shrink-0',
+                'h-6 px-2 rounded-full text-[0.6875rem] font-medium transition-all flex items-center gap-1 cursor-pointer shrink-0',
                 isActive
-                  ? 'bg-[#0078d4] text-white shadow-2xs'
+                  ? 'bg-accent text-white shadow-2xs'
                   : 'bg-neutral-200/70 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-300/70 dark:hover:bg-neutral-700/80 hover:text-neutral-900 dark:hover:text-white'
               )}
             >
@@ -97,7 +97,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
       </div>
 
       {/* Split / Focused Inbox Category Tabs */}
-      <div className="px-3 pb-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none text-[11px] border-t border-neutral-100 dark:border-neutral-800/70 pt-1.5">
+      <div className="px-3 pb-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none text-[0.6875rem] border-t border-neutral-100 dark:border-neutral-800/70 pt-1.5">
         {categoryTabs.map((cat) => (
           <button
             key={cat.id}
@@ -106,7 +106,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
             className={cn(
               'px-2 py-0.5 rounded font-medium transition-colors cursor-pointer shrink-0',
               splitTab === cat.id
-                ? 'text-[#0078d4] border-b-2 border-[#0078d4] font-semibold'
+                ? 'text-accent-fg border-b-2 border-accent font-semibold'
                 : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
             )}
           >
@@ -125,7 +125,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
 
       {/* Tabular Column Header Bar (For Wide Layouts: Fill screen / Popout only) */}
       {isWideLayout && (
-        <div className="h-7 px-3 bg-neutral-100/70 dark:bg-[#181818] border-t border-neutral-200 dark:border-neutral-800 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 flex items-center select-none">
+        <div className="h-7 px-3 bg-neutral-100/70 dark:bg-surface border-t border-neutral-200 dark:border-neutral-800 text-[0.6875rem] font-semibold text-neutral-500 dark:text-neutral-400 flex items-center select-none">
           <div className="w-8 shrink-0" />
           <div className="w-48 sm:w-64 shrink-0 font-medium text-neutral-600 dark:text-neutral-400">
             From

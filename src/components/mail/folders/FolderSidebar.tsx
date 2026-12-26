@@ -77,7 +77,7 @@ export function FolderSidebar({
     <div
       data-ui="sidebar"
       style={{ width: isCompactRail ? '56px' : (width ? `${width}px` : undefined) }}
-      className={`${isCompactRail ? 'w-14' : 'w-64'} bg-[#f8f8f8] dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full shrink-0 transition-all`}
+      className={`${isCompactRail ? 'w-14' : 'w-64'} bg-surface dark:bg-canvas text-neutral-700 dark:text-neutral-300 border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full shrink-0 transition-all`}
     >
       <div className={`flex-1 overflow-y-auto ${isCompactRail ? 'px-1.5 py-2 space-y-2' : 'px-2 py-3 space-y-4'}`}>
         <SidebarAllInboxes compact={isCompactRail} />
@@ -158,9 +158,9 @@ export function FolderSidebar({
 
       {/* Docked Bottom Version Footer */}
       {!isCompactRail && (
-        <div title={`AirSend IMAP Web v ${appVersion}`} className="py-2 px-3 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between text-[11px] text-neutral-500 shrink-0 select-none bg-neutral-200/40 dark:bg-[#1a1a1a]/40">
+        <div title={`AirSend IMAP Web v ${appVersion}`} className="py-2 px-3 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between text-[0.6875rem] text-neutral-500 shrink-0 select-none bg-neutral-200/40 dark:bg-surface/40">
           <span className="font-medium text-neutral-600 dark:text-neutral-400 tracking-tight">AirSend IMAP Web</span>
-          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700/60">
+          <span className="font-mono text-[0.625rem] px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700/60">
             v {appVersion}
           </span>
         </div>

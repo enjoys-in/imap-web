@@ -34,11 +34,11 @@ export function FilePreviewModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs select-none">
-      <div className="w-full max-w-lg bg-white dark:bg-[#202020] rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
+      <div className="w-full max-w-lg bg-white dark:bg-elevated rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2 truncate">
-            <FileText className="w-4 h-4 text-[#0078d4] shrink-0" />
+            <FileText className="w-4 h-4 text-accent-fg shrink-0" />
             <h3 className="font-bold text-sm text-neutral-900 dark:text-white truncate">{file.name}</h3>
           </div>
           <button
@@ -51,8 +51,8 @@ export function FilePreviewModal({
         </div>
 
         {/* Preview Sandbox */}
-        <div className="p-6 bg-neutral-50 dark:bg-[#181818] flex flex-col items-center justify-center border-b border-neutral-200 dark:border-neutral-800 text-center min-h-[160px]">
-          <div className="w-16 h-16 rounded-2xl bg-[#0078d4]/10 text-[#0078d4] flex items-center justify-center mb-3 shadow-inner">
+        <div className="p-6 bg-neutral-50 dark:bg-surface flex flex-col items-center justify-center border-b border-neutral-200 dark:border-neutral-800 text-center min-h-[160px]">
+          <div className="w-16 h-16 rounded-2xl bg-accent/10 text-accent-fg flex items-center justify-center mb-3 shadow-inner">
             <FileText className="w-8 h-8" />
           </div>
           <h4 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 max-w-sm truncate">{file.name}</h4>
@@ -63,11 +63,11 @@ export function FilePreviewModal({
         <div className="p-5 space-y-3 text-xs">
           <div className="grid grid-cols-2 gap-3 py-1">
             <div>
-              <span className="text-neutral-400 block text-[11px]">Last Modified</span>
+              <span className="text-neutral-400 block text-[0.6875rem]">Last Modified</span>
               <span className="font-medium text-neutral-800 dark:text-neutral-200">{file.updatedAt}</span>
             </div>
             <div>
-              <span className="text-neutral-400 block text-[11px]">Storage Source</span>
+              <span className="text-neutral-400 block text-[0.6875rem]">Storage Source</span>
               <span className="font-medium text-neutral-800 dark:text-neutral-200 flex items-center gap-1 mt-0.5">
                 {file.isEmailAttachment ? (
                   <>
@@ -86,20 +86,20 @@ export function FilePreviewModal({
 
           {file.emailSubject && (
             <div className="p-2.5 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200/50 dark:border-blue-900/40">
-              <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Attached In Message</span>
+              <span className="text-[0.625rem] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">Attached In Message</span>
               <p className="font-medium text-neutral-900 dark:text-neutral-100 text-xs mt-0.5 truncate">{file.emailSubject}</p>
-              {file.sender && <p className="text-[11px] text-neutral-500 truncate">From: {file.sender}</p>}
+              {file.sender && <p className="text-[0.6875rem] text-neutral-500 truncate">From: {file.sender}</p>}
             </div>
           )}
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-neutral-100/60 dark:bg-[#1c1c1c] border-t border-neutral-200 dark:border-neutral-800">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-neutral-100/60 dark:bg-surface border-t border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => onToggleStar(file.id)}
-              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#252525] text-neutral-600 dark:text-neutral-300 hover:text-amber-500 transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-600 dark:text-neutral-300 hover:text-amber-500 transition-colors cursor-pointer"
               title="Favorite"
             >
               <Star className={cn('w-4 h-4', file.isStarred && 'text-amber-500 fill-amber-500')} />
@@ -107,7 +107,7 @@ export function FilePreviewModal({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#252525] text-neutral-600 dark:text-neutral-300 hover:text-[#0078d4] transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-600 dark:text-neutral-300 hover:text-accent-fg transition-colors cursor-pointer"
               title="Share Link"
             >
               <Share2 className="w-4 h-4" />
@@ -118,7 +118,7 @@ export function FilePreviewModal({
                 onDelete(file.id);
                 onClose();
               }}
-              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#252525] text-neutral-600 dark:text-neutral-300 hover:text-rose-500 transition-colors cursor-pointer"
+              className="p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-600 dark:text-neutral-300 hover:text-rose-500 transition-colors cursor-pointer"
               title="Delete File"
             >
               <Trash2 className="w-4 h-4" />
@@ -128,7 +128,7 @@ export function FilePreviewModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0078d4] text-white hover:bg-[#106ebe] transition-colors shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-accent text-white hover:bg-accent-hover transition-colors shadow-xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download</span>

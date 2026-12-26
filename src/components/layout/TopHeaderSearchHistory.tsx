@@ -25,13 +25,13 @@ export function TopHeaderSearchHistory({ query, onPick }: TopHeaderSearchHistory
 
   return (
     <div className="mb-2 pb-1.5 border-b border-neutral-100 dark:border-neutral-800">
-      <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-        <History className="w-3 h-3 text-[#0078d4]" />
+      <div className="flex items-center gap-1.5 px-2 py-1 text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
+        <History className="w-3 h-3 text-accent-fg" />
         <span>Recent searches</span>
       </div>
       <ul>
         {shown.map((entry) => (
-          <li key={entry} className="group flex items-center rounded hover:bg-neutral-100 dark:hover:bg-neutral-800">
+          <li key={entry} className="group flex items-center rounded hover:bg-neutral-100 dark:hover:bg-hover">
             <button
               type="button"
               onClick={() => onPick(entry)}

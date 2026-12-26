@@ -37,7 +37,7 @@ export function DisplayDensitySelector() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Display Density
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Control how compact or spacious email rows appear in your inbox list.
         </p>
       </div>
@@ -54,8 +54,8 @@ export function DisplayDensitySelector() {
               className={cn(
                 'relative p-3.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-2.5',
                 isSelected
-                  ? 'border-[#0078d4] bg-[#0078d4]/10 dark:bg-[#0078d4]/15 ring-1 ring-[#0078d4]'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-700'
+                  ? 'border-accent bg-accent/10 dark:bg-accent/15 ring-1 ring-accent'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-700'
               )}
             >
               <div className="flex items-center justify-between w-full">
@@ -63,20 +63,20 @@ export function DisplayDensitySelector() {
                   className={cn(
                     'w-7 h-7 rounded-md flex items-center justify-center',
                     isSelected
-                      ? 'bg-[#0078d4] text-white'
+                      ? 'bg-accent text-white'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
                   )}
                 >
                   <Icon className="w-4 h-4" />
                 </div>
-                {isSelected && <Check className="w-4 h-4 text-[#0078d4]" />}
+                {isSelected && <Check className="w-4 h-4 text-accent-fg" />}
               </div>
 
               <div>
                 <span className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 block">
                   {opt.label}
                 </span>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block mt-0.5">
+                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 block mt-0.5">
                   {opt.description}
                 </span>
               </div>

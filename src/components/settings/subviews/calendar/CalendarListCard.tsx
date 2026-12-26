@@ -38,7 +38,7 @@ export function CalendarListCard({
   const loading = (status === 'idle' || status === 'loading') && calendars.length === 0;
 
   return (
-    <section className="p-4 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-[#1c1c1c] space-y-3">
+    <section className="p-4 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-surface space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
           Your Calendars
@@ -53,7 +53,7 @@ export function CalendarListCard({
             <RefreshCw className={`w-3 h-3 ${status === 'loading' ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
-          <Link href="/calendar" className="text-[#0078d4] hover:underline font-medium text-xs">
+          <Link href="/calendar" className="text-accent-fg hover:underline font-medium text-xs">
             Open calendar
           </Link>
         </div>
@@ -64,7 +64,7 @@ export function CalendarListCard({
           role="alert"
           className={`p-3 rounded border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs ${
             isUserNotFound
-              ? 'border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-100'
+              ? 'border-accent/40 dark:border-accent/40 bg-accent/10 dark:bg-accent/20 text-blue-900 dark:text-blue-100'
               : 'border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200'
           }`}
         >
@@ -77,7 +77,7 @@ export function CalendarListCard({
                 type="button"
                 disabled={onboardingLoading}
                 onClick={onOnboard}
-                className="px-3.5 py-1.5 rounded-md font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
+                className="px-3.5 py-1.5 rounded-md font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
               >
                 {onboardingLoading ? 'Connecting...' : 'Start Using Calendar'}
               </button>
@@ -121,13 +121,13 @@ export function CalendarListCard({
                       {calendar.name}
                     </span>
                     {calendar.isDefault && (
-                      <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-[10px] font-semibold text-neutral-600 dark:text-neutral-300">
+                      <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-[0.625rem] font-semibold text-neutral-600 dark:text-neutral-300">
                         Default
                       </span>
                     )}
                   </div>
                   {calendar.description && (
-                    <p className="text-neutral-500 truncate text-[11px]">{calendar.description}</p>
+                    <p className="text-neutral-500 truncate text-[0.6875rem]">{calendar.description}</p>
                   )}
                 </div>
               </div>
@@ -135,14 +135,14 @@ export function CalendarListCard({
               {/* SMTP Status & Actions */}
               <div className="flex items-center gap-2 shrink-0 self-start sm:self-center pl-6 sm:pl-0">
                 {calendar.hasByoSmtp ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
                     <span className="max-w-[150px] truncate" title={calendar.byoSmtpFrom || 'Configured'}>
                       SMTP: {calendar.byoSmtpFrom || 'Active'}
                     </span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
                     <AlertTriangle className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
                     <span>No SMTP (Cannot send invites)</span>
                   </span>
@@ -155,7 +155,7 @@ export function CalendarListCard({
                     className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
                       calendar.hasByoSmtp
                         ? 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700'
-                        : 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs'
+                        : 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                     }`}
                   >
                     <Mail className="w-3 h-3" />

@@ -30,21 +30,21 @@ export function RawSource({ raw, subject }: RawSourceProps) {
   return (
     <section className="flex flex-col min-h-0 flex-1">
       <div className="flex items-center justify-between mb-2 gap-2">
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[0.6875rem] text-neutral-500">
           Complete header block as stored on the IMAP server. The Source tab has the full message, body and attachments included.
         </p>
         <div className="flex items-center gap-1 shrink-0">
-          <button type="button" onClick={copy} className="h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 text-xs cursor-pointer">
+          <button type="button" onClick={copy} className="h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 text-xs cursor-pointer">
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
-          <button type="button" onClick={download} className="h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 text-xs cursor-pointer">
+          <button type="button" onClick={download} className="h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 text-xs cursor-pointer">
             <Download className="w-3.5 h-3.5" />
             Download
           </button>
         </div>
       </div>
-      <pre className="flex-1 min-h-[240px] overflow-auto rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-3 text-[11px] leading-relaxed font-mono text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-all select-text">
+      <pre className="flex-1 min-h-[240px] overflow-auto rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-3 text-[0.6875rem] leading-relaxed font-mono text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap break-all select-text">
         {raw}
       </pre>
     </section>

@@ -44,22 +44,22 @@ export function MailboxQuotaPopover({ isHighlighted }: MailboxQuotaPopoverProps)
         className={cn(
           'h-7 px-2 rounded flex items-center gap-1.5 transition-colors cursor-pointer text-xs',
           isHighlighted
-            ? 'bg-blue-50 text-[#0078d4] font-medium hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/60'
-            : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
+            ? 'bg-accent/10 text-accent-fg font-medium hover:bg-accent/10 dark:bg-accent/20 dark:text-accent-fg dark:hover:bg-accent/20'
+            : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-hover'
         )}
       >
-        <HardDrive className="w-3.5 h-3.5 text-blue-500" />
+        <HardDrive className="w-3.5 h-3.5 text-accent-fg" />
         <span className="hidden sm:inline">Quota</span>
-        <span className="text-[10px] px-1 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono">
+        <span className="text-[0.625rem] px-1 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono">
           {pct}%
         </span>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1.5 w-72 bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl p-3.5 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 select-none">
+        <div className="absolute right-0 top-full mt-1.5 w-72 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl p-3.5 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 select-none">
           <div className="flex items-center justify-between pb-2 border-b border-neutral-200 dark:border-neutral-800">
             <div className="flex items-center gap-2">
-              <HardDrive className="w-4 h-4 text-[#0078d4]" />
+              <HardDrive className="w-4 h-4 text-accent-fg" />
               <span className="font-semibold text-neutral-900 dark:text-white">Mailbox Storage</span>
             </div>
             <button
@@ -71,7 +71,7 @@ export function MailboxQuotaPopover({ isHighlighted }: MailboxQuotaPopoverProps)
           </div>
 
           <div className="py-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="flex items-center justify-between text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
               <span>Used space</span>
               <span className="font-medium text-neutral-800 dark:text-neutral-200">
                 {(usedMb / 1024).toFixed(1)} GB of {(totalMb / 1024).toFixed(0)} GB ({pct}%)
@@ -93,7 +93,7 @@ export function MailboxQuotaPopover({ isHighlighted }: MailboxQuotaPopoverProps)
               </div>
             </div>
 
-            <div className="pt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+            <div className="pt-1 text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
               <span>Free: </span>
               <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                 {((totalMb - usedMb) / 1024).toFixed(1)} GB remaining
@@ -102,11 +102,11 @@ export function MailboxQuotaPopover({ isHighlighted }: MailboxQuotaPopoverProps)
           </div>
 
           <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex justify-between items-center">
-            <span className="text-[10px] text-neutral-400">IMAP Quota</span>
+            <span className="text-[0.625rem] text-neutral-400">IMAP Quota</span>
             <Link
               href="/settings/accounts/storage"
               onClick={() => setIsOpen(false)}
-              className="text-[11px] font-semibold text-[#0078d4] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-[0.6875rem] font-semibold text-accent-fg hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>Manage Storage</span>
               <ExternalLink className="w-3 h-3" />

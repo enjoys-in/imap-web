@@ -20,14 +20,14 @@ export function PushNotificationsCard({ draft, setField }: NotificationCardProps
 
   const status =
     permission === 'granted' ? (
-      <span className="px-1.5 py-0.5 rounded text-[10px] bg-green-500/10 text-green-600 dark:text-green-400 font-medium flex items-center gap-1">
+      <span className="px-1.5 py-0.5 rounded text-[0.625rem] bg-green-500/10 text-green-600 dark:text-green-400 font-medium flex items-center gap-1">
         <Check className="w-3 h-3" /> Allowed
       </span>
     ) : permission === 'default' ? (
       <button
         type="button"
         onClick={() => void request(audience, draft.pushIncludePreview)}
-        className="h-7 px-2.5 text-[11px] bg-[#0078d4] text-white rounded hover:bg-[#106ebe] transition-colors cursor-pointer"
+        className="h-7 px-2.5 text-[0.6875rem] bg-accent text-white rounded hover:bg-accent-hover transition-colors cursor-pointer"
       >
         Allow notifications
       </button>
@@ -41,7 +41,7 @@ export function PushNotificationsCard({ draft, setField }: NotificationCardProps
       actions={status}
     >
       {permission !== 'granted' && (
-        <p className="text-[11px] text-amber-700 dark:text-amber-400">{PERMISSION_TEXT[permission]}</p>
+        <p className="text-[0.6875rem] text-amber-700 dark:text-amber-400">{PERMISSION_TEXT[permission]}</p>
       )}
       <SettingsToggle
         label="Send push notifications"
@@ -67,7 +67,7 @@ export function PushNotificationsCard({ draft, setField }: NotificationCardProps
           {permission === 'granted' && (
             <div>
               <button type="button" onClick={() => void sendTest()} className={SETTINGS_BUTTON_CLASS}>
-                <Send className="w-3.5 h-3.5 text-[#0078d4]" />
+                <Send className="w-3.5 h-3.5 text-accent-fg" />
                 <span>Send test push</span>
               </button>
             </div>

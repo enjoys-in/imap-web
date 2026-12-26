@@ -102,9 +102,9 @@ export const FolderItem = React.memo(function FolderItem({
         'w-full flex items-center rounded-md text-sm transition-all text-left select-none group relative',
         isCompact ? 'justify-center px-0 py-2' : 'justify-between px-3 py-1.5',
         isSelected
-          ? 'bg-[#c7e0f4] text-[#0078d4] font-semibold dark:bg-neutral-800 dark:text-white shadow-xs'
-          : 'text-neutral-700 hover:bg-neutral-200/70 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
-        isDragOver && 'border-2 border-dashed border-[#0078d4] bg-blue-100/50 dark:bg-blue-950/40 text-[#0078d4]'
+          ? 'bg-accent-soft text-accent-fg font-semibold dark:bg-neutral-800 dark:text-white shadow-xs'
+          : 'text-neutral-700 hover:bg-neutral-200/70 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-hover dark:hover:text-white',
+        isDragOver && 'border-2 border-dashed border-accent bg-accent/10 dark:bg-accent/20 text-accent-fg'
       )}
     >
       <div className={cn('flex items-center', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
@@ -112,7 +112,7 @@ export const FolderItem = React.memo(function FolderItem({
           className={cn(
             'w-4 h-4 shrink-0 transition-colors',
             isSelected
-              ? 'text-[#0078d4] dark:text-white'
+              ? 'text-accent-fg dark:text-white'
               : 'text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200'
           )}
         />
@@ -124,7 +124,7 @@ export const FolderItem = React.memo(function FolderItem({
           className={cn(
             'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors',
             isSelected
-              ? 'bg-[#0078d4] text-white dark:bg-neutral-700 dark:text-white'
+              ? 'bg-accent text-white dark:bg-neutral-700 dark:text-white'
               : 'text-neutral-500 dark:text-neutral-400'
           )}
         >
@@ -132,7 +132,7 @@ export const FolderItem = React.memo(function FolderItem({
         </span>
       )}
       {badgeValue > 0 && isCompact && (
-        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#0078d4]" />
+        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" />
       )}
     </button>
   );

@@ -27,7 +27,7 @@ export function SurfaceEffectSelector() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Surface Finish
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Choose solid panels, Windows 11 Mica translucency, or frosted glass chrome.
         </p>
       </div>
@@ -44,15 +44,15 @@ export function SurfaceEffectSelector() {
               className={cn(
                 'p-3 rounded-lg border text-left transition-all cursor-pointer flex items-start gap-2.5',
                 isSelected
-                  ? 'border-[#0078d4] bg-[#0078d4]/10 ring-1 ring-[#0078d4]'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-700'
+                  ? 'border-accent bg-accent/10 ring-1 ring-accent'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-700'
               )}
             >
               <div
                 className={cn(
                   'w-7 h-7 rounded-md flex items-center justify-center shrink-0',
                   isSelected
-                    ? 'bg-[#0078d4] text-white'
+                    ? 'bg-accent text-white'
                     : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
                 )}
               >
@@ -63,9 +63,9 @@ export function SurfaceEffectSelector() {
                   <span className="font-semibold text-xs text-neutral-900 dark:text-neutral-100">
                     {opt.label}
                   </span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#0078d4] shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-accent-fg shrink-0" />}
                 </div>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block mt-0.5">
+                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 block mt-0.5">
                   {opt.description}
                 </span>
               </div>

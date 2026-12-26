@@ -9,7 +9,7 @@ export function OutlookAppSkeleton() {
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-neutral-100 dark:bg-neutral-950 font-sans select-none">
       {/* ──────────────── Top Fluent Ribbon Header ──────────────── */}
-      <header className="h-12 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#181818] flex items-center justify-between px-4 shrink-0">
+      <header className="h-12 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface flex items-center justify-between px-4 shrink-0">
         <div className="flex items-center gap-3">
           {/* Waffle App Launcher */}
           <div className="grid grid-cols-3 gap-0.5 w-4 h-4 p-0.5">
@@ -36,7 +36,7 @@ export function OutlookAppSkeleton() {
       {/* ──────────────── Main Workspace Layout ──────────────── */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left App Switcher Rail */}
-        <div className="w-12 bg-neutral-100 dark:bg-[#141414] border-r border-neutral-200 dark:border-neutral-800 flex flex-col items-center py-3 gap-3 shrink-0">
+        <div className="w-12 bg-neutral-100 dark:bg-surface border-r border-neutral-200 dark:border-neutral-800 flex flex-col items-center py-3 gap-3 shrink-0">
           <Skeleton className="w-7 h-7 rounded-lg" />
           <Skeleton className="w-7 h-7 rounded-lg" />
           <Skeleton className="w-7 h-7 rounded-lg" />
@@ -46,7 +46,7 @@ export function OutlookAppSkeleton() {
         </div>
 
         {/* Folder Sidebar */}
-        <div className="w-56 bg-neutral-50 dark:bg-[#1b1b1b] border-r border-neutral-200 dark:border-neutral-800 p-3 space-y-3 shrink-0 hidden md:flex md:flex-col">
+        <div className="w-56 bg-neutral-50 dark:bg-surface border-r border-neutral-200 dark:border-neutral-800 p-3 space-y-3 shrink-0 hidden md:flex md:flex-col">
           {/* New Mail Button */}
           <Skeleton className="h-9 w-full rounded-lg" />
 
@@ -62,7 +62,7 @@ export function OutlookAppSkeleton() {
         </div>
 
         {/* Mail List Pane */}
-        <div className="w-80 md:w-96 border-r border-neutral-200 dark:border-neutral-800 p-3 space-y-3 shrink-0 bg-white dark:bg-[#1e1e1e] flex flex-col">
+        <div className="w-80 md:w-96 border-r border-neutral-200 dark:border-neutral-800 p-3 space-y-3 shrink-0 bg-white dark:bg-canvas flex flex-col">
           {/* Filter & Sort Bar */}
           <div className="flex items-center justify-between pb-1">
             <Skeleton className="h-6 w-28 rounded" />
@@ -88,7 +88,7 @@ export function OutlookAppSkeleton() {
         </div>
 
         {/* Reading Pane */}
-        <div className="flex-1 p-6 space-y-5 bg-white dark:bg-[#1a1a1a] hidden lg:flex lg:flex-col overflow-hidden">
+        <div className="flex-1 p-6 space-y-5 bg-white dark:bg-surface hidden lg:flex lg:flex-col overflow-hidden">
           {/* Action Toolbar */}
           <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-neutral-800 pb-3">
             <Skeleton className="h-7 w-20 rounded" />

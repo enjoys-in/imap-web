@@ -58,7 +58,7 @@ export function CategoriesSettingsView() {
             <span>Add</span>
           </button>
         </form>
-        {nameTaken(newName) && <p className="text-[11px] text-red-600 dark:text-red-400">A category with this name exists.</p>}
+        {nameTaken(newName) && <p className="text-[0.6875rem] text-red-600 dark:text-red-400">A category with this name exists.</p>}
       </SettingsCard>
 
       <SettingsCard title={`Your categories (${categories.length})`}>

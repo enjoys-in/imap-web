@@ -37,7 +37,7 @@ export function FolderUsageCard({ accountId }: { accountId: string }) {
           <div key={f.id} className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="font-medium text-neutral-800 dark:text-neutral-200 block truncate">{f.displayName}</span>
-              <span className="text-[11px] text-neutral-500">
+              <span className="text-[0.6875rem] text-neutral-500">
                 {f.totalCount.toLocaleString()} {f.totalCount === 1 ? 'message' : 'messages'}
                 {f.unreadCount > 0 ? ` · ${f.unreadCount.toLocaleString()} unread` : ''}
               </span>

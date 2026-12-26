@@ -50,13 +50,13 @@ export function RightAppsNotes() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search notes..."
-              className="w-full h-7 pl-8 pr-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1f1f1f] text-xs focus:outline-none focus:border-[#0078d4]"
+              className="w-full h-7 pl-8 pr-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-canvas text-xs focus:outline-none focus:border-accent"
             />
           </div>
           <Link
             href="/notes"
             title="Open Full Notes Workspace"
-            className="p-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#202020] text-neutral-500 hover:text-[#0078d4] hover:border-[#0078d4] transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-500 hover:text-accent-fg hover:border-accent transition-colors cursor-pointer shrink-0"
           >
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
@@ -71,14 +71,14 @@ export function RightAppsNotes() {
                 onClick={() => setSelectedColor(color)}
                 className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
                   color === 'yellow' ? 'bg-amber-300' : color === 'blue' ? 'bg-sky-400' : color === 'green' ? 'bg-emerald-400' : color === 'pink' ? 'bg-pink-400' : 'bg-purple-400'
-                } ${selectedColor === color ? 'scale-125 ring-2 ring-offset-1 ring-[#0078d4]' : 'opacity-70 hover:opacity-100'}`}
+                } ${selectedColor === color ? 'scale-125 ring-2 ring-offset-1 ring-accent' : 'opacity-70 hover:opacity-100'}`}
               />
             ))}
           </div>
           <button
             type="button"
             onClick={handleCreate}
-            className="px-2.5 py-1 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+            className="px-2.5 py-1 bg-accent hover:bg-accent-hover text-white rounded text-[0.6875rem] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
           >
             <Plus className="w-3 h-3" />
             <span>New note</span>
@@ -131,10 +131,10 @@ export function RightAppsNotes() {
                 className="w-full bg-transparent text-xs focus:outline-none resize-y leading-relaxed text-neutral-800 dark:text-neutral-200 select-text"
               />
 
-              <div className="text-[10px] text-neutral-400 mt-1 flex items-center justify-between">
+              <div className="text-[0.625rem] text-neutral-400 mt-1 flex items-center justify-between">
                 <span>{format(new Date(note.updatedAt), 'MMM d, h:mm a')}</span>
                 {note.isPinned && (
-                  <span className="text-[9px] font-medium text-amber-600 dark:text-amber-400">Pinned</span>
+                  <span className="text-[0.5625rem] font-medium text-amber-600 dark:text-amber-400">Pinned</span>
                 )}
               </div>
             </div>

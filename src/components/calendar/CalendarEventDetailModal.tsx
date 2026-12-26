@@ -61,11 +61,11 @@ export function CalendarEventDetailModal({
         <div className="flex items-start justify-between">
           <div className="space-y-1 pr-4">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900">
+              <span className="inline-block px-2 py-0.5 rounded-full text-[0.625rem] font-bold uppercase tracking-wider bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg border border-accent/40 dark:border-accent/40">
                 {event.category || 'Meeting'}
               </span>
               {event.isRecurring && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.625rem] font-semibold bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-900">
                   <Repeat className="w-2.5 h-2.5" />
                   <span>Series</span>
                 </span>
@@ -77,7 +77,7 @@ export function CalendarEventDetailModal({
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -92,7 +92,7 @@ export function CalendarEventDetailModal({
             </span>
           </div>
           {event.organizerEmail && !event.isOrganizer && (
-            <span className="text-[11px] text-neutral-400 truncate">
+            <span className="text-[0.6875rem] text-neutral-400 truncate">
               by {event.organizerEmail}
             </span>
           )}
@@ -112,7 +112,7 @@ export function CalendarEventDetailModal({
               <span className="font-semibold text-neutral-700 dark:text-neutral-300">
                 Invitation Response
               </span>
-              <span className="text-[11px] px-2 py-0.5 rounded-full font-medium bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300">
+              <span className="text-[0.6875rem] px-2 py-0.5 rounded-full font-medium bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300">
                 Status: {event.myResponse || 'NeedsAction'}
               </span>
             </div>
@@ -121,7 +121,7 @@ export function CalendarEventDetailModal({
                 type="button"
                 disabled={rsvpLoading}
                 onClick={() => handleRsvpAction('accept')}
-                className="py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                className="py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {rsvpLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
                 <span>Accept</span>
@@ -130,7 +130,7 @@ export function CalendarEventDetailModal({
                 type="button"
                 disabled={rsvpLoading}
                 onClick={() => handleRsvpAction('maybe')}
-                className="py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                className="py-1.5 px-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {rsvpLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <HelpCircle className="w-3.5 h-3.5" />}
                 <span>Maybe</span>
@@ -151,16 +151,16 @@ export function CalendarEventDetailModal({
         {/* Participants */}
         {event.participants.length > 0 && (
           <div>
-            <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-1.5">
+            <span className="text-[0.6875rem] font-semibold text-neutral-400 uppercase tracking-wider block mb-1.5">
               Attendees ({event.participants.length})
             </span>
             <div className="flex flex-wrap gap-1.5">
               {event.participants.map((p) => (
                 <span
                   key={p.id}
-                  className="px-2 py-1 rounded-md text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 flex items-center gap-1"
+                  className="px-2 py-1 rounded-md text-[0.6875rem] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 flex items-center gap-1"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                   {p.name}
                 </span>
               ))}
@@ -182,8 +182,8 @@ export function CalendarEventDetailModal({
               className={cn(
                 'w-full h-9 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-colors',
                 isAirSend
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-600 shadow-xs'
-                  : 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/60'
+                  ? 'bg-accent hover:bg-accent-hover text-white border-accent/40 shadow-xs'
+                  : 'bg-accent/10 dark:bg-accent/20 border-accent/40 dark:border-accent/40 text-accent-fg dark:text-accent-fg hover:bg-accent/10 dark:hover:bg-accent/20'
               )}
             >
               <Video className="w-4 h-4" />
@@ -195,7 +195,7 @@ export function CalendarEventDetailModal({
         {/* Actions Footer */}
         <div className="flex items-center justify-between pt-2 border-t border-neutral-100 dark:border-neutral-800 relative">
           {isReadOnly ? (
-            <span className="text-[11px] font-semibold text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 rounded-md">
+            <span className="text-[0.6875rem] font-semibold text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 rounded-md">
               View Only
             </span>
           ) : (

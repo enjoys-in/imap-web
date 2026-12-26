@@ -16,7 +16,7 @@ const AVATAR_COLORS_MAP: Record<string, string> = {
   JS: 'bg-[#d13438]', // Jeelan Basha Shaik (crimson)
   C: 'bg-[#ca5010]', // candidate-outreach (orange)
   TG: 'bg-[#a4262c]', // Thales Group (red)
-  HR: 'bg-[#0078d4]', // Human Resources (blue)
+  HR: 'bg-accent', // Human Resources (blue)
   J: 'bg-[#8764b8]', // Jacobs (purple)
   OA: 'bg-[#107c41]', // Oracle Acquisition (green)
 };
@@ -25,7 +25,7 @@ const PALETTE = [
   'bg-[#8764b8]',
   'bg-[#d13438]',
   'bg-[#ca5010]',
-  'bg-[#0078d4]',
+  'bg-accent',
   'bg-[#107c41]',
   'bg-[#008272]',
   'bg-[#a4262c]',

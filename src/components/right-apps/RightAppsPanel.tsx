@@ -40,7 +40,7 @@ export function RightAppsPanel() {
     <aside
       aria-label="Side app panel"
       className={cn(
-        'hidden md:flex h-full flex-col shrink-0 z-20 bg-white dark:bg-[#1a1a1a] overflow-hidden',
+        'hidden md:flex h-full flex-col shrink-0 z-20 bg-white dark:bg-surface overflow-hidden',
         'transition-all duration-300 ease-in-out',
         isOpen
           ? 'w-80 md:w-88 border-l border-neutral-200 dark:border-neutral-800 shadow-lg opacity-100'
@@ -54,15 +54,15 @@ export function RightAppsPanel() {
         )}
       >
         {/* Panel Top Header */}
-        <div className="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-neutral-50 dark:bg-[#181818] shrink-0">
+        <div className="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-neutral-50 dark:bg-surface shrink-0">
           <div className="flex items-center gap-2 text-xs font-bold text-neutral-900 dark:text-neutral-100">
-            <Icon className="w-4 h-4 text-[#0078d4]" />
+            <Icon className="w-4 h-4 text-accent-fg" />
             <span>{appInfo?.title || 'App Panel'}</span>
           </div>
           <button
             type="button"
             onClick={closeApp}
-            className="p-1 rounded text-neutral-400 hover:text-neutral-800 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+            className="p-1 rounded text-neutral-400 hover:text-neutral-800 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-hover cursor-pointer transition-colors"
             title="Close panel"
           >
             <X className="w-4 h-4" />

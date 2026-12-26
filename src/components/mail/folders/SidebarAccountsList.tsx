@@ -38,7 +38,7 @@ export function SidebarAccountsList({ accounts, otherAccounts }: SidebarAccounts
         const accIdx = Math.max(0, accounts?.findIndex((a) => a.id === acc.id) ?? 0);
         const expired = Boolean(acc.requiresSignIn);
         return (
-          <div key={acc.id} className="group flex items-center rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800">
+          <div key={acc.id} className="group flex items-center rounded hover:bg-neutral-200/70 dark:hover:bg-hover">
             <button
               type="button"
               onClick={() => (expired ? setReauthEmail(acc.email) : switchAccount(accIdx))}
@@ -49,7 +49,7 @@ export function SidebarAccountsList({ accounts, otherAccounts }: SidebarAccounts
               <span className={cn('w-2 h-2 rounded-full shrink-0', accountColorClass(accIdx))} aria-hidden />
               <span className="truncate">{acc.email}</span>
               {expired && (
-                <span className="ml-auto flex items-center gap-1 shrink-0 text-[11px] text-amber-600 dark:text-amber-400">
+                <span className="ml-auto flex items-center gap-1 shrink-0 text-[0.6875rem] text-amber-600 dark:text-amber-400">
                   <KeyRound className="w-3 h-3" />
                   Sign in again
                 </span>

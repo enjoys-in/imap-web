@@ -70,14 +70,14 @@ export function ScheduleTimePicker({
 
       {/* Google Meet Link */}
       <div className="flex items-center justify-between h-9 px-3 bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-xl text-xs">
-        <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400 truncate mr-2">
+        <div className="flex items-center gap-2 text-accent-fg dark:text-accent-fg truncate mr-2">
           <LinkIcon className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">{meetUrl}</span>
         </div>
         <button
           type="button"
           onClick={handleCopyLink}
-          className="flex items-center gap-1 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 transition-colors shrink-0 cursor-pointer"
+          className="flex items-center gap-1 text-[0.6875rem] font-semibold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 transition-colors shrink-0 cursor-pointer"
         >
           {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>

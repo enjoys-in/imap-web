@@ -17,7 +17,7 @@ interface RuleListItemProps {
 }
 
 const ICON_BUTTON =
-  'p-1.5 rounded text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed';
+  'p-1.5 rounded text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed';
 
 export function RuleListItem({ rule, isFirst, isLast, onToggle, onEdit, onDelete, onMove }: RuleListItemProps) {
   const joiner = rule.match === 'any' ? ' or ' : ' and ';
@@ -30,7 +30,7 @@ export function RuleListItem({ rule, isFirst, isLast, onToggle, onEdit, onDelete
             <span className="flex flex-wrap items-center gap-1.5">
               <span>{rule.conditions.map(describeCondition).join(joiner)}</span>
               <ArrowRight className="w-3 h-3 opacity-60" />
-              <span className="font-medium text-[#0078d4]">{rule.actions.map(describeAction).join(', ')}</span>
+              <span className="font-medium text-accent-fg">{rule.actions.map(describeAction).join(', ')}</span>
               {rule.allAccounts && <span className="text-neutral-400">· all inboxes</span>}
               {rule.onlyWhenAutoReply && <span className="text-neutral-400">· only while automatic replies are on</span>}
               {rule.stopProcessing && <span className="text-neutral-400">· stops further rules</span>}

@@ -52,7 +52,7 @@ export function MailCommandBarOverflowMenu({ actions }: MailCommandBarOverflowMe
           'h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer select-none',
           isOpen
             ? 'bg-neutral-300/80 dark:bg-neutral-700 text-neutral-900 dark:text-white'
-            : 'hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+            : 'hover:bg-neutral-200 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300'
         )}
         title="More actions"
         aria-label="More actions"
@@ -62,8 +62,8 @@ export function MailCommandBarOverflowMenu({ actions }: MailCommandBarOverflowMe
       </button>
 
       {isOpen && (
-        <div style={menuStyle} className="bg-white dark:bg-[#252525] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1 font-semibold text-[10px] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
+        <div style={menuStyle} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1 font-semibold text-[0.625rem] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
             More actions
           </div>
 
@@ -115,7 +115,7 @@ export function MailCommandBarOverflowMenu({ actions }: MailCommandBarOverflowMe
                     className={cn(
                       'w-full flex items-center gap-2.5 px-3 py-1.5 text-xs text-left transition-colors cursor-pointer',
                       action.enabled
-                        ? 'hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200'
+                        ? 'hover:bg-neutral-100 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200'
                         : 'opacity-40 text-neutral-400 dark:text-neutral-500 cursor-not-allowed pointer-events-none'
                     )}
                     title={action.title}

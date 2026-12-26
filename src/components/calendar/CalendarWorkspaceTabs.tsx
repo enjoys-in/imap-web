@@ -37,14 +37,14 @@ export function CalendarWorkspaceTabs({
   activeEmail,
 }: CalendarWorkspaceTabsProps) {
   return (
-    <header className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-[#f8f9fa] dark:bg-[#121212] px-3 flex items-center justify-between shrink-0 select-none relative">
+    <header className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-surface dark:bg-canvas px-3 flex items-center justify-between shrink-0 select-none relative">
       {/* Studio Brand & Sidebar Toggle */}
       <div className="flex items-center gap-2 pr-3 border-r border-neutral-200 dark:border-neutral-800">
         <button
           onClick={onOpenWorkspaceMenu}
-          className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50 transition-colors cursor-pointer text-left group"
+          className="flex items-center gap-2.5 p-1 rounded-lg hover:bg-neutral-200/50 dark:hover:bg-hover transition-colors cursor-pointer text-left group"
         >
-          <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 uppercase">
+          <div className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 uppercase">
             {userName ? userName.charAt(0) : '✽'}
           </div>
           <div className="hidden sm:flex flex-col text-left leading-tight">
@@ -54,7 +54,7 @@ export function CalendarWorkspaceTabs({
               </span>
               <ChevronDown className="w-3 h-3 text-neutral-400 group-hover:text-neutral-700" />
             </div>
-            <span className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate max-w-[130px]">
+            <span className="text-[0.625rem] text-neutral-500 dark:text-neutral-400 truncate max-w-[130px]">
               {activeEmail || 'AirSend Workspace'}
             </span>
           </div>
@@ -63,7 +63,7 @@ export function CalendarWorkspaceTabs({
         <button
           onClick={onToggleSidebar}
           title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          className="w-7 h-7 flex items-center justify-center rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="w-7 h-7 flex items-center justify-center rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-hover transition-colors cursor-pointer"
         >
           <PanelLeftClose className={cn('w-4 h-4 transition-transform', !sidebarOpen && 'rotate-180')} />
         </button>
@@ -81,10 +81,10 @@ export function CalendarWorkspaceTabs({
                 'group flex items-center gap-2 h-9 px-3 rounded-lg text-xs font-semibold cursor-pointer transition-all border shrink-0',
                 isActive
                   ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs border-neutral-200 dark:border-neutral-700'
-                  : 'bg-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 border-transparent hover:bg-neutral-200/50 dark:hover:bg-neutral-800/40'
+                  : 'bg-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 border-transparent hover:bg-neutral-200/50 dark:hover:bg-hover'
               )}
             >
-              <span className="text-[11px] opacity-80">{tab.icon}</span>
+              <span className="text-[0.6875rem] opacity-80">{tab.icon}</span>
               <span className="truncate max-w-[140px]">{tab.name}</span>
               <button
                 type="button"
@@ -111,7 +111,7 @@ export function CalendarWorkspaceTabs({
         <button
           onClick={onOpenNotifications}
           title="Notifications"
-          className="relative w-8 h-8 flex items-center justify-center rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+          className="relative w-8 h-8 flex items-center justify-center rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-hover transition-colors cursor-pointer"
         >
           <Bell className="w-4 h-4" />
           {unreadNotifications && (

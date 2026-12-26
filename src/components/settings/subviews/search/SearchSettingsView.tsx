@@ -78,7 +78,7 @@ export function SearchSettingsView() {
             {entries.map((entry) => (
               <span
                 key={entry}
-                className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[11px] text-neutral-600 dark:text-neutral-300 font-mono"
+                className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[0.6875rem] text-neutral-600 dark:text-neutral-300 font-mono"
               >
                 {entry}
               </span>

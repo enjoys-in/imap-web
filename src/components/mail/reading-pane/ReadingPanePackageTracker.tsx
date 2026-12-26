@@ -67,12 +67,12 @@ export function ReadingPanePackageTracker({
               {pkg.status && (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border',
+                    'inline-flex items-center gap-1 text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border',
                     pkg.status === 'Delivered'
                       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
                       : pkg.status === 'Out for Delivery'
                       ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-300 dark:border-amber-800'
-                      : 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-300 dark:border-blue-800'
+                      : 'bg-accent/10 text-accent-fg dark:bg-accent/20 dark:text-accent-fg border-accent/40 dark:border-accent/40'
                   )}
                 >
                   <Package className="w-3 h-3" />
@@ -81,7 +81,7 @@ export function ReadingPanePackageTracker({
               )}
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono">
+              <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 font-mono">
                 Tracking: {pkg.trackingNumber}
               </span>
               <button

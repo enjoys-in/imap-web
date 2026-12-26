@@ -56,7 +56,7 @@ export function MailCommandBarActions() {
                 className={cn(
                   'h-7 px-2 rounded flex items-center gap-1.5 transition-colors text-xs whitespace-nowrap select-none shrink-0',
                   action.enabled
-                    ? 'hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 cursor-pointer active:scale-95'
+                    ? 'hover:bg-neutral-200 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200 cursor-pointer active:scale-95'
                     : 'opacity-35 text-neutral-400 dark:text-neutral-500 cursor-not-allowed pointer-events-none'
                 )}
                 title={action.title}

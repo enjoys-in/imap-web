@@ -94,7 +94,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
     <div
       data-ui="reading-pane"
       className={cn(
-        'flex flex-col bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 overflow-hidden transition-colors',
+        'flex flex-col bg-white dark:bg-canvas text-neutral-900 dark:text-neutral-100 overflow-hidden transition-colors',
         // Focus mode: fill the window, keep a readable column in the middle.
         view.focusMode ? 'fixed inset-0 z-[45] px-[max(0px,calc((100vw-56rem)/2))]' : 'flex-1 h-full'
       )}
@@ -131,7 +131,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
 
       <ReadingPaneAttachments attachments={email.attachments} folder={email.folderId} uid={email.uid || email.id} />
 
-      <div className="flex-1 overflow-y-auto">
+      <div key={`${email.folderId}|${email.id}`} className="animate-content flex-1 overflow-y-auto">
         <ReadingPaneBanners email={email} bodyHtml={bodyHtml} bodyText={bodyText} myEmails={myEmails} onReply={handleReply} />
         <ReadingPaneBody
           isLoading={message.isBodyLoading}

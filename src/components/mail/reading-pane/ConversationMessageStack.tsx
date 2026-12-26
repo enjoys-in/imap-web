@@ -105,13 +105,13 @@ export function ConversationMessageStack({
         className={cn(
           'border rounded-lg overflow-hidden shadow-2xs transition-colors',
           expanded
-            ? 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1f1f1f]'
+            ? 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-canvas'
             : 'border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/70 dark:bg-neutral-800/40'
         )}
       >
         <div
           onClick={() => setOverrides((prev) => ({ ...prev, [key]: !expanded }))}
-          className="px-3 py-2 flex items-center gap-2.5 cursor-pointer hover:bg-neutral-100/70 dark:hover:bg-neutral-800/80 transition-colors"
+          className="px-3 py-2 flex items-center gap-2.5 cursor-pointer hover:bg-neutral-100/70 dark:hover:bg-hover transition-colors"
         >
           <BimiAvatar name={sender} email={message.fromAddress} explicitLogo={message.bimiLogoUrl} size="sm" />
           <div className="flex-1 min-w-0">
@@ -119,17 +119,17 @@ export function ConversationMessageStack({
               <span className={cn('text-xs truncate', message.isRead ? 'font-semibold text-neutral-800 dark:text-neutral-200' : 'font-bold text-neutral-900 dark:text-white')}>
                 {sender}
               </span>
-              {!message.isRead && <span className="w-1.5 h-1.5 rounded-full bg-[#0078d4] shrink-0" />}
+              {!message.isRead && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
             </div>
             {expanded ? (
-              <span className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate block">
+              <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 truncate block">
                 to {formatRecipientsWithYou(message.to, myEmails) || 'undisclosed recipients'}
               </span>
             ) : (
-              <span className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate block">{snippet(message, body)}</span>
+              <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 truncate block">{snippet(message, body)}</span>
             )}
           </div>
-          <span className="text-[11px] text-neutral-400 font-medium shrink-0 hidden sm:inline">{dateLabel}</span>
+          <span className="text-[0.6875rem] text-neutral-400 font-medium shrink-0 hidden sm:inline">{dateLabel}</span>
           <ChevronDown className={cn('w-3.5 h-3.5 text-neutral-400 shrink-0 transition-transform duration-200', !expanded && '-rotate-90')} />
         </div>
 
@@ -149,13 +149,13 @@ export function ConversationMessageStack({
               />
             )}
             <div className="px-3 py-2 flex items-center gap-1.5 border-t border-neutral-100 dark:border-neutral-800/80">
-              <button type="button" onClick={() => openReply(withBody(message, key), false)} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 cursor-pointer">
+              <button type="button" onClick={() => openReply(withBody(message, key), false)} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[0.6875rem] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 cursor-pointer">
                 <CornerUpLeft className="w-3.5 h-3.5" /> Reply
               </button>
-              <button type="button" onClick={() => openReply(withBody(message, key), true)} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 cursor-pointer">
+              <button type="button" onClick={() => openReply(withBody(message, key), true)} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[0.6875rem] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 cursor-pointer">
                 <Reply className="w-3.5 h-3.5" /> Reply all
               </button>
-              <button type="button" onClick={() => openForward(withBody(message, key))} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[11px] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 cursor-pointer">
+              <button type="button" onClick={() => openForward(withBody(message, key))} className="h-7 px-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 text-[0.6875rem] font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1 cursor-pointer">
                 <CornerUpRight className="w-3.5 h-3.5" /> Forward
               </button>
             </div>
@@ -168,14 +168,14 @@ export function ConversationMessageStack({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
-          <MessageSquare className="w-3 h-3 text-[#0078d4]" />
+        <div className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
+          <MessageSquare className="w-3 h-3 text-accent-fg" />
           <span>{title} ({messages.length})</span>
         </div>
         <button
           type="button"
           onClick={() => setAll(!anyExpanded)}
-          className="flex items-center gap-1 text-[11px] font-semibold text-[#0078d4] hover:underline cursor-pointer"
+          className="flex items-center gap-1 text-[0.6875rem] font-semibold text-accent-fg hover:underline cursor-pointer"
         >
           {anyExpanded ? <ChevronsDownUp className="w-3.5 h-3.5" /> : <ChevronsUpDown className="w-3.5 h-3.5" />}
           {anyExpanded ? 'Collapse all' : 'Expand all'}
@@ -191,7 +191,7 @@ export function ConversationMessageStack({
             className="w-full flex items-center gap-2 py-1 cursor-pointer group"
           >
             <span className="flex-1 border-t border-dashed border-neutral-300 dark:border-neutral-700" />
-            <span className="px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1f1f1f] text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 group-hover:border-[#0078d4] group-hover:text-[#0078d4]">
+            <span className="px-3 py-1 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-canvas text-[0.6875rem] font-semibold text-neutral-600 dark:text-neutral-300 group-hover:border-accent group-hover:text-accent-fg">
               {hiddenCount} older {hiddenCount === 1 ? 'message' : 'messages'}
             </span>
             <span className="flex-1 border-t border-dashed border-neutral-300 dark:border-neutral-700" />

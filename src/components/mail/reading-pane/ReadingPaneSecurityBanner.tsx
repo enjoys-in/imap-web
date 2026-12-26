@@ -73,7 +73,7 @@ export function ReadingPaneSecurityBanner({
               <button
                 type="button"
                 onClick={onAlwaysTrustSender}
-                className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded font-medium transition-colors cursor-pointer shadow-2xs"
+                className="px-2.5 py-1 bg-amber-700 hover:bg-amber-800 text-white rounded font-medium transition-colors cursor-pointer shadow-2xs"
               >
                 Always trust sender
               </button>

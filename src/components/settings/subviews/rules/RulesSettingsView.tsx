@@ -96,7 +96,7 @@ export function RulesSettingsView() {
               setSeed(null);
               setEditing('new');
             }}
-            className="h-8 px-3 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="h-8 px-3 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New rule</span>

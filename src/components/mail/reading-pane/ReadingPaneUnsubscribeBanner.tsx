@@ -61,7 +61,7 @@ export function ReadingPaneUnsubscribeBanner({
 
         <div className="flex items-center gap-2 shrink-0">
           {isUnsubscribed ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400">
               <Check className="w-3 h-3" />
               Unsubscribe requested
             </span>
@@ -69,7 +69,7 @@ export function ReadingPaneUnsubscribeBanner({
             <button
               type="button"
               onClick={() => setShowConfirmModal(true)}
-              className="text-[#0078d4] dark:text-blue-400 hover:underline font-semibold cursor-pointer"
+              className="text-accent-fg dark:text-accent-fg hover:underline font-semibold cursor-pointer"
             >
               Unsubscribe
             </button>
@@ -108,14 +108,14 @@ export function ReadingPaneUnsubscribeBanner({
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="px-3 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="px-3 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmUnsubscribe}
-                className="px-3.5 h-8 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 h-8 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Continue to Unsubscribe</span>
                 <ExternalLink className="w-3 h-3" />

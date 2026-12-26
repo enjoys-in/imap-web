@@ -1,3 +1,4 @@
+import { WINDOWS_APPEARANCE } from './stylePresets';
 import { CORNER_PRESETS, FONT_STACKS } from './customization';
 
 /**
@@ -7,7 +8,7 @@ import { CORNER_PRESETS, FONT_STACKS } from './customization';
 export const THEME_BOOTSTRAP_SCRIPT = `try{
   var m = localStorage.getItem('airsend_theme') || 'dark';
   var raw = localStorage.getItem('airsend_general_settings');
-  var gs = raw ? JSON.parse(raw) : {};
+  var gs = raw ? JSON.parse(raw) : (/Windows/.test(navigator.userAgent) ? ${JSON.stringify(WINDOWS_APPEARANCE)} : {});
   var root = document.documentElement;
   function parseMin(hhmm, fb) {
     var p = String(hhmm || fb).split(':');
@@ -54,10 +55,15 @@ export const THEME_BOOTSTRAP_SCRIPT = `try{
   root.dataset.listLayout = gs.listLayout || 'auto';
   root.dataset.lineHeight = gs.lineHeight || 'normal';
   root.dataset.density = gs.density || 'comfortable';
-  root.dataset.reduceMotion = gs.reduceMotion ? 'true' : 'false';
+  root.dataset.reduceMotion = (gs.reduceMotion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? 'true' : 'false';
   root.dataset.highContrast = gs.highContrast ? 'true' : 'false';
   if (gs.accentColor && /^#[0-9a-fA-F]{6}$/.test(gs.accentColor)) {
     root.style.setProperty('--accent', gs.accentColor);
     root.style.setProperty('--accent-color', gs.accentColor);
+  }
+  var tv = JSON.parse(localStorage.getItem('airsend_theme_vars') || 'null');
+  if (tv && tv.isDark === isDark && tv.vars) {
+    root.dataset.theme = tv.theme;
+    for (var v in tv.vars) if (v.indexOf('--') === 0) root.style.setProperty(v, tv.vars[v]);
   }
 }catch(_){}`;

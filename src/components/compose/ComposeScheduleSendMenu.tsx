@@ -84,7 +84,7 @@ export function ComposeScheduleSendMenu({
         type="button"
         onClick={onSend}
         disabled={disabled}
-        className="h-7 px-3 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded-l border-r border-[#106ebe] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+        className="h-7 px-3 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-l border-r border-accent-hover flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
       >
         <Send className="w-3.5 h-3.5" />
         <span>Send</span>
@@ -96,16 +96,16 @@ export function ComposeScheduleSendMenu({
         onClick={() => setIsOpen((v) => !v)}
         disabled={disabled}
         title="Schedule send"
-        className="h-7 px-1.5 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded-r flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+        className="h-7 px-1.5 bg-accent hover:bg-accent-hover text-white rounded-r flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
       >
         <ChevronDown className="w-3.5 h-3.5" />
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-[#222222] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl py-1 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1.5 font-semibold text-[11px] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-blue-500" />
+        <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl py-1 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1.5 font-semibold text-[0.6875rem] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-accent-fg" />
             <span>Schedule Send</span>
           </div>
 
@@ -119,13 +119,13 @@ export function ComposeScheduleSendMenu({
                       setIsOpen(false);
                       onSendAndArchive();
                     }}
-                    className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800/80 flex items-center justify-between cursor-pointer transition-colors text-purple-600 dark:text-purple-400 font-semibold"
+                    className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-hover flex items-center justify-between cursor-pointer transition-colors text-purple-600 dark:text-purple-400 font-semibold"
                   >
                     <div className="flex items-center gap-2">
                       <Archive className="w-3.5 h-3.5" />
                       <span>Send &amp; Archive</span>
                     </div>
-                    <span className="text-[10px] text-neutral-400">Ctrl+Shift+Enter</span>
+                    <span className="text-[0.625rem] text-neutral-400">Ctrl+Shift+Enter</span>
                   </button>
                 </div>
               )}
@@ -137,13 +137,13 @@ export function ComposeScheduleSendMenu({
                     key={p.label}
                     type="button"
                     onClick={() => handleSelectPreset(p.date)}
-                    className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800/80 flex items-center justify-between cursor-pointer transition-colors"
+                    className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-hover flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2">
                       <Icon className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
                       <span>{p.label}</span>
                     </div>
-                    <span className="text-[11px] text-neutral-400 font-medium">{p.timeStr}</span>
+                    <span className="text-[0.6875rem] text-neutral-400 font-medium">{p.timeStr}</span>
                   </button>
                 );
               })}
@@ -152,7 +152,7 @@ export function ComposeScheduleSendMenu({
                 <button
                   type="button"
                   onClick={() => setShowCustomPicker(true)}
-                  className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800/80 flex items-center gap-2 cursor-pointer text-[#0078d4] dark:text-blue-400 font-semibold"
+                  className="w-full px-3 py-2 text-left hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-2 cursor-pointer text-accent-fg dark:text-accent-fg font-semibold"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Choose custom date & time...</span>
@@ -161,7 +161,7 @@ export function ComposeScheduleSendMenu({
             </>
           ) : (
             <form onSubmit={handleCustomSubmit} className="p-3 space-y-3">
-              <label className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+              <label className="block text-[0.6875rem] font-semibold text-neutral-600 dark:text-neutral-400">
                 Select Date and Time
               </label>
               <input
@@ -169,20 +169,20 @@ export function ComposeScheduleSendMenu({
                 value={customDateTime}
                 onChange={(e) => setCustomDateTime(e.target.value)}
                 min={format(now, "yyyy-MM-dd'T'HH:mm")}
-                className="w-full text-xs px-2.5 py-1.5 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-md text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                className="w-full text-xs px-2.5 py-1.5 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-md text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
                 required
               />
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowCustomPicker(false)}
-                  className="px-2.5 py-1 rounded text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                  className="px-2.5 py-1 rounded text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="px-3 py-1 rounded text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-2xs"
+                  className="px-3 py-1 rounded text-xs font-semibold bg-accent hover:bg-accent-hover text-white cursor-pointer shadow-2xs"
                 >
                   Schedule
                 </button>

@@ -19,7 +19,7 @@ export function SidebarMailTools() {
     <div className="space-y-0.5">
       <SidebarNavRow
         icon={Clock}
-        iconClassName="text-blue-500"
+        iconClassName="text-accent-fg"
         label="Scheduled"
         count={items.filter((i) => i.status === 'scheduled').length}
         onClick={() => openQueue('scheduled')}

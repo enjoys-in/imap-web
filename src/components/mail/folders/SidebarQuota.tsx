@@ -61,12 +61,12 @@ export function SidebarQuota({
       >
         {/* Header: Icon, Label, and Percentage Badge */}
         <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300 group-hover:text-[#0078d4] dark:group-hover:text-blue-400 transition-colors font-medium">
-            <HardDrive className="w-3.5 h-3.5 text-[#0078d4] shrink-0" />
+          <div className="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300 group-hover:text-accent-fg dark:group-hover:text-accent-fg transition-colors font-medium">
+            <HardDrive className="w-3.5 h-3.5 text-accent-fg shrink-0" />
             <span>Quota</span>
           </div>
           <span
-            className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded border leading-none ${badgeColor}`}
+            className={`font-mono text-[0.625rem] font-bold px-1.5 py-0.5 rounded border leading-none ${badgeColor}`}
           >
             {pct}%
           </span>
@@ -89,7 +89,7 @@ export function SidebarQuota({
         </div>
 
         {/* Used and Total Capacity */}
-        <div className="flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
           <span>{usedGb} GB used</span>
           <span>of {totalGb} GB</span>
         </div>

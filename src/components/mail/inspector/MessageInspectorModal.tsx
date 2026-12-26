@@ -70,20 +70,20 @@ export function MessageInspectorModal() {
         aria-modal="true"
         aria-label="Message headers and source"
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[88vh] flex flex-col bg-white dark:bg-[#1f1f1f] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl text-neutral-900 dark:text-neutral-100 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-3xl max-h-[88vh] flex flex-col bg-white dark:bg-canvas border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl text-neutral-900 dark:text-neutral-100 animate-in fade-in zoom-in-95 duration-150"
       >
         <header className="flex items-start gap-3 px-4 pt-4 pb-3 border-b border-neutral-200 dark:border-neutral-800">
-          <FileCode2 className="w-5 h-5 text-[#0078d4] shrink-0 mt-0.5" />
+          <FileCode2 className="w-5 h-5 text-accent-fg shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-semibold">Message headers &amp; source</h2>
             <p className="text-xs text-neutral-500 truncate">
               {target.subject || '(No subject)'} · {target.fromName || target.fromAddress}
             </p>
           </div>
-          <button type="button" onClick={reloadAll} disabled={loading} title="Reload" className="p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer disabled:opacity-40">
+          <button type="button" onClick={reloadAll} disabled={loading} title="Reload" className="p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer disabled:opacity-40">
             <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
           </button>
-          <button type="button" onClick={close} title="Close" className="p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+          <button type="button" onClick={close} title="Close" className="p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </header>
@@ -96,7 +96,7 @@ export function MessageInspectorModal() {
               onClick={() => setTab(id)}
               className={cn(
                 'px-3 py-1.5 -mb-px border-b-2 cursor-pointer',
-                tab === id ? 'border-[#0078d4] text-[#0078d4] font-semibold' : 'border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                tab === id ? 'border-accent text-accent-fg font-semibold' : 'border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
               )}
             >
               {TAB_LABELS[id]}

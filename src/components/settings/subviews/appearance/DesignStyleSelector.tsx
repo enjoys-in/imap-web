@@ -50,27 +50,27 @@ export function DesignStyleSelector() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#0078d4]" />
+            <Sparkles className="w-3.5 h-3.5 text-accent-fg" />
             <span>Look / Style</span>
           </h3>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
             Switch the entire interface design language — geometry, navigation chrome, search bar, and card styling.
           </p>
         </div>
 
-        <label className="flex items-center gap-2 text-[11px] text-neutral-600 dark:text-neutral-300 cursor-pointer select-none shrink-0">
+        <label className="flex items-center gap-2 text-[0.6875rem] text-neutral-600 dark:text-neutral-300 cursor-pointer select-none shrink-0">
           <input
             type="checkbox"
             checked={matchStylePalette}
             onChange={(e) => updateSettings({ matchStylePalette: e.target.checked })}
-            className="w-3.5 h-3.5 accent-[#0078d4] rounded cursor-pointer"
+            className="w-3.5 h-3.5 accent-accent rounded cursor-pointer"
           />
           <span>Match colors & finish</span>
         </label>
       </div>
 
       {overrideCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md bg-[#0078d4]/10 text-[11px] text-neutral-700 dark:text-neutral-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md bg-accent/10 text-[0.6875rem] text-neutral-700 dark:text-neutral-300">
           <span>
             {overrideCount} {overrideCount === 1 ? 'customization overrides' : 'customizations override'} this style (typeface,
             corners, selection or list rows).
@@ -78,7 +78,7 @@ export function DesignStyleSelector() {
           <button
             type="button"
             onClick={resetOverrides}
-            className="flex items-center gap-1 font-semibold text-[#0078d4] hover:underline cursor-pointer"
+            className="flex items-center gap-1 font-semibold text-accent-fg hover:underline cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             Reset to style defaults
@@ -97,8 +97,8 @@ export function DesignStyleSelector() {
               className={cn(
                 'group relative p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-2.5',
                 isSelected
-                  ? 'border-[#0078d4] bg-[#0078d4]/10 ring-1 ring-[#0078d4] shadow-xs'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-600'
+                  ? 'border-accent bg-accent/10 ring-1 ring-accent shadow-xs'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-600'
               )}
             >
               <StyleMiniPreview style={style} />
@@ -109,17 +109,17 @@ export function DesignStyleSelector() {
                     <span className="font-semibold text-xs text-neutral-900 dark:text-neutral-100">
                       {style.label}
                     </span>
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
+                    <span className="text-[0.625rem] font-medium px-1.5 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
                       {style.badge}
                     </span>
                   </div>
-                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block truncate">
+                  <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 block truncate">
                     {style.subtitle}
                   </span>
                 </div>
 
                 {isSelected && (
-                  <span className="w-5 h-5 rounded-full bg-[#0078d4] text-white flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3 stroke-[3]" />
                   </span>
                 )}
@@ -129,7 +129,7 @@ export function DesignStyleSelector() {
                 {style.highlights.map((item) => (
                   <span
                     key={item}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400"
+                    className="text-[0.625rem] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400"
                   >
                     {item}
                   </span>

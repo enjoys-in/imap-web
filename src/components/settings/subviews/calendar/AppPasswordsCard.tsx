@@ -19,14 +19,14 @@ export function AppPasswordsCard() {
       {isLoading ? (
         <div className="h-10 rounded bg-neutral-100 dark:bg-neutral-800/60 animate-pulse" aria-busy="true" />
       ) : error ? (
-        <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>
+        <p className="text-[0.6875rem] text-red-600 dark:text-red-400">{error}</p>
       ) : passwords.length === 0 ? (
-        <p className="text-[11px] text-neutral-500">No app passwords yet.</p>
+        <p className="text-[0.6875rem] text-neutral-500">No app passwords yet.</p>
       ) : (
         passwords.map((pw) => (
           <div key={pw.id} className="min-w-0">
             <span className="font-semibold text-neutral-900 dark:text-neutral-100 block truncate">{pw.label}</span>
-            <span className="text-[11px] text-neutral-500">
+            <span className="text-[0.6875rem] text-neutral-500">
               Created {formatDate(pw.created_at)} · Last used {formatDate(pw.last_used_at)}
             </span>
           </div>

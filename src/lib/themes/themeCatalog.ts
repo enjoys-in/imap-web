@@ -55,7 +55,7 @@ export interface ThemePreset {
   headerText: string;
 }
 
-export const THEME_PRESETS: readonly ThemePreset[] = [
+const RAW_PRESETS: readonly ThemePreset[] = [
   // Standard & Comfort
   {
     id: 'default-dark', label: 'AirSend Dark', description: 'Classic neutral gray', category: 'standard', isDark: true, counterpartId: 'default-light',
@@ -259,6 +259,58 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   },
 ];
 
+function hexToRgb(hex: string): [number, number, number] {
+  const num = parseInt(hex.replace('#', ''), 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+const toHexColor = (rgb: readonly number[]): string =>
+  `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const [low, high] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
+export function readableOn(color: string, backgrounds: readonly string[], minimum: number, isDark: boolean): string {
+  const from = hexToRgb(color);
+  const goal = isDark ? 255 : 0;
+  for (let step = 0; step <= 20; step++) {
+    const candidate = toHexColor(from.map((c) => c + (goal - c) * (step / 20)));
+    if (backgrounds.every((background) => contrastRatio(candidate, background) >= minimum)) return candidate;
+  }
+  return isDark ? '#ffffff' : '#000000';
+}
+
+export const presetBackgrounds = (preset: ThemePreset): string[] => [
+  preset.bgBase,
+  preset.bgSurface,
+  preset.bgElevated,
+  preset.bgHover,
+];
+
+function withReadableText(preset: ThemePreset): ThemePreset {
+  const backgrounds = presetBackgrounds(preset);
+  const readable = (color: string, minimum: number) => readableOn(color, backgrounds, minimum, preset.isDark);
+  return {
+    ...preset,
+    textPrimary: readable(preset.textPrimary, 7),
+    textSecondary: readable(preset.textSecondary, 5.5),
+    textMuted: readable(preset.textMuted, 4.5),
+    linkColor: readable(preset.linkColor, 4.5),
+  };
+}
+
+export const THEME_PRESETS: readonly ThemePreset[] = RAW_PRESETS.map(withReadableText);
+
 const PRESET_MAP = new Map<ColorThemeId, ThemePreset>(THEME_PRESETS.map((p) => [p.id, p]));
 
 export function getThemePreset(id?: string): ThemePreset {
@@ -272,12 +324,6 @@ export function isValidHexColor(value: string): boolean {
   return /^#[0-9a-fA-F]{6}$/.test(value.trim());
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '');
-  const num = parseInt(clean, 16);
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-}
-
 export function computeAccentTokens(hex: string, isDark: boolean) {
   const safe = isValidHexColor(hex) ? hex.trim() : '#0078d4';
   const [r, g, b] = hexToRgb(safe);
@@ -286,7 +332,6 @@ export function computeAccentTokens(hex: string, isDark: boolean) {
   const hover = `#${toHex(darken(r))}${toHex(darken(g))}${toHex(darken(b))}`;
   const soft = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.22 : 0.14})`;
   const softStrong = `rgba(${r}, ${g}, ${b}, ${isDark ? 0.34 : 0.22})`;
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  const contrast = luminance > 0.62 ? '#111111' : '#ffffff';
+  const contrast = contrastRatio(safe, '#ffffff') >= 3.4 ? '#ffffff' : '#111111';
   return { hex: safe, hover, soft, softStrong, contrast };
 }

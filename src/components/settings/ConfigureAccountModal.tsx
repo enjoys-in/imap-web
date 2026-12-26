@@ -56,13 +56,13 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="bg-white dark:bg-[#1c1c1c] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col h-[90vh] max-h-[760px] text-xs text-neutral-800 dark:text-neutral-200">
+      <div className="bg-white dark:bg-surface border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col h-[90vh] max-h-[760px] text-xs text-neutral-800 dark:text-neutral-200">
         <header className="p-3.5 px-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between shrink-0 bg-neutral-50/70 dark:bg-neutral-800/40">
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">
-              Account settings: <span className="font-mono text-[#0078d4] text-xs">{account.email}</span>
+              Account settings: <span className="font-mono text-accent-fg text-xs">{account.email}</span>
             </h3>
-            <span className="text-[11px] text-neutral-500">
+            <span className="text-[0.6875rem] text-neutral-500">
               {account.accountType || 'IMAP'} · {account.displayName || account.email}
             </span>
           </div>
@@ -72,7 +72,7 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
         </header>
 
         <div className="flex-1 flex flex-col sm:flex-row overflow-hidden">
-          <nav className="w-full sm:w-52 p-2 bg-neutral-100/70 dark:bg-[#161616] border-b sm:border-b-0 sm:border-r border-neutral-200 dark:border-neutral-800 flex sm:flex-col gap-1 overflow-x-auto shrink-0">
+          <nav className="w-full sm:w-52 p-2 bg-neutral-100/70 dark:bg-surface border-b sm:border-b-0 sm:border-r border-neutral-200 dark:border-neutral-800 flex sm:flex-col gap-1 overflow-x-auto shrink-0">
             {TABS.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -82,18 +82,18 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
                 className={cn(
                   'flex items-center gap-2 px-3 py-2 rounded-md font-medium text-left whitespace-nowrap cursor-pointer transition-colors',
                   activeTab === id
-                    ? 'text-[#0078d4] font-semibold bg-[#c7e0f4]/60 dark:text-white dark:bg-[#252525]'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800'
+                    ? 'text-accent-fg font-semibold bg-accent-soft dark:text-white dark:bg-elevated'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover'
                 )}
               >
-                <Icon className={cn('w-3.5 h-3.5 shrink-0', activeTab === id ? 'text-[#0078d4]' : 'text-neutral-400')} />
+                <Icon className={cn('w-3.5 h-3.5 shrink-0', activeTab === id ? 'text-accent-fg' : 'text-neutral-400')} />
                 <span>{label}</span>
               </button>
             ))}
             <Link
               href="/settings/accounts/general"
               onClick={onClose}
-              className="flex items-center gap-2 px-3 py-2 rounded-md font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 sm:mt-auto"
+              className="flex items-center gap-2 px-3 py-2 rounded-md font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover sm:mt-auto"
             >
               <Server className="w-3.5 h-3.5 text-neutral-400" />
               <span>Server & sign-in…</span>
@@ -115,7 +115,7 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
           <button type="button" onClick={onClose} className="h-8 px-3.5 rounded text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200 font-medium cursor-pointer">
             Cancel
           </button>
-          <button type="button" onClick={handleSave} className="h-8 px-4 bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs">
+          <button type="button" onClick={handleSave} className="h-8 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs">
             <Check className="w-3.5 h-3.5" />
             <span>Save preferences</span>
           </button>

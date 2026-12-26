@@ -23,12 +23,12 @@ export function CalendarSmtpStatus({ calendar, onConfigure }: CalendarSmtpStatus
     >
       <div className="flex items-center gap-2">
         {calendar.hasByoSmtp ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Configured
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-amber-700 dark:text-amber-300">
             <AlertTriangle className="w-3.5 h-3.5" />
             Not set
           </span>

@@ -14,7 +14,7 @@ interface SignatureEditorProps {
 
 type UrlMode = 'link' | 'image' | null;
 
-const TOOL_CLASS = 'p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer text-neutral-600 dark:text-neutral-300';
+const TOOL_CLASS = 'p-1.5 rounded hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer text-neutral-600 dark:text-neutral-300';
 
 /** Rich-text signature editor with bold/italic/underline, links and image URLs. */
 export function SignatureEditor({ signature, onChange }: SignatureEditorProps) {
@@ -46,7 +46,7 @@ export function SignatureEditor({ signature, onChange }: SignatureEditorProps) {
   };
 
   return (
-    <div className="border border-neutral-200 dark:border-neutral-800 rounded-md bg-white dark:bg-[#1a1a1a]">
+    <div className="border border-neutral-200 dark:border-neutral-800 rounded-md bg-white dark:bg-surface">
       <div className="flex flex-wrap items-center gap-0.5 p-1 border-b border-neutral-200 dark:border-neutral-800">
         <button type="button" onClick={() => exec('bold')} title="Bold" aria-label="Bold" className={TOOL_CLASS}><Bold className="w-3.5 h-3.5" /></button>
         <button type="button" onClick={() => exec('italic')} title="Italic" aria-label="Italic" className={TOOL_CLASS}><Italic className="w-3.5 h-3.5" /></button>
@@ -84,7 +84,7 @@ export function SignatureEditor({ signature, onChange }: SignatureEditorProps) {
         aria-multiline="true"
         aria-label={`${signature.name} signature`}
         onInput={emit}
-        className="min-h-[120px] p-3 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none leading-relaxed [&_a]:text-[#0078d4] [&_a]:underline [&_img]:max-h-24"
+        className="min-h-[120px] p-3 text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none leading-relaxed [&_a]:text-accent-fg [&_a]:underline [&_img]:max-h-24"
       />
     </div>
   );

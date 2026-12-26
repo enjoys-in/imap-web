@@ -24,7 +24,7 @@ export function ScreenerView() {
       <div className="py-10 flex flex-col items-center text-center gap-3">
         <UserRoundSearch className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
         <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">The sender screener is off</p>
-        <p className="text-[11px] text-neutral-500 max-w-sm">
+        <p className="text-[0.6875rem] text-neutral-500 max-w-sm">
           When on, mail from people you&rsquo;ve never exchanged email with is held here (silently, without notifications) until you decide.
         </p>
         <button type="button" className={TOOL_BUTTON_PRIMARY} onClick={() => setEnabled(true)}>
@@ -40,9 +40,9 @@ export function ScreenerView() {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+      <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
         Screener runs {runsWhere}. Manage it in{' '}
-        <Link href="/settings/mail/junk" className="text-[#0078d4] hover:underline">
+        <Link href="/settings/mail/junk" className="text-accent-fg hover:underline">
           Settings → Junk
         </Link>
         .

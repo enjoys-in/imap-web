@@ -43,11 +43,11 @@ export function ReadingPaneFollowUpBanner({ email, myEmails }: ReadingPaneFollow
             <span className="font-bold text-amber-950 dark:text-amber-200">
               Waiting for Reply
             </span>
-            <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">
+            <span className="text-[0.625rem] font-semibold px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300">
               Sent {status.daysAgo} days ago
             </span>
           </div>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+          <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
             You sent this message asking a question and haven&apos;t received a response yet.
           </p>
         </div>
@@ -57,7 +57,7 @@ export function ReadingPaneFollowUpBanner({ email, myEmails }: ReadingPaneFollow
         <button
           type="button"
           onClick={handleSendFollowUp}
-          className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+          className="px-2.5 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
         >
           <CornerUpLeft className="w-3.5 h-3.5" />
           <span>Send Follow-up</span>

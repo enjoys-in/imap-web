@@ -75,7 +75,7 @@ export function AutoRepliesSettingsView() {
               onChange={(e) => setField('messageText', e.target.value)}
               rows={7}
               placeholder="Hi, I'm out of the office until Monday with limited access to email. I'll reply when I'm back."
-              className="w-full p-3 bg-white dark:bg-[#222222] border border-neutral-300 dark:border-neutral-700 rounded-md text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-[#0078d4] resize-y leading-relaxed disabled:opacity-60"
+              className="w-full p-3 bg-white dark:bg-elevated border border-neutral-300 dark:border-neutral-700 rounded-md text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none focus:border-accent resize-y leading-relaxed disabled:opacity-60"
             />
             <SettingsField label="Reply to the same sender" description="How often one person can get your reply.">
               <SettingsSelect

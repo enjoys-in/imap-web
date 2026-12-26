@@ -16,7 +16,7 @@ export function MessageListStylingSection() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Message Styling & Information Prominence
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Configure headline emphasis, timestamps, and unread visual cues.
         </p>
       </div>
@@ -37,7 +37,7 @@ export function MessageListStylingSection() {
                 className={cn(
                   'flex items-center gap-2 p-2 rounded-md border cursor-pointer text-xs transition-all',
                   senderProminence === opt.id
-                    ? 'border-[#0078d4] bg-[#0078d4]/5 text-neutral-900 dark:text-white font-medium'
+                    ? 'border-accent bg-accent/5 text-neutral-900 dark:text-white font-medium'
                     : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
                 )}
               >
@@ -46,7 +46,7 @@ export function MessageListStylingSection() {
                   name="senderProminence"
                   checked={senderProminence === opt.id}
                   onChange={() => updateSettings({ senderProminence: opt.id })}
-                  className="accent-[#0078d4]"
+                  className="accent-accent"
                 />
                 <span>{opt.label}</span>
               </label>
@@ -69,7 +69,7 @@ export function MessageListStylingSection() {
                 className={cn(
                   'flex items-center gap-2 p-2 rounded-md border cursor-pointer text-xs transition-all',
                   dateDisplayFormat === opt.id
-                    ? 'border-[#0078d4] bg-[#0078d4]/5 text-neutral-900 dark:text-white font-medium'
+                    ? 'border-accent bg-accent/5 text-neutral-900 dark:text-white font-medium'
                     : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
                 )}
               >
@@ -78,7 +78,7 @@ export function MessageListStylingSection() {
                   name="dateDisplayFormat"
                   checked={dateDisplayFormat === opt.id}
                   onChange={() => updateSettings({ dateDisplayFormat: opt.id })}
-                  className="accent-[#0078d4]"
+                  className="accent-accent"
                 />
                 <span>{opt.label}</span>
               </label>
@@ -102,7 +102,7 @@ export function MessageListStylingSection() {
                 className={cn(
                   'flex items-center gap-2 p-2 rounded-md border cursor-pointer text-xs transition-all',
                   unreadIndicatorStyle === opt.id
-                    ? 'border-[#0078d4] bg-[#0078d4]/5 text-neutral-900 dark:text-white font-medium'
+                    ? 'border-accent bg-accent/5 text-neutral-900 dark:text-white font-medium'
                     : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
                 )}
               >
@@ -111,7 +111,7 @@ export function MessageListStylingSection() {
                   name="unreadIndicatorStyle"
                   checked={unreadIndicatorStyle === opt.id}
                   onChange={() => updateSettings({ unreadIndicatorStyle: opt.id })}
-                  className="accent-[#0078d4]"
+                  className="accent-accent"
                 />
                 <span>{opt.label}</span>
               </label>

@@ -60,7 +60,7 @@ export function UnifiedInboxView() {
   return (
     <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
       <div className="flex items-center gap-2 px-3 py-2.5 border-b border-neutral-200 dark:border-neutral-800">
-        <Inbox className="w-4 h-4 text-[#0078d4]" />
+        <Inbox className="w-4 h-4 text-accent-fg" />
         <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">All Inboxes</h2>
         {unread > 0 && (
           <span className="text-xs text-neutral-500 dark:text-neutral-400">{unread} unread</span>
@@ -72,7 +72,7 @@ export function UnifiedInboxView() {
           disabled={isLoading}
           aria-label="Refresh All Inboxes"
           title="Refresh"
-          className="ml-auto p-1.5 rounded text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+          className="ml-auto p-1.5 rounded text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw className={isLoading ? 'w-4 h-4 animate-spin' : 'w-4 h-4'} />
         </button>
@@ -104,7 +104,7 @@ export function UnifiedInboxView() {
               type="button"
               onClick={() => void loadOlder()}
               disabled={isLoadingOlder}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover disabled:opacity-50 cursor-pointer"
             >
               {isLoadingOlder && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Load older

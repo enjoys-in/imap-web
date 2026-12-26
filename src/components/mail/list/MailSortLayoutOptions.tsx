@@ -51,18 +51,18 @@ export function MailSortLayoutOptions({ onSelect }: MailSortLayoutOptionsProps) 
         role="menuitemcheckbox"
         aria-checked={conversationView}
         onClick={toggleConversationView}
-        className="w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/40"
+        className="w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover"
         title="Group messages into conversations, like Gmail and Outlook"
       >
         <div className="flex items-center gap-1.5">
           <MessagesSquare className="w-3.5 h-3.5" />
           <span>Conversation view</span>
         </div>
-        {conversationView && <Check className="w-3.5 h-3.5 text-[#0078d4] dark:text-blue-400" />}
+        {conversationView && <Check className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
       </button>
       <div className="my-1 border-t border-neutral-200 dark:border-neutral-700/80" />
-      <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 flex items-center gap-1">
-        <Layout className="w-3 h-3 text-[#0078d4]" />
+      <div className="px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500 flex items-center gap-1">
+        <Layout className="w-3 h-3 text-accent-fg" />
         <span>Reading Pane Layout</span>
       </div>
 
@@ -74,15 +74,15 @@ export function MailSortLayoutOptions({ onSelect }: MailSortLayoutOptionsProps) 
           className={cn(
             'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer',
             readingPaneLayout === id
-              ? 'text-[#0078d4] dark:text-blue-400 font-semibold bg-neutral-50 dark:bg-neutral-800/60'
-              : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/40'
+              ? 'text-accent-fg dark:text-accent-fg font-semibold bg-neutral-50 dark:bg-neutral-800/60'
+              : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover'
           )}
         >
           <div className="flex items-center gap-1.5">
             <Icon className="w-3.5 h-3.5" />
             <span>{label}</span>
           </div>
-          {readingPaneLayout === id && <Check className="w-3.5 h-3.5 text-[#0078d4] dark:text-blue-400" />}
+          {readingPaneLayout === id && <Check className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
         </button>
       ))}
     </>

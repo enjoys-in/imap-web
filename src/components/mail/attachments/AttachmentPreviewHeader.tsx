@@ -33,7 +33,7 @@ export function AttachmentPreviewHeader(props: AttachmentPreviewHeaderProps) {
         <h2 className="text-sm font-semibold truncate" title={attachment.fileName}>
           {attachment.fileName}
         </h2>
-        <p className="text-[11px] text-neutral-400 truncate">
+        <p className="text-[0.6875rem] text-neutral-400 truncate">
           {describeAttachmentType(info)} · {formatFileSize(attachment.size)}
           {total > 1 && ` · ${index + 1} of ${total}`}
         </p>

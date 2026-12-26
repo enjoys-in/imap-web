@@ -46,7 +46,7 @@ export function UndoSendToast() {
         <button
           type="button"
           onClick={handleUndo}
-          className="px-2.5 py-1 rounded bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+          className="px-2.5 py-1 rounded bg-accent hover:bg-accent-hover text-white font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
         >
           <Undo2 className="w-3.5 h-3.5" />
           <span>Undo</span>
@@ -65,7 +65,7 @@ export function UndoSendToast() {
       <div className="w-full px-2 mt-0.5">
         <div className="h-1 bg-neutral-800 rounded-full overflow-hidden w-full">
           <div
-            className="h-full bg-gradient-to-r from-[#0078d4] to-cyan-400 transition-all duration-1000 ease-linear"
+            className="h-full bg-gradient-to-r from-accent to-cyan-400 transition-all duration-1000 ease-linear"
             style={{ width: `${progressPct}%` }}
           />
         </div>

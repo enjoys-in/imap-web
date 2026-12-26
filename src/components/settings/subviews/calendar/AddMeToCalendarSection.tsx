@@ -49,9 +49,9 @@ export function AddMeToCalendarSection({
   };
 
   return (
-    <section className="p-4 border border-blue-200 dark:border-blue-900 rounded-lg bg-blue-50/70 dark:bg-blue-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    <section className="p-4 border border-accent/40 dark:border-accent/40 rounded-lg bg-accent/10 dark:bg-accent/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
       <div className="flex items-start gap-3">
-        <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+        <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
           <CalendarPlus className="w-4 h-4" />
         </div>
         <div>
@@ -71,7 +71,7 @@ export function AddMeToCalendarSection({
           type="button"
           disabled={loading || status === 'loading' || isOtherAccount}
           onClick={() => void handleOnboard()}
-          className="h-8 px-4 rounded-md font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
+          className="h-8 px-4 rounded-md font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-xs"
         >
           <CalendarPlus className="w-3.5 h-3.5" />
           <span>{loading ? 'Connecting...' : 'Add me to Calendar'}</span>

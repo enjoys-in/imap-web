@@ -34,13 +34,13 @@ export function TrackingProtectionCard() {
         stacked
       >
         {trustedSenders.length === 0 ? (
-          <p className="text-[11px] text-neutral-400">No trusted senders yet.</p>
+          <p className="text-[0.6875rem] text-neutral-400">No trusted senders yet.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {trustedSenders.map((email) => (
               <span
                 key={email}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[11px]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[0.6875rem]"
               >
                 <span>{email}</span>
                 <button

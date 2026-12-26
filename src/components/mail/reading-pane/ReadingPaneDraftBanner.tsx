@@ -18,7 +18,7 @@ export function ReadingPaneDraftBanner({ isLoading, onEdit }: ReadingPaneDraftBa
         type="button"
         disabled={isLoading}
         onClick={onEdit}
-        className="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="shrink-0 flex items-center gap-1.5 px-3 py-1 rounded bg-accent hover:bg-accent-hover text-white font-semibold whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Pencil className="w-3.5 h-3.5" />}
         <span>Edit draft</span>

@@ -10,7 +10,7 @@ import { useDecodedText } from '../useDecodedText';
 import { PREVIEW_BUTTON } from './PreviewStatus';
 
 const PANEL =
-  'w-full max-w-lg max-h-full overflow-auto rounded-xl bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 shadow-xl p-5 space-y-3 text-sm';
+  'w-full max-w-lg max-h-full overflow-auto rounded-xl bg-white dark:bg-canvas text-neutral-900 dark:text-neutral-100 shadow-xl p-5 space-y-3 text-sm';
 
 function Unreadable({ what }: { what: string }) {
   return <p className="text-sm text-neutral-300">No {what} could be read from this file. Download it to open it in another app.</p>;
@@ -31,7 +31,7 @@ export function CalendarPreview({ blob }: { blob: Blob }) {
   return (
     <div className={PANEL}>
       <div className="flex items-start gap-3">
-        <Calendar className="w-6 h-6 text-[#0078d4] shrink-0 mt-0.5" />
+        <Calendar className="w-6 h-6 text-accent-fg shrink-0 mt-0.5" />
         <div className="min-w-0">
           <h3 className="font-semibold text-base break-words">{event.summary || '(No title)'}</h3>
           <p className="text-xs text-neutral-500">{when}</p>

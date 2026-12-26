@@ -132,7 +132,7 @@ export function CalendarSidebar({
   return (
     <aside
       className={cn(
-        'border-neutral-200 dark:border-neutral-800 bg-[#fafafa] dark:bg-[#141414] flex flex-col justify-between shrink-0 overflow-hidden transition-all duration-300 ease-in-out',
+        'border-neutral-200 dark:border-neutral-800 bg-surface dark:bg-surface flex flex-col justify-between shrink-0 overflow-hidden transition-all duration-300 ease-in-out',
         open
           ? 'w-56 border-r opacity-100'
           : 'w-0 border-r-0 opacity-0 pointer-events-none'
@@ -151,16 +151,16 @@ export function CalendarSidebar({
             <input
               type="text"
               placeholder="Search"
-              className="w-full h-8 pl-8 pr-7 text-xs bg-white dark:bg-neutral-850 border border-neutral-200 dark:border-neutral-750 rounded-lg text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+              className="w-full h-8 pl-8 pr-7 text-xs bg-white dark:bg-neutral-850 border border-neutral-200 dark:border-neutral-750 rounded-lg text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
             />
-            <span className="absolute right-2 top-2 text-[10px] text-neutral-400 flex items-center">
+            <span className="absolute right-2 top-2 text-[0.625rem] text-neutral-400 flex items-center">
               <Command className="w-2.5 h-2.5 mr-0.5" />F
             </span>
           </div>
 
           {/* Essentials Section */}
           <div>
-            <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider block mb-1">
+            <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider block mb-1">
               Essentials
             </span>
             <nav className="space-y-0.5">
@@ -174,11 +174,11 @@ export function CalendarSidebar({
                     className={cn(
                       'w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer',
                       isActive
-                        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold shadow-2xs'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/40'
+                        ? 'bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg font-semibold shadow-2xs'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-hover'
                     )}
                   >
-                    <Icon className={cn('w-4 h-4', isActive ? 'text-blue-600 dark:text-blue-400' : 'text-neutral-400')} />
+                    <Icon className={cn('w-4 h-4', isActive ? 'text-accent-fg dark:text-accent-fg' : 'text-neutral-400')} />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -189,13 +189,13 @@ export function CalendarSidebar({
           {/* Calendars Section */}
           <div>
             <div className="flex items-center justify-between px-2 mb-1">
-              <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
+              <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
                 Calendars
               </span>
               <button
                 onClick={onAddProject}
                 title="Add new calendar"
-                className="w-4 h-4 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="w-4 h-4 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-hover transition-colors cursor-pointer"
               >
                 <Plus className="w-3 h-3" />
               </button>
@@ -211,13 +211,13 @@ export function CalendarSidebar({
                       'group w-full flex items-center justify-between px-2.5 h-8 rounded-lg text-xs font-medium transition-colors text-left cursor-pointer',
                       isSelected
                         ? 'bg-neutral-200/70 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 font-semibold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/30'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/40 dark:hover:bg-hover'
                     )}
                   >
                     <div className="flex items-center gap-2 truncate min-w-0">
                       <span
                         style={{ backgroundColor: proj.color }}
-                        className="w-4 h-4 rounded text-white flex items-center justify-center text-[10px] font-bold shrink-0"
+                        className="w-4 h-4 rounded text-white flex items-center justify-center text-[0.625rem] font-bold shrink-0"
                       >
                         {proj.icon}
                       </span>
@@ -264,7 +264,7 @@ export function CalendarSidebar({
           {sharedCalendars.length > 0 && (
             <div>
               <div className="flex items-center justify-between px-2 mb-1">
-                <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
                   <Share2 className="w-3 h-3 text-cyan-500" />
                   <span>Shared with me</span>
                 </span>
@@ -273,7 +273,7 @@ export function CalendarSidebar({
                 {sharedCalendars.map((cal) => (
                   <div
                     key={cal.id}
-                    className="w-full flex items-center justify-between px-2.5 h-8 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/30 transition-colors"
+                    className="w-full flex items-center justify-between px-2.5 h-8 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/40 dark:hover:bg-hover transition-colors"
                   >
                     <div className="flex items-center gap-2 truncate">
                       <span
@@ -282,7 +282,7 @@ export function CalendarSidebar({
                       />
                       <span className="truncate font-medium">{cal.name}</span>
                     </div>
-                    <span className="text-[10px] text-neutral-400 shrink-0">read</span>
+                    <span className="text-[0.625rem] text-neutral-400 shrink-0">read</span>
                   </div>
                 ))}
               </nav>
@@ -292,15 +292,15 @@ export function CalendarSidebar({
           {/* Team Availability (Free / Busy) Live Status */}
           <div>
             <div className="flex items-center justify-between px-2 mb-1">
-              <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
-                <CalendarClock className="w-3 h-3 text-[#0078d4]" />
+              <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider flex items-center gap-1">
+                <CalendarClock className="w-3 h-3 text-accent-fg" />
                 <span>Team Availability</span>
               </span>
               {onShareAvailability && (
                 <button
                   onClick={onShareAvailability}
                   title="Share availability"
-                  className="w-4 h-4 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                  className="w-4 h-4 rounded flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-hover transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
                 </button>
@@ -309,7 +309,7 @@ export function CalendarSidebar({
 
             <nav className="space-y-0.5">
               {teamMembers.length === 0 ? (
-                <p className="text-[11px] text-neutral-400 px-2 py-1 italic">
+                <p className="text-[0.6875rem] text-neutral-400 px-2 py-1 italic">
                   No teammate shares yet.
                 </p>
               ) : (
@@ -356,7 +356,7 @@ export function CalendarSidebar({
                     <div
                       key={member.key}
                       title={`${member.email} • ${tooltipText}`}
-                      className="w-full flex items-center justify-between px-2.5 h-8 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/40 dark:hover:bg-neutral-800/30 transition-colors"
+                      className="w-full flex items-center justify-between px-2.5 h-8 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/40 dark:hover:bg-hover transition-colors"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <span className={cn('w-2 h-2 rounded-full shrink-0', statusColor)} />
@@ -364,7 +364,7 @@ export function CalendarSidebar({
                           {member.name || member.email.split('@')[0]}
                         </span>
                       </div>
-                      <span className="text-[10px] text-neutral-400 shrink-0 capitalize">
+                      <span className="text-[0.625rem] text-neutral-400 shrink-0 capitalize">
                         {statusLabel}
                       </span>
                     </div>
@@ -378,7 +378,7 @@ export function CalendarSidebar({
         {/* Support Section */}
         {dueTodos.length > 0 && (
           <div className="px-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-1">
-            <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider flex items-center gap-1 mb-1">
+            <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider flex items-center gap-1 mb-1">
               <CheckSquare className="w-3 h-3 text-emerald-500" />
               <span>Due Tasks ({dueTodos.length})</span>
             </span>
@@ -387,29 +387,29 @@ export function CalendarSidebar({
                 key={task.id}
                 type="button"
                 onClick={() => toggleTodo(task.id)}
-                className="w-full flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50 cursor-pointer text-left"
+                className="w-full flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-[0.6875rem] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/50 dark:hover:bg-hover cursor-pointer text-left"
               >
                 <span className="truncate">{task.title}</span>
-                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0 font-mono">{task.dueDate?.slice(5)}</span>
+                <span className="text-[0.625rem] text-emerald-600 dark:text-emerald-400 shrink-0 font-mono">{task.dueDate?.slice(5)}</span>
               </button>
             ))}
           </div>
         )}
 
         <div className="px-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-0.5">
-          <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider block mb-1">
+          <span className="text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider block mb-1">
             Support
           </span>
           <button
             onClick={onOpenSettings}
-            className="w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             <Settings className="w-4 h-4 text-neutral-400" />
             <span>Settings</span>
           </button>
           <button
             onClick={onOpenReleaseNotes}
-            className="w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/40 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             <Megaphone className="w-4 h-4 text-neutral-400" />
             <span>Release Notes</span>

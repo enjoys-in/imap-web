@@ -16,8 +16,8 @@ const EXTENSIONS = [
 
 function Tile({ label, dot, children }: { label: string; dot: string; children: React.ReactNode }) {
   return (
-    <div className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-[#252525]/40 space-y-1 min-w-0">
-      <span className="text-[10px] text-neutral-400 uppercase font-semibold tracking-wider">{label}</span>
+    <div className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-elevated/40 space-y-1 min-w-0">
+      <span className="text-[0.625rem] text-neutral-400 uppercase font-semibold tracking-wider">{label}</span>
       <div className="flex items-center gap-2 font-medium truncate">
         <span className={cn('w-2 h-2 rounded-full shrink-0', dot)} />
         <span className="truncate">{children}</span>
@@ -72,7 +72,7 @@ export function AboutSettingsDiagnosticsCard() {
             <span>Copy diagnostics</span>
           </button>
           <button type="button" onClick={() => void refreshCapabilities()} disabled={refreshing} className={SETTINGS_BUTTON_CLASS}>
-            <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-[#0078d4]')} />
+            <RefreshCw className={cn('w-3.5 h-3.5', refreshing && 'animate-spin text-accent-fg')} />
             <span>Refresh</span>
           </button>
         </>
@@ -80,7 +80,7 @@ export function AboutSettingsDiagnosticsCard() {
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Tile label="Connection" dot={connectionDot}>{connectionText}</Tile>
-        <Tile label="Live updates" dot={conn?.idling ? 'bg-blue-500' : 'bg-neutral-400'}>
+        <Tile label="Live updates" dot={conn?.idling ? 'bg-accent' : 'bg-neutral-400'}>
           {conn ? (conn.idling ? 'IMAP IDLE active' : 'Not idling (periodic sync)') : '—'}
         </Tile>
         <Tile label="Selected mailbox" dot="bg-neutral-400">
@@ -89,11 +89,11 @@ export function AboutSettingsDiagnosticsCard() {
       </div>
 
       <div className="space-y-2">
-        <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-300">Server extensions</span>
+        <span className="text-[0.6875rem] font-semibold text-neutral-700 dark:text-neutral-300">Server extensions</span>
         {capabilities.isLoading ? (
           <div className="h-6 w-2/3 rounded bg-neutral-100 dark:bg-neutral-800 animate-pulse" />
         ) : names.length === 0 ? (
-          <p className="text-[11px] text-neutral-400">The server did not report its capabilities.</p>
+          <p className="text-[0.6875rem] text-neutral-400">The server did not report its capabilities.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {EXTENSIONS.map((label) => (
@@ -101,7 +101,7 @@ export function AboutSettingsDiagnosticsCard() {
                 key={label}
                 title={hasCapability(names, label) ? 'Supported' : 'Not supported'}
                 className={cn(
-                  'px-2 py-0.5 rounded text-[10px] font-mono font-medium border',
+                  'px-2 py-0.5 rounded text-[0.625rem] font-mono font-medium border',
                   hasCapability(names, label)
                     ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
                     : 'bg-neutral-100 text-neutral-400 line-through dark:bg-neutral-800 dark:text-neutral-500 border-neutral-200 dark:border-neutral-700'

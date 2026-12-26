@@ -45,7 +45,7 @@ export const FluentInput = React.forwardRef<HTMLInputElement, FluentInputProps>(
               isPassword || rightElement ? 'pr-10' : 'pr-3.5',
               error
                 ? 'border-red-500 dark:border-red-500/80 focus:ring-2 focus:ring-red-500/30'
-                : 'border-neutral-200/80 dark:border-neutral-800/90 focus:border-[#0078d4] focus:ring-2 focus:ring-[#0078d4]/25 hover:border-neutral-300 dark:hover:border-neutral-700',
+                : 'border-neutral-200/80 dark:border-neutral-800/90 focus:border-accent focus:ring-2 focus:ring-accent/25 hover:border-neutral-300 dark:hover:border-neutral-700',
               className
             )}
             {...props}
@@ -65,7 +65,7 @@ export const FluentInput = React.forwardRef<HTMLInputElement, FluentInputProps>(
           )}
         </div>
         {error && (
-          <p className="text-[11px] text-red-500 dark:text-red-400 font-medium animate-in fade-in slide-in-from-top-1 duration-150">
+          <p className="text-[0.6875rem] text-red-500 dark:text-red-400 font-medium animate-in fade-in slide-in-from-top-1 duration-150">
             {error}
           </p>
         )}

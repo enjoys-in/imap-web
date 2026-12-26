@@ -129,9 +129,9 @@ export function NotesPageView() {
   const pinnedCount = notes.filter((n) => n.isPinned).length;
 
   return (
-    <div className="flex-1 flex h-full overflow-hidden bg-neutral-100/60 dark:bg-[#161616] text-neutral-800 dark:text-neutral-100 transition-colors">
+    <div className="flex-1 flex h-full overflow-hidden bg-neutral-100/60 dark:bg-surface text-neutral-800 dark:text-neutral-100 transition-colors">
       {/* Left Sidebar */}
-      <div className="w-56 md:w-60 border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1c1c1c] p-3 flex flex-col gap-2 shrink-0">
+      <div className="w-56 md:w-60 border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface p-3 flex flex-col gap-2 shrink-0">
         <div className="flex items-center justify-between px-2 py-1">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
@@ -141,7 +141,7 @@ export function NotesPageView() {
               Sticky Notes
             </h2>
           </div>
-          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 font-medium">
+          <span className="text-[0.6875rem] font-mono px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 font-medium">
             {notes.length}
           </span>
         </div>
@@ -149,7 +149,7 @@ export function NotesPageView() {
         {/* Quick New Note Button */}
         <button
           onClick={() => setIsCreating(true)}
-          className="w-full h-8 px-3 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          className="w-full h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>New Note</span>
@@ -163,7 +163,7 @@ export function NotesPageView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search notes..."
-            className="w-full h-7 pl-8 pr-2.5 rounded bg-neutral-100 dark:bg-[#252525] border border-neutral-200 dark:border-neutral-700/80 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#0078d4]"
+            className="w-full h-7 pl-8 pr-2.5 rounded bg-neutral-100 dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-accent"
           />
         </div>
 
@@ -175,14 +175,14 @@ export function NotesPageView() {
               'w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer',
               selectedCategory === 'all'
                 ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/50'
+                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover'
             )}
           >
             <div className="flex items-center gap-2">
               <FileText className="w-3.5 h-3.5 text-neutral-500" />
               <span>All Notes</span>
             </div>
-            <span className="text-[10px] font-mono text-neutral-400">{notes.length}</span>
+            <span className="text-[0.625rem] font-mono text-neutral-400">{notes.length}</span>
           </button>
 
           <button
@@ -191,17 +191,17 @@ export function NotesPageView() {
               'w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer',
               selectedCategory === 'pinned'
                 ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold'
-                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/50'
+                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover'
             )}
           >
             <div className="flex items-center gap-2">
               <Pin className="w-3.5 h-3.5 text-amber-500" />
               <span>Pinned</span>
             </div>
-            <span className="text-[10px] font-mono text-neutral-400">{pinnedCount}</span>
+            <span className="text-[0.625rem] font-mono text-neutral-400">{pinnedCount}</span>
           </button>
 
-          <div className="pt-3 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <div className="pt-3 pb-1 px-2 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Colors
           </div>
 
@@ -218,14 +218,14 @@ export function NotesPageView() {
                   'w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer',
                   isSel
                     ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-white font-semibold'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/50'
+                    : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover'
                 )}
               >
                 <div className="flex items-center gap-2">
                   <span className={cn('w-2.5 h-2.5 rounded-full', conf.dot)} />
                   <span>{conf.label}</span>
                 </div>
-                <span className="text-[10px] font-mono text-neutral-400">{count}</span>
+                <span className="text-[0.625rem] font-mono text-neutral-400">{count}</span>
               </button>
             );
           })}
@@ -235,7 +235,7 @@ export function NotesPageView() {
       {/* Main Workspace */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Workspace Toolbar */}
-        <div className="h-12 px-4 md:px-6 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] flex items-center justify-between shrink-0">
+        <div className="h-12 px-4 md:px-6 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <h1 className="font-bold text-base text-neutral-900 dark:text-white capitalize">
               {selectedCategory === 'all'
@@ -248,13 +248,13 @@ export function NotesPageView() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center rounded border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-[#252525] p-0.5">
+            <div className="flex items-center rounded border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-elevated p-0.5">
               <button
                 onClick={() => setViewMode('grid')}
                 className={cn(
                   'p-1 rounded cursor-pointer transition-colors',
                   viewMode === 'grid'
-                    ? 'bg-white dark:bg-[#333333] text-[#0078d4] shadow-2xs'
+                    ? 'bg-white dark:bg-active text-accent-fg shadow-2xs'
                     : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
                 )}
                 title="Grid View"
@@ -266,7 +266,7 @@ export function NotesPageView() {
                 className={cn(
                   'p-1 rounded cursor-pointer transition-colors',
                   viewMode === 'list'
-                    ? 'bg-white dark:bg-[#333333] text-[#0078d4] shadow-2xs'
+                    ? 'bg-white dark:bg-active text-accent-fg shadow-2xs'
                     : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
                 )}
                 title="List View"
@@ -277,7 +277,7 @@ export function NotesPageView() {
 
             <button
               onClick={() => setIsCreating(true)}
-              className="h-7 px-2.5 rounded bg-[#0078d4] hover:bg-[#106ebe] text-white font-medium text-xs flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+              className="h-7 px-2.5 rounded bg-accent hover:bg-accent-hover text-white font-medium text-xs flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Add note</span>
@@ -329,7 +329,7 @@ export function NotesPageView() {
                         'w-4 h-4 rounded-full transition-transform cursor-pointer',
                         COLOR_CONFIG[color].dot,
                         newColor === color
-                          ? 'scale-125 ring-2 ring-offset-1 ring-[#0078d4]'
+                          ? 'scale-125 ring-2 ring-offset-1 ring-accent'
                           : 'opacity-70 hover:opacity-100'
                       )}
                     />
@@ -347,7 +347,7 @@ export function NotesPageView() {
                   <button
                     type="button"
                     onClick={() => handleCreateNote()}
-                    className="px-3 py-1 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+                    className="px-3 py-1 bg-accent hover:bg-accent-hover text-white rounded text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
                   >
                     Done
                   </button>
@@ -424,7 +424,7 @@ export function NotesPageView() {
                   </div>
 
                   {/* Bottom Footer: Color Picker & Timestamp */}
-                  <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[10px] text-neutral-400 select-none mt-2">
+                  <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[0.625rem] text-neutral-400 select-none mt-2">
                     <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
                       {(['yellow', 'blue', 'green', 'pink', 'purple'] as const).map((color) => (
                         <button
@@ -441,7 +441,7 @@ export function NotesPageView() {
                       ))}
                     </div>
 
-                    <span className="font-mono text-[9px]">
+                    <span className="font-mono text-[0.5625rem]">
                       {format(new Date(note.updatedAt), 'MMM d, h:mm a')}
                     </span>
                   </div>
@@ -469,7 +469,7 @@ export function NotesPageView() {
               {!query && (
                 <button
                   onClick={() => setIsCreating(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create a note</span>

@@ -27,14 +27,14 @@ export function ScreenerCard() {
       />
 
       {screener.queue.length === 0 ? (
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">No senders are waiting.</p>
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">No senders are waiting.</p>
       ) : (
         <ul className="space-y-2">
           {shown.map((sender) => (
             <li key={sender.address} className="flex flex-wrap items-center gap-2">
               <div className="flex-1 min-w-40">
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100 block truncate">{sender.name}</span>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block truncate">
+                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 block truncate">
                   {sender.address} · {sender.messages.length} message{sender.messages.length === 1 ? '' : 's'} · latest{' '}
                   {formatDisplayDate(sender.messages[0]?.date ?? sender.firstSeenAt)}
                 </span>
@@ -54,7 +54,7 @@ export function ScreenerCard() {
             </li>
           ))}
           {screener.queue.length > MAX_SHOWN && (
-            <li className="text-[11px] text-neutral-500">and {screener.queue.length - MAX_SHOWN} more…</li>
+            <li className="text-[0.6875rem] text-neutral-500">and {screener.queue.length - MAX_SHOWN} more…</li>
           )}
         </ul>
       )}

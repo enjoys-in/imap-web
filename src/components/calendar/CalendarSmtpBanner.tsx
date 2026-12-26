@@ -43,7 +43,7 @@ export function CalendarSmtpBanner({
         <button
           type="button"
           onClick={() => onConfigureSmtp(calendar.id)}
-          className="px-3 py-1 rounded-md font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
+          className="px-3 py-1 rounded-md font-semibold bg-amber-700 hover:bg-amber-800 text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
         >
           <Settings className="w-3.5 h-3.5" />
           <span>Configure SMTP</span>

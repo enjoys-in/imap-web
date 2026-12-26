@@ -86,10 +86,10 @@ export function PromptDialog({
         if (e.target === e.currentTarget && !activeLoading) onClose();
       }}
     >
-      <div className="w-full max-w-sm max-h-full overflow-y-auto bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-4 sm:p-5 space-y-4 animate-in zoom-in-95 duration-150">
+      <div className="w-full max-w-sm max-h-full overflow-y-auto bg-white dark:bg-canvas border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-4 sm:p-5 space-y-4 animate-in zoom-in-95 duration-150">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/50 text-[#0078d4] dark:text-blue-400 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-accent/40 dark:border-accent/40 bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg shadow-2xs">
               {icon || <FolderPlus className="w-5 h-5" />}
             </div>
             <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">{title}</h3>
@@ -119,8 +119,8 @@ export function PromptDialog({
               onChange={(e) => { setValue(e.target.value); if (localError) setLocalError(null); }}
               placeholder={placeholder}
               className={cn(
-                'w-full min-w-0 text-xs text-ellipsis px-3 py-2 rounded-lg border bg-neutral-50 dark:bg-[#181818] text-neutral-900 dark:text-white transition-all',
-                'focus:outline-none focus:ring-2 focus:ring-[#0078d4]/50 focus:border-[#0078d4]',
+                'w-full min-w-0 text-xs text-ellipsis px-3 py-2 rounded-lg border bg-neutral-50 dark:bg-surface text-neutral-900 dark:text-white transition-all',
+                'focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent',
                 displayError ? 'border-red-500 dark:border-red-500/80' : 'border-neutral-300 dark:border-neutral-700'
               )}
             />
@@ -137,14 +137,14 @@ export function PromptDialog({
               type="button"
               disabled={activeLoading}
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-lg whitespace-nowrap text-center border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-lg whitespace-nowrap text-center border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer disabled:opacity-50"
             >
               {cancelText}
             </button>
             <button
               type="submit"
               disabled={activeLoading || (required && !value.trim())}
-              className="px-4 py-1.5 rounded-lg whitespace-nowrap text-xs font-semibold bg-[#0078d4] hover:bg-[#106ebe] text-white transition-colors cursor-pointer shadow-2xs disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="px-4 py-1.5 rounded-lg whitespace-nowrap text-xs font-semibold bg-accent hover:bg-accent-hover text-white transition-colors cursor-pointer shadow-2xs disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {activeLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>{confirmText}</span>

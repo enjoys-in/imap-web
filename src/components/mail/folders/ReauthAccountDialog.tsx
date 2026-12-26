@@ -44,11 +44,11 @@ export function ReauthAccountDialog({ email, onClose }: ReauthAccountDialogProps
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1c1c1c] shadow-2xl"
+        className="w-full max-w-sm rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface shadow-2xl"
       >
         <div className="flex items-center justify-between p-4 border-b border-neutral-200 dark:border-neutral-800">
           <div className="flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-[#0078d4]" />
+            <KeyRound className="w-4 h-4 text-accent-fg" />
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Sign in again</h3>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer">
@@ -68,15 +68,15 @@ export function ReauthAccountDialog({ email, onClose }: ReauthAccountDialogProps
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
             aria-label="Password"
-            className="w-full rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 outline-none focus:border-[#0078d4]"
+            className="w-full rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-900 dark:text-neutral-100 outline-none focus:border-accent"
           />
           {error && <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p>}
         </div>
         <div className="flex justify-end gap-2 p-4 pt-0">
-          <button type="button" onClick={onClose} className="px-3 py-1.5 text-xs rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+          <button type="button" onClick={onClose} className="px-3 py-1.5 text-xs rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer">
             Cancel
           </button>
-          <button type="submit" disabled={busy || !password} className="px-3 py-1.5 text-xs rounded-md bg-[#0078d4] text-white hover:bg-[#106ebe] disabled:opacity-50 flex items-center gap-1.5 cursor-pointer">
+          <button type="submit" disabled={busy || !password} className="px-3 py-1.5 text-xs rounded-md bg-accent text-white hover:bg-accent-hover disabled:opacity-50 flex items-center gap-1.5 cursor-pointer">
             {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Sign in
           </button>

@@ -35,14 +35,14 @@ export function MissingAttachmentDialog({ onSendAnyway, onAttach, onClose }: Mis
           <button
             type="button"
             onClick={onSendAnyway}
-            className="px-3 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="px-3 h-8 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             Send anyway
           </button>
           <button
             type="button"
             onClick={onAttach}
-            className="px-3.5 h-8 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 h-8 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Paperclip className="w-3.5 h-3.5" />
             <span>Attach file</span>

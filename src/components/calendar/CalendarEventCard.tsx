@@ -94,7 +94,7 @@ export function CalendarEventCard({ event, onClick, startHourOffset = 8 }: Calen
             <Video className="w-3 h-3 shrink-0 opacity-80 mt-0.5" />
           )}
         </div>
-        <span className="text-[11px] font-medium opacity-80 block mt-0.5">
+        <span className="text-[0.6875rem] font-medium opacity-80 block mt-0.5">
           {event.startTime} - {event.endTime}
         </span>
       </div>
@@ -115,14 +115,14 @@ export function CalendarEventCard({ event, onClick, startHourOffset = 8 }: Calen
               <div
                 key={p.id}
                 title={p.name}
-                className="w-5 h-5 rounded-full border border-white dark:border-neutral-900 bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-[9px] font-bold flex items-center justify-center shrink-0 uppercase"
+                className="w-5 h-5 rounded-full border border-white dark:border-neutral-900 bg-neutral-200 dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-[0.5625rem] font-bold flex items-center justify-center shrink-0 uppercase"
               >
                 {p.name.charAt(0) || 'U'}
               </div>
             )
           )}
           {event.extraAttendeesCount && (
-            <div className="h-5 px-1.5 rounded-full bg-white/90 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-[10px] font-bold text-neutral-700 dark:text-neutral-200 flex items-center justify-center shadow-2xs">
+            <div className="h-5 px-1.5 rounded-full bg-white/90 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-[0.625rem] font-bold text-neutral-700 dark:text-neutral-200 flex items-center justify-center shadow-2xs">
               {event.extraAttendeesCount}+
             </div>
           )}

@@ -71,11 +71,11 @@ export function ReadingPaneOtpBanner({
   };
 
   return (
-    <div className="mx-4 my-2.5 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-neutral-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-neutral-900/60 p-3.5 shadow-xs transition-all duration-200">
+    <div className="mx-4 my-2.5 rounded-xl border border-accent/40 dark:border-accent/40 bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-neutral-50/80 dark:from-blue-950/40 dark:via-indigo-950/30 dark:to-neutral-900/60 p-3.5 shadow-xs transition-all duration-200">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Left: Shield icon & title */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-xs ring-4 ring-blue-100 dark:ring-blue-950/70">
+          <div className="w-10 h-10 rounded-xl bg-accent dark:bg-accent text-white flex items-center justify-center shrink-0 shadow-xs ring-4 ring-accent/40 dark:ring-blue-950/70">
             <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
@@ -84,13 +84,13 @@ export function ReadingPaneOtpBanner({
                 {otp.label || 'Security Verification Code'}
               </span>
               {otp.expiresIn && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200/80 dark:border-amber-900/60">
+                <span className="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200/80 dark:border-amber-900/60">
                   <Clock className="w-3 h-3" />
                   Expires in {otp.expiresIn}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
+            <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">
               One-click copy for quick sign-in & authentication. Never share this code.
             </p>
           </div>
@@ -101,9 +101,9 @@ export function ReadingPaneOtpBanner({
           <div
             onClick={handleCopy}
             title="Click to copy code"
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-300 dark:border-neutral-700 shadow-2xs cursor-pointer hover:border-blue-400 dark:hover:border-blue-600 transition-colors select-all group"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-neutral-800 rounded-lg border border-neutral-300 dark:border-neutral-700 shadow-2xs cursor-pointer hover:border-accent/40 dark:hover:border-accent/40 transition-colors select-all group"
           >
-            <KeyRound className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0 group-hover:scale-110 transition-transform" />
+            <KeyRound className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg shrink-0 group-hover:scale-110 transition-transform" />
             <span className="font-mono text-base sm:text-lg font-black tracking-[0.2em] text-neutral-900 dark:text-neutral-100">
               {otp.formattedCode}
             </span>
@@ -115,8 +115,8 @@ export function ReadingPaneOtpBanner({
             className={cn(
               'px-3.5 py-1.5 h-9 rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer',
               copied
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : 'bg-blue-600 hover:bg-blue-700 text-white'
+                ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                : 'bg-accent hover:bg-accent-hover text-white'
             )}
           >
             {copied ? (

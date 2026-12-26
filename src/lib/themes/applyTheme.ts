@@ -4,6 +4,8 @@ import {
   ThemePreset,
   computeAccentTokens,
   getThemePreset,
+  presetBackgrounds,
+  readableOn,
   isValidHexColor,
 } from './themeCatalog';
 import type { DesignStyle, SurfaceEffect } from './stylePresets';
@@ -72,6 +74,35 @@ export function resolveEffectiveTheme(
   return { isDark, preset: counterpart };
 }
 
+export const THEME_VARS_KEY = 'airsend_theme_vars';
+
+function rememberThemeVars(isDark: boolean, theme: ColorThemeId, vars: Record<string, string>): void {
+  try {
+    localStorage.setItem(THEME_VARS_KEY, JSON.stringify({ isDark, theme, vars }));
+  } catch {}
+}
+
+export const systemReducesMotion = (): boolean =>
+  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+export const shouldReduceMotion = (reduceMotion: boolean): boolean => reduceMotion || systemReducesMotion();
+
+export function changeThemeSmoothly(input: AppearanceRuntimeInput): void {
+  const canAnimate =
+    typeof document.startViewTransition === 'function' &&
+    document.visibilityState === 'visible' &&
+    !shouldReduceMotion(input.reduceMotion);
+  if (!canAnimate) {
+    applyAppearanceToDom(input);
+    return;
+  }
+  const transition = document.startViewTransition(() => {
+    applyAppearanceToDom(input);
+  });
+  transition.ready.catch(() => undefined);
+  transition.finished.catch(() => undefined);
+}
+
 export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset {
   const { isDark, preset } = resolveEffectiveTheme(
     input.mode,
@@ -90,7 +121,7 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
   root.dataset.surface = input.surfaceEffect || 'solid';
   root.dataset.density = input.density || 'comfortable';
   root.dataset.fontSize = input.fontSize || 'medium';
-  root.dataset.reduceMotion = input.reduceMotion ? 'true' : 'false';
+  root.dataset.reduceMotion = shouldReduceMotion(input.reduceMotion) ? 'true' : 'false';
   root.dataset.highContrast = input.highContrast ? 'true' : 'false';
 
   const effectiveAccent = isValidHexColor(input.accentColor)
@@ -113,6 +144,7 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
     '--text-muted': preset.textMuted,
     '--accent': accentTokens.hex,
     '--accent-color': accentTokens.hex,
+    '--accent-text': readableOn(accentTokens.hex, presetBackgrounds(preset), 5.2, isDark),
     '--accent-hover': accentTokens.hover,
     '--accent-soft': accentTokens.soft,
     '--accent-soft-strong': accentTokens.softStrong,
@@ -127,6 +159,7 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
   for (const [key, value] of Object.entries(vars)) {
     root.style.setProperty(key, value);
   }
+  rememberThemeVars(isDark, preset.id, vars);
 
   applyOverridesToDom({
     fontFamily: input.fontFamily as AppearanceOverrides['fontFamily'],
