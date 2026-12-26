@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTeamAvailabilityStore } from '@/stores/useTeamAvailabilityStore';
+import { useRightAppsStore } from '@/stores/useRightAppsStore';
 
 export interface ProjectItem {
   id: string;
@@ -72,6 +73,12 @@ export function CalendarSidebar({
   const sharedWithMe = useTeamAvailabilityStore((s) => s.sharedWithMe);
   const sharedCalendars = useTeamAvailabilityStore((s) => s.sharedCalendars);
   const teammateStatus = useTeamAvailabilityStore((s) => s.teammateStatus);
+  const todos = useRightAppsStore((s) => s.todos);
+  const toggleTodo = useRightAppsStore((s) => s.toggleTodo);
+  const dueTodos = React.useMemo(
+    () => todos.filter((t) => Boolean(t.dueDate) && !t.completed).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '')),
+    [todos]
+  );
 
   const teamMembers = React.useMemo(() => {
     const list: Array<{
@@ -369,6 +376,26 @@ export function CalendarSidebar({
         </div>
 
         {/* Support Section */}
+        {dueTodos.length > 0 && (
+          <div className="px-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-1">
+            <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider flex items-center gap-1 mb-1">
+              <CheckSquare className="w-3 h-3 text-emerald-500" />
+              <span>Due Tasks ({dueTodos.length})</span>
+            </span>
+            {dueTodos.slice(0, 5).map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                onClick={() => toggleTodo(task.id)}
+                className="w-full flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-[11px] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50 cursor-pointer text-left"
+              >
+                <span className="truncate">{task.title}</span>
+                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 shrink-0 font-mono">{task.dueDate?.slice(5)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="px-3 pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-0.5">
           <span className="text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 px-2 uppercase tracking-wider block mb-1">
             Support

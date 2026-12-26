@@ -9,6 +9,7 @@ export function TodoPageView() {
   const todos = useRightAppsStore((s) => s.todos);
   const addTodo = useRightAppsStore((s) => s.addTodo);
   const toggleTodo = useRightAppsStore((s) => s.toggleTodo);
+  const updateTodoDueDate = useRightAppsStore((s) => s.updateTodoDueDate);
   const starTodo = useRightAppsStore((s) => s.starTodo);
   const deleteTodo = useRightAppsStore((s) => s.deleteTodo);
 
@@ -125,6 +126,13 @@ export function TodoPageView() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                <input
+                  type="date"
+                  value={todo.dueDate || ''}
+                  onChange={(e) => updateTodoDueDate(todo.id, e.target.value || undefined)}
+                  title="Schedule due date (syncs to Calendar)"
+                  className="h-6 px-1.5 rounded border border-neutral-200 dark:border-neutral-700 bg-transparent text-[10px] text-neutral-500 cursor-pointer"
+                />
                 <button
                   type="button"
                   onClick={() => starTodo(todo.id)}

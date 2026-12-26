@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getLastMailRoute } from '@/lib/storage/mailSessionStorage';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface NavItem {
   id: string;
@@ -35,6 +36,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function LeftNavigationRail() {
   const pathname = usePathname();
+  const t = useTranslation();
   const [mailHref, setMailHref] = useState('/mail/u/0#inbox');
 
   useEffect(() => {
@@ -46,13 +48,14 @@ export function LeftNavigationRail() {
     <aside data-ui="rail" className="hidden md:flex w-12 bg-neutral-100 dark:bg-[#181818] border-r border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors">
       <div className="flex-1 flex flex-col items-center gap-1.5 w-full">
         {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => {
+          const translatedLabel = (t.nav as Record<string, string>)[id] || label;
           const targetHref = id === 'mail' ? mailHref : href;
           const isActive = pathname.startsWith(href) || (id === 'mail' && pathname.startsWith('/mail'));
           return (
             <Link
               key={id}
               href={targetHref}
-              title={label}
+              title={translatedLabel}
               data-ui="rail-item"
               data-active={isActive ? 'true' : 'false'}
               className={cn(

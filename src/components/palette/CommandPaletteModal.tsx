@@ -4,16 +4,19 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search, Mail, Inbox, FileText, Settings, Sun, RefreshCw,
-  Calendar, CheckSquare, HardDrive, Palette, Layers
+  Calendar, CheckSquare, HardDrive, Palette, Layers, Users, Bookmark, Clock
 } from 'lucide-react';
 import { useMailStore, useComposeStore, useToastStore, useUiStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { useContactsStore } from '@/stores/useContactsStore';
+import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
+import { useOutboxStore } from '@/stores/useOutboxStore';
 import { DESIGN_STYLE_PRESETS, THEME_PRESETS } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 interface CommandItem {
   id: string;
-  category: 'Navigation' | 'Settings' | 'Actions' | 'Styles' | 'Themes';
+  category: 'Navigation' | 'Settings' | 'Actions' | 'Styles' | 'Themes' | 'Emails' | 'Contacts' | 'Folders';
   title: string;
   subtitle?: string;
   icon: React.ElementType;
@@ -28,7 +31,14 @@ export function CommandPaletteModal() {
   const router = useRouter();
 
   const fetchEmails = useMailStore((s) => s.fetchEmails);
+  const localEmails = useMailStore((s) => s.localEmails);
+  const setSelectedMail = useMailStore((s) => s.setSelectedMail);
+  const setSearchQuery = useMailStore((s) => s.setSearchQuery);
+  const contacts = useContactsStore((s) => s.contacts);
+  const savedSearches = useInboxWorkflowStore((s) => s.savedSearches);
+  const openQueues = useOutboxStore((s) => s.openModal);
   const openNew = useComposeStore((s) => s.openNew);
+  const updateCompose = useComposeStore((s) => s.updateFields);
   const addToast = useToastStore((s) => s.addToast);
   const toggleTheme = useUiStore((s) => s.toggleTheme);
   const setTheme = useUiStore((s) => s.setTheme);
@@ -94,11 +104,44 @@ export function CommandPaletteModal() {
     },
   }));
 
+  const emailCommands: CommandItem[] = query.trim().length >= 2
+    ? localEmails.slice(0, 60).filter((m) =>
+        `${m.subject} ${m.fromName} ${m.fromAddress}`.toLowerCase().includes(query.toLowerCase())
+      ).slice(0, 6).map((m) => ({
+        id: `mail-${m.id}`,
+        category: 'Emails',
+        title: m.subject || '(No subject)',
+        subtitle: `${m.fromName || m.fromAddress}`,
+        icon: Mail,
+        action: () => { setSelectedMail(m.id); router.push('/mail'); },
+      }))
+    : [];
+
+  const contactCommands: CommandItem[] = contacts.slice(0, 30).map((c) => ({
+    id: `contact-${c.id}`,
+    category: 'Contacts',
+    title: c.name,
+    subtitle: c.email,
+    icon: Users,
+    action: () => { openNew(); setTimeout(() => updateCompose({ to: c.email }), 10); },
+  }));
+
+  const smartFolderCommands: CommandItem[] = savedSearches.map((sf) => ({
+    id: `sf-${sf.id}`,
+    category: 'Folders',
+    title: `Smart Folder: ${sf.name}`,
+    subtitle: sf.query,
+    icon: Bookmark,
+    action: () => { setSearchQuery(sf.query); router.push('/mail'); },
+  }));
+
   const commands: CommandItem[] = [
     { id: 'new-mail', category: 'Actions', title: 'New Message', subtitle: 'Compose a new email', icon: Mail, action: () => openNew() },
     { id: 'sync-mail', category: 'Actions', title: 'Sync Mailbox', subtitle: 'Fetch latest messages from IMAP', icon: RefreshCw, action: () => { fetchEmails(); addToast({ title: 'Synced', description: 'Folder refreshed', type: 'success' }); } },
+    { id: 'open-scheduled', category: 'Actions', title: 'Scheduled Sends & Outbox', subtitle: 'Manage delayed or offline queued emails', icon: Clock, action: () => openQueues('scheduled') },
     { id: 'toggle-theme', category: 'Actions', title: 'Toggle Theme', subtitle: 'Switch light / dark mode', icon: Sun, action: () => toggleTheme() },
     { id: 'nav-inbox', category: 'Navigation', title: 'Inbox', subtitle: 'Go to Inbox', icon: Inbox, action: () => { router.push('/mail/u/0#inbox'); } },
+    { id: 'nav-people', category: 'Navigation', title: 'People & Contacts', subtitle: 'CardDAV & local address book', icon: Users, action: () => router.push('/people') },
     { id: 'nav-files', category: 'Navigation', title: 'Cloud Files', subtitle: 'Mail attachments & storage hub', icon: HardDrive, action: () => router.push('/files') },
     { id: 'nav-cal', category: 'Navigation', title: 'Calendar', subtitle: 'Schedules & appointments', icon: Calendar, action: () => router.push('/calendar') },
     { id: 'nav-todo', category: 'Navigation', title: 'To Do', subtitle: 'Task lists & deadlines', icon: CheckSquare, action: () => router.push('/todo') },
@@ -106,6 +149,9 @@ export function CommandPaletteModal() {
     { id: 'set-appearance', category: 'Settings', title: 'Appearance & Themes', subtitle: 'Look/Style, themes, accents & density', icon: Palette, action: () => router.push('/settings/general/appearance') },
     { id: 'set-storage', category: 'Settings', title: 'Storage & Quota', subtitle: 'Manage IMAP quota', icon: HardDrive, action: () => router.push('/settings/accounts/storage') },
     { id: 'set-accounts', category: 'Settings', title: 'Account Settings', subtitle: 'Manage credentials & server', icon: Settings, action: () => router.push('/settings/accounts') },
+    ...smartFolderCommands,
+    ...emailCommands,
+    ...contactCommands,
     ...styleCommands,
     ...themeCommands,
   ];

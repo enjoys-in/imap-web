@@ -17,6 +17,7 @@ const LANGUAGES: readonly Option[] = [
   { value: 'Spanish (Spain)', label: 'Español (Spanish)' },
   { value: 'French (France)', label: 'Français (French)' },
   { value: 'German (Germany)', label: 'Deutsch (German)' },
+  { value: 'Arabic (RTL)', label: 'العربية (Arabic — RTL)' },
 ];
 
 const TIME_ZONES: readonly Option[] = [

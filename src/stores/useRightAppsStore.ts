@@ -29,6 +29,7 @@ interface RightAppsState {
   toggleApp: (app: RightAppId) => void;
   closeApp: () => void;
   addTodo: (title: string, dueDate?: string) => void;
+  updateTodoDueDate: (id: string, dueDate?: string) => void;
   toggleTodo: (id: string) => void;
   starTodo: (id: string) => void;
   deleteTodo: (id: string) => void;
@@ -95,6 +96,13 @@ export const useRightAppsStore = create<RightAppsState>((set, get) => {
         return { todos: next };
       });
     },
+
+    updateTodoDueDate: (id, dueDate) =>
+      set((s) => {
+        const next = s.todos.map((t) => (t.id === id ? { ...t, dueDate } : t));
+        persistData(next, s.notes);
+        return { todos: next };
+      }),
 
     toggleTodo: (id) =>
       set((s) => {

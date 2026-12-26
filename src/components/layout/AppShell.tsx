@@ -15,6 +15,9 @@ import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { GlobalAlertDialog } from '@/components/ui/AlertDialog';
 import { LiveEmailSyncBridge } from '@/components/layout/LiveEmailSyncBridge';
 import { ThemeSyncBridge } from '@/components/layout/ThemeSyncBridge';
+import { ProtocolShareBridge } from '@/components/layout/ProtocolShareBridge';
+import { QueueDispatcherBridge } from '@/hooks/useQueueDispatcher';
+import { MailQueuesModal } from '@/components/mail/MailQueuesModal';
 import { MailActionController } from '@/components/mail/MailActionController';
 import { ROUTES } from '@/constants';
 
@@ -37,6 +40,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ThemeSyncBridge />
+      <QueueDispatcherBridge />
+      <ProtocolShareBridge />
       <MailActionController />
       <LiveEmailSyncBridge />
       <TopHeader />
@@ -49,6 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ComposeModal />
       <UndoSendToast />
       <CommandPaletteModal />
+      <MailQueuesModal />
       <KeyboardShortcutsModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
       <ToastContainer />
       <GlobalAlertDialog />

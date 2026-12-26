@@ -5,9 +5,11 @@ import { useShallow } from 'zustand/react/shallow';
 import { useUiStore } from '@/stores/useUiStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { applyAppearanceToDom } from '@/lib/themes';
+import { getTranslationCatalog } from '@/lib/i18n/translations';
 
 export function ThemeSyncBridge() {
   const mode = useUiStore((s) => s.theme);
+  const language = useGeneralSettingsStore((s) => s.language);
   const settings = useGeneralSettingsStore(
     useShallow((s) => ({
       colorTheme: s.colorTheme || 'default-dark',
@@ -23,6 +25,12 @@ export function ThemeSyncBridge() {
       scheduleDarkStart: s.scheduleDarkStart || '19:00',
     }))
   );
+
+  useEffect(() => {
+    const t = getTranslationCatalog(language);
+    document.documentElement.lang = t.lang;
+    document.documentElement.dir = t.dir;
+  }, [language]);
 
   useEffect(() => {
     const sync = () => {
