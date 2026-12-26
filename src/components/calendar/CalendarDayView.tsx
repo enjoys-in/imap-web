@@ -5,7 +5,7 @@ import { CalendarEvent } from './types';
 import { CalendarEventCard } from './CalendarEventCard';
 import { useUserTimeInfo } from '@/hooks/useUserTimeInfo';
 import { getUserTimeInfo } from '@/lib/timezoneUtils';
-import { Globe } from 'lucide-react';
+import { Globe } from '@/components/ui/icons';
 
 interface CalendarDayViewProps {
   events: CalendarEvent[];

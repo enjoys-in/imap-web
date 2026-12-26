@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import {
   X, ExternalLink, Calendar, RotateCcw, ChevronDown, AlarmClock,
   Tag, Lock, Printer, Save, Grid,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { CalendarColor } from '../types';
 import {
   BUSY_OPTIONS, REMINDER_OPTIONS, CATEGORY_COLORS, SENSITIVITY_OPTIONS,

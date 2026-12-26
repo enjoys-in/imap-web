@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Video } from 'lucide-react';
+import { Video } from '@/components/ui/icons';
 import { CalendarEvent } from './types';
 import { cn } from '@/lib/utils';
 

@@ -1,6 +1,7 @@
 import { apiClient } from '../client';
 
-export type PushAudience = 'all' | 'direct' | 'vip' | 'high_priority';
+/** The push server filters on these only (imap-api PushSubscriptionService). */
+export type PushAudience = 'all' | 'direct';
 
 export interface PushServerInfo {
   configured: boolean;

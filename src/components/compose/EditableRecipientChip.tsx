@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Copy, Check, ExternalLink, Edit2 } from 'lucide-react';
+import { X, Copy, Check, ExternalLink, Edit2 } from '@/components/ui/icons';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { ProfileCardModal, ProfileContactData } from '@/components/profile/ProfileCardModal';
 import { useToastStore } from '@/stores/useToastStore';

@@ -17,7 +17,7 @@ import {
   AlertCircle,
   Repeat,
   Mail,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { format, formatDistanceStrict, isSameDay } from 'date-fns';
 import { MailMessage, MailMessageMetadata, MailAttachment } from '@/types';
 import { parseIcsInvite, ParsedIcsInvite, containsIcsCalendar } from '@/lib/icsParser';

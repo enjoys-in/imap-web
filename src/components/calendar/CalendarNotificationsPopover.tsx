@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bell, Check, Clock, X } from 'lucide-react';
+import { Bell, Check, Clock, X } from '@/components/ui/icons';
 
 export interface CalendarNotificationItem {
   id: string;

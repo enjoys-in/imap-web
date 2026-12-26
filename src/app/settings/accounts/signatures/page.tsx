@@ -1,5 +1,5 @@
 import React from 'react';
-import { SignaturesSettingsView } from '@/components/settings/subviews/SignaturesSettingsView';
+import { SignaturesSettingsView } from '@/components/settings/subviews/signatures/SignaturesSettingsView';
 
 export const metadata = {
   title: 'Signatures — AirSend Settings',

@@ -1,11 +1,11 @@
 import React from 'react';
-import { MailSettingsView } from '@/components/settings/MailSettingsView';
+import { ComposeSettingsView } from '@/components/settings/subviews/compose/ComposeSettingsView';
 
 export const metadata = {
-  title: 'Compose & Message Handling — AirSend Settings',
-  description: 'Configure default message composition, reply settings, and send preferences.',
+  title: 'Compose and reply — AirSend Settings',
+  description: 'Signature, conversations, undo send and sign-out cleanup.',
 };
 
 export default function MailComposePage() {
-  return <MailSettingsView />;
+  return <ComposeSettingsView />;
 }

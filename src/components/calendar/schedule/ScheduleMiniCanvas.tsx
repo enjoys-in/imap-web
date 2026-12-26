@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, Maximize2, Minimize2, ChevronDown } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, Maximize2, Minimize2, ChevronDown } from '@/components/ui/icons';
 import { HOURS, formatSchedulerHeaderDate, formatEventBlockDisplay } from './scheduleConstants';
 import { cn } from '@/lib/utils';
 

@@ -3,7 +3,7 @@
 import React from 'react';
 import {
   CheckSquare, MinusSquare, Square, Star, ArrowUpDown, ChevronDown, Paperclip, Pin, Flag, Mail
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useMailStore, MailFilterTab } from '@/stores';
 import { useInboxWorkflowStore, SplitInboxTab } from '@/stores/useInboxWorkflowStore';
 import { cn } from '@/lib/utils';

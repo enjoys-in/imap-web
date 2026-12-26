@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Search, Command, Globe, X, Link2, Video, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search, Command, Globe, X, Link2, Video, Loader2 } from '@/components/ui/icons';
 import { CalendarViewMode } from './types';
 import { useUserTimeInfo } from '@/hooks/useUserTimeInfo';
 import { cn } from '@/lib/utils';

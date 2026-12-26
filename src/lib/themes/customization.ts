@@ -22,7 +22,6 @@ export type CornerStyle = 'auto' | 'sharp' | 'standard' | 'rounded' | 'pill';
 export type SelectionStyle = 'auto' | 'filled' | 'soft' | 'stripe' | 'outline';
 export type ListLayout = 'auto' | 'flat' | 'cards';
 
-export const CUSTOM_CSS_MAX_LENGTH = 20_000;
 const CUSTOM_FONT_MAX_LENGTH = 200;
 
 const GEIST = 'var(--font-geist-sans)';
@@ -130,12 +129,8 @@ export const CORNER_PRESETS: Record<Exclude<CornerStyle, 'auto'>, Record<string,
 
 export const CORNER_TOKEN_NAMES: readonly string[] = Object.keys(CORNER_PRESETS.standard);
 
-/** Custom CSS is placed in a <style> via textContent; this only bounds its size. */
-export function sanitizeCustomCss(raw: unknown): string {
-  return typeof raw === 'string' ? raw.slice(0, CUSTOM_CSS_MAX_LENGTH) : '';
-}
-
-export const CUSTOM_CSS_STYLE_ID = 'airsend-custom-css';
+/** Left over from the removed Custom CSS feature; cleaned up on load. */
+const LEGACY_CUSTOM_CSS_STYLE_ID = 'airsend-custom-css';
 
 export interface AppearanceOverrides {
   fontFamily: FontChoice;
@@ -144,7 +139,6 @@ export interface AppearanceOverrides {
   cornerStyle: CornerStyle;
   selectionStyle: SelectionStyle;
   listLayout: ListLayout;
-  customCss: string;
 }
 
 /** Applies the overrides to <html>; safe to call repeatedly. */
@@ -167,17 +161,5 @@ export function applyOverridesToDom(o: AppearanceOverrides): void {
   root.dataset.listLayout = o.listLayout || 'auto';
   root.dataset.lineHeight = o.lineHeight || 'normal';
 
-  const css = sanitizeCustomCss(o.customCss);
-  let el = document.getElementById(CUSTOM_CSS_STYLE_ID) as HTMLStyleElement | null;
-  if (!css.trim()) {
-    el?.remove();
-    return;
-  }
-  if (!el) {
-    el = document.createElement('style');
-    el.id = CUSTOM_CSS_STYLE_ID;
-  }
-  // Re-append so user CSS always comes after the app's stylesheets.
-  document.head.appendChild(el);
-  if (el.textContent !== css) el.textContent = css;
+  document.getElementById(LEGACY_CUSTOM_CSS_STYLE_ID)?.remove();
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { WifiOff, Database } from 'lucide-react';
+import { WifiOff, Database } from '@/components/ui/icons';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 
 export function OfflineBanner() {

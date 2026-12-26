@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Pipette } from 'lucide-react';
+import { Check, Pipette } from '@/components/ui/icons';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { isValidHexColor } from '@/lib/themes';
 import { cn } from '@/lib/utils';

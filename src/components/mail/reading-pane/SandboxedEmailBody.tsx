@@ -4,31 +4,40 @@ import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { sanitizeEmailHtml } from '@/lib/sanitizeHtml';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
-import { Sun, Moon } from 'lucide-react';
+import { normalizeFontChoice, resolveEffectiveFont } from '@/lib/themes';
+import { Sun, Moon } from '@/components/ui/icons';
 
 interface SandboxedEmailBodyProps {
   bodyHtml?: string;
   bodyText?: string;
   allowExternalImages?: boolean;
   canvasLight?: boolean;
+  /** Text zoom for this message, 1 = default. */
+  zoom?: number;
 }
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function SandboxedEmailBody({
   bodyHtml,
   bodyText,
   allowExternalImages = false,
   canvasLight = false,
+  zoom = 1,
 }: SandboxedEmailBodyProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { isDark: themeIsDark, preset, accentTokens } = useResolvedTheme();
   const smartDarkInvert = useGeneralSettingsStore((s) => s.smartDarkInvert ?? true);
-  const fontFamily = useGeneralSettingsStore((s) => s.fontFamily || 'system');
+  const fontFamily = useGeneralSettingsStore((s) => normalizeFontChoice(s.fontFamily));
+  const customFontFamily = useGeneralSettingsStore((s) => s.customFontFamily || '');
+  const designStyle = useGeneralSettingsStore((s) => s.designStyle || 'default');
   const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
-  const [invertLight, setInvertLight] = useState(canvasLight);
-
-  useEffect(() => {
-    setInvertLight(canvasLight);
-  }, [canvasLight]);
+  // The local toggle follows the parent's canvas setting until the user flips it here.
+  const [localInvert, setLocalInvert] = useState<{ source: boolean; value: boolean }>({ source: canvasLight, value: canvasLight });
+  const invertLight = localInvert.source === canvasLight ? localInvert.value : canvasLight;
+  const setInvertLight = (update: (v: boolean) => boolean) =>
+    setLocalInvert({ source: canvasLight, value: update(invertLight) });
 
   const effectiveDarkDefault = themeIsDark && smartDarkInvert;
   const isDark = effectiveDarkDefault ? !invertLight : invertLight;
@@ -38,7 +47,7 @@ export function SandboxedEmailBody({
       return sanitizeEmailHtml(bodyHtml, { allowExternalImages });
     }
     if (bodyText) {
-      return `<pre style="font-family: inherit; white-space: pre-wrap; word-break: break-word;">${bodyText}</pre>`;
+      return `<pre style="font-family: inherit; white-space: pre-wrap; word-break: break-word;">${escapeHtml(bodyText)}</pre>`;
     }
     return '<p style="color: #888; font-style: italic;">No body content</p>';
   }, [bodyHtml, bodyText, allowExternalImages]);
@@ -48,13 +57,10 @@ export function SandboxedEmailBody({
     const text = isDark ? preset.textPrimary : (themeIsDark ? '#242424' : preset.textPrimary);
     const link = isDark ? preset.linkColor : (themeIsDark ? '#0078d4' : preset.linkColor);
     const quote = isDark ? preset.emailQuote : (themeIsDark ? '#d1d5db' : preset.emailQuote);
-    const fontCss =
-      fontFamily === 'serif'
-        ? "Georgia, Cambria, 'Times New Roman', serif"
-        : fontFamily === 'mono'
-        ? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-        : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-    const fontSizePx = fontSize === 'small' ? '12.5px' : fontSize === 'large' ? '15.5px' : '13.5px';
+    // The app font, without CSS variables (the iframe doesn't inherit them).
+    const fontCss = resolveEffectiveFont(fontFamily, customFontFamily, designStyle).replace(/var\(--font-geist-[a-z]+\),?\s*/g, '');
+    const basePx = fontSize === 'small' ? 12.5 : fontSize === 'large' ? 15.5 : 13.5;
+    const fontSizePx = `${(basePx * zoom).toFixed(2)}px`;
 
     return `
       <!DOCTYPE html>
@@ -98,7 +104,7 @@ export function SandboxedEmailBody({
         </body>
       </html>
     `;
-  }, [sanitizedContent, isDark, themeIsDark, preset, accentTokens.softStrong, fontFamily, fontSize]);
+  }, [sanitizedContent, isDark, themeIsDark, preset, accentTokens.softStrong, fontFamily, customFontFamily, designStyle, fontSize, zoom]);
 
   useEffect(() => {
     const iframe = iframeRef.current;

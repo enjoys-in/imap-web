@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Search, LayoutGrid, List, Filter } from 'lucide-react';
+import { Search, LayoutGrid, List, Filter } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { FileType } from './useFilesState';
 

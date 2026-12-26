@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from '@/components/ui/icons';
 import { AccountFormData, TransportSecurity } from '@/types';
 
 interface ImapServerFieldsProps {

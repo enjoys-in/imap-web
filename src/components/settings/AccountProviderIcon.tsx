@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail } from 'lucide-react';
+import { Mail } from '@/components/ui/icons';
 import { AccountProviderType } from '@/types';
 
 interface AccountProviderIconProps {

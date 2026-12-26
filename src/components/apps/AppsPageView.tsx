@@ -11,7 +11,7 @@ import {
   Settings,
   HardDrive,
   ExternalLink,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 interface AppLaunchItem {
   id: string;

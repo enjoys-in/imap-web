@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { MailWarning, Settings, X } from 'lucide-react';
+import { MailWarning, Settings, X } from '@/components/ui/icons';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 
 interface CalendarSmtpBannerProps {

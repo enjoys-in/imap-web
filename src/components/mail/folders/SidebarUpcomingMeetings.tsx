@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calendar, ChevronDown, Video } from 'lucide-react';
+import { Calendar, ChevronDown, Video } from '@/components/ui/icons';
 import { getCachedAppointments } from '@/lib/idb/calendarCacheDb';
 import { getAppointments, subscribeCalendarEvents } from '@/lib/api/handlers/calendar';
 import { Appointment } from '@/types';

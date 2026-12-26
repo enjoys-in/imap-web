@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Calendar, CheckSquare, FileText, Users } from 'lucide-react';
+import { Calendar, CheckSquare, FileText, Users } from '@/components/ui/icons';
 import { useRightAppsStore, RightAppId } from '@/stores/useRightAppsStore';
 import { cn } from '@/lib/utils';
 

@@ -1,127 +1,103 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { UploadCloud } from 'lucide-react';
-import { useComposeStore } from '@/stores';
+import { Link2, UploadCloud } from '@/components/ui/icons';
+import { useComposeStore, useMailStore } from '@/stores';
 import { useRecentAttachmentsStore } from '@/stores/useRecentAttachmentsStore';
-import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useSession } from '@/components/providers/SessionProvider';
+import { PromptDialog } from '@/components/ui/PromptDialog';
 import { useAttachFiles } from '@/hooks/useAttachFiles';
 import { MAX_ATTACHMENT_TOTAL_BYTES } from '@/lib/attachmentLimits';
+import { getAutoSignature, useComposePreferences } from '@/lib/compose/composePreferences';
+import { applyTextFormat, insertLink, insertText, normalizeLinkUrl, type TextEdit } from '@/lib/compose/textFormatting';
 import { formatFileSize } from '@/lib/utils';
 import { ComposeRichToolbar } from './ComposeRichToolbar';
+import { ComposeSlashMenu } from './ComposeSlashMenu';
+import { useSlashSnippets } from './useSlashSnippets';
 
 export function ComposeEditor() {
   const body = useComposeStore((s) => s.body);
   const updateFields = useComposeStore((s) => s.updateFields);
   const attachFiles = useAttachFiles();
   const addRecent = useRecentAttachmentsStore((s) => s.addRecent);
-  const savedSignature = useGeneralSettingsStore((s) => s.emailSignature);
+  const mode = useComposeStore((s) => s.mode);
+  const prefs = useComposePreferences();
   const { account } = useSession();
 
   const [isDragOver, setIsDragOver] = useState(false);
   const [canvasLight, setCanvasLight] = useState(false);
   const [importance, setImportance] = useState<'normal' | 'high' | 'low'>('normal');
+  const [spellcheckOverride, setSpellcheckOverride] = useState<boolean | null>(null);
+  const [linkSelection, setLinkSelection] = useState<{ start: number; end: number } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const spellcheck = spellcheckOverride ?? prefs.enableSpellcheckAsYouType;
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(true);
+  const selection = () => {
+    const ta = textareaRef.current;
+    return ta ? { start: ta.selectionStart, end: ta.selectionEnd } : { start: body.length, end: body.length };
   };
 
-  const handleDragLeave = () => {
-    setIsDragOver(false);
+  /** Writes an edit and puts the caret after it once React has rendered. */
+  const commit = (edit: TextEdit) => {
+    updateFields({ body: edit.text });
+    requestAnimationFrame(() => {
+      textareaRef.current?.focus();
+      textareaRef.current?.setSelectionRange(edit.caret, edit.caret);
+    });
   };
+
+  const slash = useSlashSnippets({ textareaRef, commit });
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragOver(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    if (e.dataTransfer.files?.length) {
       attachFiles(Array.from(e.dataTransfer.files)).forEach((file) => {
         addRecent({ name: file.name, size: file.size, type: file.type });
       });
     }
   };
 
-  const handleFormat = (command: string, value?: string) => {
-    const ta = textareaRef.current;
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const selected = body.substring(start, end);
-
-    let replacement = selected;
-    switch (command) {
-      case 'bold':
-        replacement = `**${selected || 'bold text'}**`;
-        break;
-      case 'italic':
-        replacement = `*${selected || 'italic text'}*`;
-        break;
-      case 'underline':
-        replacement = `<u>${selected || 'underlined text'}</u>`;
-        break;
-      case 'strikethrough':
-        replacement = `~~${selected || 'strikethrough text'}~~`;
-        break;
-      case 'quote':
-        replacement = `\n> ${selected || 'quoted text'}\n`;
-        break;
-      case 'insertUnorderedList':
-        replacement = `\n- ${selected || 'list item'}\n`;
-        break;
-      case 'insertOrderedList':
-        replacement = `\n1. ${selected || 'list item'}\n`;
-        break;
-      case 'createLink':
-        replacement = `[${selected || 'link text'}](https://example.com)`;
-        break;
-      case 'subscript':
-        replacement = `<sub>${selected || '2'}</sub>`;
-        break;
-      case 'superscript':
-        replacement = `<sup>${selected || '2'}</sup>`;
-        break;
-      default:
-        break;
+  const handleFormat = (command: string) => {
+    if (command === 'createLink') {
+      setLinkSelection(selection());
+      return;
     }
+    if (command === 'spellCheck') {
+      setSpellcheckOverride(!spellcheck);
+      return;
+    }
+    const { start, end } = selection();
+    const edit = applyTextFormat(body, start, end, command);
+    if (edit) commit(edit);
+  };
 
-    const nextBody = body.substring(0, start) + replacement + body.substring(end);
-    updateFields({ body: nextBody });
-    setTimeout(() => {
-      ta.focus();
-      ta.setSelectionRange(start + replacement.length, start + replacement.length);
-    }, 10);
+  const handleInsertLink = (raw: string) => {
+    const url = normalizeLinkUrl(raw);
+    if (!url || !linkSelection) return;
+    commit(insertLink(body, linkSelection.start, linkSelection.end, url));
+    setLinkSelection(null);
   };
 
   const handleInsertEmoji = (emoji: string) => {
-    const ta = textareaRef.current;
-    if (!ta) {
-      updateFields({ body: body + emoji });
-      return;
-    }
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    updateFields({ body: body.substring(0, start) + emoji + body.substring(end) });
-    setTimeout(() => {
-      ta.focus();
-      ta.setSelectionRange(start + emoji.length, start + emoji.length);
-    }, 10);
+    const { start, end } = selection();
+    commit(insertText(body, start, end, emoji));
   };
 
   const handleInsertSignature = () => {
-    const text = savedSignature.trim() || [account?.displayName, account?.email].filter(Boolean).join('\n');
-    if (!text) return;
-    updateFields({ body: `${body}\n\n${savedSignature.trim() ? text : `--\n${text}`}` });
+    const use = mode === 'new' || mode === 'editDraft' ? 'new' : 'reply';
+    const custom = getAutoSignature(useMailStore.getState().selectedAccountId, use);
+    const fallback = [account?.displayName, account?.email].filter(Boolean).join('\n');
+    const text = custom || (fallback ? `--\n${fallback}` : '');
+    if (text) updateFields({ body: `${body}\n\n${text}` });
   };
 
   const handleAttachClick = () => {
     updateFields({ isAttaching: true });
     fileInputRef.current?.click();
-    setTimeout(() => {
-      updateFields({ isAttaching: false });
-    }, 1500);
+    // The picker steals focus; it comes back when the picker closes.
+    window.addEventListener('focus', () => updateFields({ isAttaching: false }), { once: true });
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,8 +110,11 @@ export function ComposeEditor() {
 
   return (
     <div
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDragOver(true);
+      }}
+      onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       className={`flex-1 flex flex-col min-h-0 relative transition-colors ${
         canvasLight ? 'bg-white text-neutral-900' : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200'
@@ -167,9 +146,40 @@ export function ComposeEditor() {
       <textarea
         ref={textareaRef}
         value={body}
-        onChange={(e) => updateFields({ body: e.target.value })}
-        placeholder="Type your message here, or drag & drop files to attach..."
+        spellCheck={spellcheck}
+        onChange={(e) => {
+          updateFields({ body: e.target.value });
+          slash.onTextChange(e.target.value, e.target.selectionStart);
+        }}
+        onKeyDown={(e) => {
+          slash.onKeyDown(e);
+        }}
+        onBlur={slash.close}
+        placeholder="Type your message here, or / for snippets (/thanks, /meet, /sig)…"
         className="flex-1 w-full p-3 resize-none focus:outline-none text-xs md:text-sm bg-transparent placeholder:text-neutral-400 font-sans leading-relaxed"
+      />
+
+      {slash.isOpen && (
+        <ComposeSlashMenu
+          matches={slash.matches}
+          highlight={slash.highlight}
+          busy={slash.busy}
+          onHover={slash.setHighlight}
+          onPick={(snippet) => void slash.insert(snippet)}
+        />
+      )}
+
+      <PromptDialog
+        open={linkSelection !== null}
+        title="Insert link"
+        description="The selected text becomes the link; with nothing selected the address itself is shown."
+        label="Web address or email"
+        placeholder="https://… or name@domain"
+        confirmText="Insert"
+        icon={<Link2 className="w-5 h-5" />}
+        validate={(value) => (normalizeLinkUrl(value) ? null : 'Enter an http(s) web address or an email address.')}
+        onConfirm={handleInsertLink}
+        onClose={() => setLinkSelection(null)}
       />
     </div>
   );

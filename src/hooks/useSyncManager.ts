@@ -4,6 +4,7 @@ import { useEffect, useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMailStore, useToastStore, useSyncStore, useFolderStore, AUTO_SYNC_INTERVAL_MS } from '@/stores';
 import { foldersApi } from '@/lib/api';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 function useSyncCore() {
   const queryClient = useQueryClient();
@@ -127,6 +128,9 @@ export function useSyncScheduler(): void {
   // Auto-sync every 30 minutes (1,800,000ms)
   useEffect(() => {
     const checkAndAutoSync = () => {
+      // Settings → Offline → background sync off: only sync while AirSend is on screen.
+      const hidden = document.visibilityState === 'hidden';
+      if (hidden && useGeneralSettingsStore.getState().offlineBackgroundSync === false) return;
       const lastSync = Math.max(
         useSyncStore.getState().lastAutoSyncTime || 0,
         useSyncStore.getState().lastManualSyncTime || 0

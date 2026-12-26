@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Moon, Sun, Monitor, Clock, Check } from 'lucide-react';
+import { Moon, Sun, Monitor, Clock, Check } from '@/components/ui/icons';
 import { useUiStore, ThemeMode } from '@/stores/useUiStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';

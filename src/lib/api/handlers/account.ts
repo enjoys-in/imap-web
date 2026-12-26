@@ -7,27 +7,6 @@ import { STORAGE_KEYS } from '@/constants';
 
 export { autodiscover, type AutodiscoverResult } from './autodiscover';
 
-export interface CreateAccountDto {
-  displayName: string;
-  email: string;
-  imapHost: string;
-  imapPort: number;
-  smtpHost: string;
-  smtpPort: number;
-  username: string;
-  password?: string;
-  useSsl: boolean;
-}
-
-export interface AccountConnectionConfig {
-  imapHost: string;
-  imapPort: number;
-  smtpHost: string;
-  smtpPort: number;
-  username?: string;
-  password?: string;
-}
-
 export interface AuthLoginResponse {
   message: string;
   result: any;
@@ -398,47 +377,6 @@ export async function getAccounts(options: { refresh?: boolean; forEmail?: strin
 export async function getAccountById(id: string): Promise<Account | null> {
   const accounts = await getAccounts();
   return accounts.find((a) => a.id === id) || null;
-}
-
-/**
- * Create a new email account.
- */
-export async function createAccount(data: CreateAccountDto): Promise<Account> {
-  const res = await apiClient.post<any>('/accounts', data);
-  return res?.result || res;
-}
-
-/**
- * Update an existing account.
- */
-export async function updateAccount(id: string, data: Partial<Account>): Promise<Account> {
-  const res = await apiClient.patch<any>(`/accounts/${id}`, data);
-  return res?.result || res;
-}
-
-/**
- * Remove an account from AirSend.
- */
-export async function deleteAccount(id: string): Promise<boolean> {
-  await apiClient.delete(`/accounts/${id}`);
-  return true;
-}
-
-/**
- * Test IMAP/SMTP server connection.
- */
-export async function testAccountConnection(
-  config: AccountConnectionConfig
-): Promise<{ success: boolean; message: string }> {
-  try {
-    const res = await apiClient.post<any>('/accounts/test', config);
-    return {
-      success: res?.success ?? true,
-      message: res?.message || 'Connected to IMAP and SMTP servers successfully.',
-    };
-  } catch (err: any) {
-    return { success: false, message: err?.message || 'Connection test failed.' };
-  }
 }
 
 /**

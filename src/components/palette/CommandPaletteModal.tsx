@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   Search, Mail, Inbox, FileText, Settings, Sun, RefreshCw,
   Calendar, CheckSquare, HardDrive, Palette, Layers, Users, Bookmark, Clock
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useMailStore, useComposeStore, useToastStore, useUiStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useContactsStore } from '@/stores/useContactsStore';

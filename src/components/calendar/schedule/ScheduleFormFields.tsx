@@ -5,7 +5,7 @@ import {
   Smile, Users, UserPlus, ChevronDown, MapPin, Video, FileText,
   Paperclip, Image as ImageIcon, Sun, Sparkles, Accessibility,
   ClipboardList, Check, AlertTriangle, Loader2, ExternalLink,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { CHARMS } from './scheduleConstants';
 import { cn } from '@/lib/utils';
 import { createInstantMeeting, isAirSendMeetUrl } from '../airsendMeet';

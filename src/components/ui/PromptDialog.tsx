@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FolderPlus, Loader2, AlertCircle } from 'lucide-react';
+import { X, FolderPlus, Loader2, AlertCircle } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 export interface PromptDialogProps {

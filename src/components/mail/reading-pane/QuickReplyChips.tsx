@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CornerUpLeft, Sparkles } from 'lucide-react';
+import { CornerUpLeft, Sparkles } from '@/components/ui/icons';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useComposeStore } from '@/stores';
 

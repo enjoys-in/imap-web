@@ -1,95 +1,83 @@
-import { PerAccountSettings } from '@/types/perAccountSettings';
+import type {
+  AccountAppearanceSettings,
+  AccountCompositionSettings,
+  IncomingMailSettings,
+  PerAccountSettings,
+} from '@/types/perAccountSettings';
 
-export function getDefaultPerAccountSettings(
-  accountId: string,
-  email = ''
-): PerAccountSettings {
+/** Uploaded notification sounds are stored in localStorage, so keep them short. */
+export const MAX_CUSTOM_SOUND_BYTES = 512 * 1024;
+
+const DEFAULT_INCOMING: IncomingMailSettings = {
+  showAlert: true,
+  useSystemNotification: true,
+  playSound: false,
+  soundType: 'default',
+  customSoundName: '',
+  customSoundData: '',
+};
+
+const DEFAULT_APPEARANCE: AccountAppearanceSettings = {
+  cardsViewRows: 2,
+  threadingMode: 'threaded',
+  defaultSortBy: 'date',
+  defaultSortOrder: 'descending',
+};
+
+function defaultComposition(): AccountCompositionSettings {
+  return {
+    autoSaveEveryMinutes: 3,
+    confirmKeyboardSend: false,
+    enableSpellcheckAsYouType: true,
+    composeInHtml: true,
+    sendingFormat: 'both',
+    lookInLocalAddressBooks: true,
+    autoAddOutgoingToCollected: false,
+    checkMissingAttachments: true,
+    missingAttachmentKeywords: '',
+    defaultCc: '',
+    defaultBcc: '',
+    autoQuoteOnReply: true,
+    includeSignatureForReplies: true,
+    includeSignatureForForwards: true,
+  };
+}
+
+export function getDefaultPerAccountSettings(accountId: string): PerAccountSettings {
   return {
     accountId,
-    incoming: {
-      appIconPreferences: true,
-      showAlert: true,
-      useSystemNotification: true,
-      showTrayIconForUnread: true,
-      playSound: true,
-      soundType: 'default',
-      customSoundPath: '/sounds/new-mail.wav',
-    },
-    appearance: {
-      hideSystemTitlebar: false,
-      autoHideTabBar: true,
-      messageListView: 'cards',
-      cardsViewRows: 2,
-      threadingMode: 'threaded',
-      defaultSortBy: 'date',
-      defaultSortOrder: 'descending',
-      propagateToFolders: 'all',
-    },
-    composition: {
-      addExtensionToFileName: true,
-      autoSaveEveryMinutes: 3,
-      confirmKeyboardSend: true,
-      addLinkPreviews: true,
-      checkSpellingBeforeSending: false,
-      enableSpellcheckAsYouType: true,
-      dictionaryLanguage: 'English (United States)',
-      useReaderDefaultColors: true,
-      useParagraphFormat: false,
-      sendingFormat: 'auto',
-      lookInLocalAddressBooks: true,
-      lookInDirectoryServer: false,
-      autoAddOutgoingToCollected: true,
-      checkMissingAttachments: true,
-      missingAttachmentKeywords: 'attach, enclosed, resume, cv, file',
-      offerShareLargerThanMb: 5,
-      placeCopyInSent: true,
-      sentFolderAccount: email,
-      placeRepliesInCurrentFolder: false,
-      defaultCc: '',
-      defaultBcc: '',
-      archiveFolderAccount: email,
-      draftsFolderAccount: email,
-      templatesFolderAccount: email,
-      showConfirmOnSave: false,
-      composeInHtml: true,
-      autoQuoteOnReply: true,
-      includeSignatureForReplies: true,
-      includeSignatureForForwards: true,
-    },
-    junk: {
-      enableAdaptiveJunkControls: true,
-      whitelistCollectedAddresses: true,
-      whitelistPersonalAddressBook: true,
-      trustSpamHeaders: true,
-      spamClassifier: 'SpamAssassin / ClamAV',
-      moveJunkToFolder: 'junk',
-      junkFolderAccount: email,
-      autoDeleteJunkDays: 14,
-    },
-    syncQuota: {
-      keepAllMessagesLocally: true,
-      syncAgeMode: 'all',
-      syncRecentDays: 30,
-      dontDownloadLargerThanKb: 100,
-      deletionRecoveryMode: 'none',
-      keepRecentMessagesCount: 2000,
-      deleteOlderThanDays: 180,
-      alwaysKeepStarred: true,
-    },
-    receipts: {
-      receiptMode: 'global',
-      alwaysRequestReceipt: false,
-      onReceiptArrival: 'inbox',
-      onRequestAction: 'ask',
-    },
-    outgoingSmtp: {
-      description: '<not specified>',
-      serverName: '',
-      port: 587,
-      userName: email,
-      authMethod: 'Normal password',
-      connectionSecurity: 'STARTTLS',
-      isDefault: true,
-    },
+    incoming: { ...DEFAULT_INCOMING },
+    appearance: { ...DEFAULT_APPEARANCE },
+    composition: defaultComposition(),
+  };
+}
+
+/** Keeps only the keys `defaults` knows, so settings removed from the app drop out of storage. */
+function pickKnown<T extends object>(defaults: T, stored: unknown): T {
+  if (!stored || typeof stored !== 'object') return { ...defaults };
+  const out = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof T)[]) {
+    const value = (stored as Partial<T>)[key];
+    if (value !== undefined && typeof value === typeof defaults[key]) out[key] = value as T[keyof T];
+  }
+  return out;
+}
+
+/** Brings settings saved by any earlier version up to the current shape. */
+export function normalizePerAccountSettings(accountId: string, stored: unknown): PerAccountSettings {
+  const defaults = getDefaultPerAccountSettings(accountId);
+  const raw = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof PerAccountSettings, unknown>>;
+  const appearance = pickKnown(defaults.appearance, raw.appearance);
+  // "Grouped by sort" was the same as threaded.
+  if (appearance.threadingMode !== 'unthreaded') appearance.threadingMode = 'threaded';
+  if (appearance.cardsViewRows !== 3) appearance.cardsViewRows = 2;
+  const composition = pickKnown(defaults.composition, raw.composition);
+  // 'auto' and 'plaintext' were never sent differently from 'both'.
+  if (composition.sendingFormat !== 'html') composition.sendingFormat = 'both';
+  return {
+    accountId,
+    incoming: pickKnown(defaults.incoming, raw.incoming),
+    appearance,
+    composition,
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 export interface FluentButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

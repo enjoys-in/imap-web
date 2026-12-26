@@ -13,7 +13,7 @@ import {
   Bookmark,
   FileText,
   Users,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { MailFolder, SpecialFolder } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';

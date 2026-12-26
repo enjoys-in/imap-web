@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Eye, Star, Paperclip, Send } from 'lucide-react';
+import { Eye, Star, Paperclip, Send } from '@/components/ui/icons';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { CORNER_PRESETS, getDesignStylePreset, normalizeFontChoice, resolveEffectiveFont } from '@/lib/themes';

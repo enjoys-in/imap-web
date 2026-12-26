@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Phone, Mail, MoreHorizontal, ChevronDown } from 'lucide-react';
+import { X, Phone, Mail, MoreHorizontal, ChevronDown } from '@/components/ui/icons';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { ProfileContactInfo } from './ProfileContactInfo';

@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bookmark, Clock, CloudOff, Plus, Trash2 } from 'lucide-react';
+import { Bookmark, Plus, Trash2 } from '@/components/ui/icons';
 import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
-import { useOutboxStore } from '@/stores/useOutboxStore';
 import { useMailStore } from '@/stores';
+import { SidebarMailTools } from './SidebarMailTools';
 
 export function SidebarSmartFolders() {
   const savedSearches = useInboxWorkflowStore((s) => s.savedSearches);
@@ -14,15 +14,9 @@ export function SidebarSmartFolders() {
   const executeServerSearch = useMailStore((s) => s.executeServerSearch);
   const currentSearch = useMailStore((s) => s.searchQuery);
 
-  const items = useOutboxStore((s) => s.items);
-  const openModal = useOutboxStore((s) => s.openModal);
-
   const [isAdding, setIsAdding] = useState(false);
   const [name, setName] = useState('');
   const [query, setQuery] = useState('');
-
-  const scheduledCount = items.filter((i) => i.status === 'scheduled').length;
-  const outboxCount = items.filter((i) => i.status === 'outbox').length;
 
   const handleSave = () => {
     if (!query.trim()) return;
@@ -34,24 +28,7 @@ export function SidebarSmartFolders() {
 
   return (
     <div className="space-y-1.5 pt-2 border-t border-neutral-200 dark:border-neutral-800/80 text-xs">
-      {/* Queues: Scheduled Send & Offline Outbox */}
-      <button
-        type="button"
-        onClick={() => openModal('scheduled')}
-        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 cursor-pointer"
-      >
-        <span className="flex items-center gap-2 truncate"><Clock className="w-3.5 h-3.5 text-blue-500" /><span>Scheduled</span></span>
-        {scheduledCount > 0 && <span className="text-[10px] font-semibold px-1.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">{scheduledCount}</span>}
-      </button>
-
-      <button
-        type="button"
-        onClick={() => openModal('outbox')}
-        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 cursor-pointer"
-      >
-        <span className="flex items-center gap-2 truncate"><CloudOff className="w-3.5 h-3.5 text-amber-500" /><span>Outbox</span></span>
-        {outboxCount > 0 && <span className="text-[10px] font-semibold px-1.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">{outboxCount}</span>}
-      </button>
+      <SidebarMailTools />
 
       {/* Saved Searches / Smart Folders */}
       <div className="pt-2">

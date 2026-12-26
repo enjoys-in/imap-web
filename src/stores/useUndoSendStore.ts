@@ -1,66 +1,82 @@
 import { create } from 'zustand';
-import { MailMessage } from '@/types';
+import type { ComposeState } from './useComposeStore';
+
+/** The compose window as it was when Send was pressed, so Undo can reopen it intact. */
+export type ComposeSnapshot = Pick<
+  ComposeState,
+  'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'attachments' | 'originalMessageId' | 'inReplyTo' | 'references' | 'threadId' | 'draftId' | 'remindNoReplyDays'
+>;
 
 export interface PendingSendEmail {
   id: string;
-  to: string;
-  cc?: string;
-  bcc?: string;
   subject: string;
-  body: string;
-  message: MailMessage;
+  compose: ComposeSnapshot;
 }
 
 interface UndoSendState {
   pendingEmail: PendingSendEmail | null;
   secondsRemaining: number;
-  timerId: NodeJS.Timeout | null;
-  startPendingSend: (email: PendingSendEmail, onCommit: (msg: MailMessage) => void) => void;
+  totalSeconds: number;
+  /**
+   * Holds the message for `delaySeconds` (Settings > Compose > Undo send)
+   * before `onCommit` sends it. 0 sends at once.
+   */
+  startPendingSend: (email: PendingSendEmail, onCommit: () => void, delaySeconds: number) => void;
+  /** Stops the pending send and returns it, or null if it already went. */
   cancelSend: () => PendingSendEmail | null;
+  /** Sends the pending message now. */
   commitNow: () => void;
 }
 
-export const useUndoSendStore = create<UndoSendState>((set, get) => ({
-  pendingEmail: null,
-  secondsRemaining: 5,
-  timerId: null,
+let timer: ReturnType<typeof setInterval> | null = null;
+let commit: (() => void) | null = null;
 
-  startPendingSend: (email, onCommit) => {
-    // Clear any active send
-    const existing = get().timerId;
-    if (existing) clearInterval(existing);
+function stopTimer(): void {
+  if (timer) clearInterval(timer);
+  timer = null;
+}
 
-    let secs = 5;
-    set({ pendingEmail: email, secondsRemaining: 5 });
+export const useUndoSendStore = create<UndoSendState>((set, get) => {
+  const flush = () => {
+    stopTimer();
+    const run = commit;
+    commit = null;
+    set({ pendingEmail: null, secondsRemaining: 0 });
+    run?.();
+  };
 
-    const interval = setInterval(() => {
-      secs -= 1;
-      if (secs <= 0) {
-        clearInterval(interval);
-        const current = get().pendingEmail;
-        if (current) {
-          onCommit(current.message);
-        }
-        set({ pendingEmail: null, timerId: null });
-      } else {
-        set({ secondsRemaining: secs });
+  return {
+    pendingEmail: null,
+    secondsRemaining: 0,
+    totalSeconds: 0,
+
+    startPendingSend: (email, onCommit, delaySeconds) => {
+      // A message still waiting goes out before the new one starts its countdown.
+      if (get().pendingEmail) flush();
+      const delay = Math.max(0, Math.round(delaySeconds));
+      if (delay === 0) {
+        onCommit();
+        return;
       }
-    }, 1000);
+      commit = onCommit;
+      set({ pendingEmail: email, secondsRemaining: delay, totalSeconds: delay });
+      timer = setInterval(() => {
+        const next = get().secondsRemaining - 1;
+        if (next <= 0) flush();
+        else set({ secondsRemaining: next });
+      }, 1000);
+    },
 
-    set({ timerId: interval });
-  },
+    cancelSend: () => {
+      const active = get().pendingEmail;
+      stopTimer();
+      commit = null;
+      set({ pendingEmail: null, secondsRemaining: 0 });
+      return active;
+    },
 
-  cancelSend: () => {
-    const active = get().pendingEmail;
-    const interval = get().timerId;
-    if (interval) clearInterval(interval);
-    set({ pendingEmail: null, timerId: null, secondsRemaining: 5 });
-    return active;
-  },
-
-  commitNow: () => {
-    const interval = get().timerId;
-    if (interval) clearInterval(interval);
-    set({ pendingEmail: null, timerId: null, secondsRemaining: 5 });
-  },
-}));
+    commitNow: () => {
+      if (get().pendingEmail) flush();
+    },
+  };
+});

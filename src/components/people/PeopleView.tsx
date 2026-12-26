@@ -4,7 +4,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import {
   Users, Mail, Plus, Search, Upload, Download, RefreshCw, Star,
   Phone, Building2, Cake, Trash2, Edit2, GitMerge, FolderPlus
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { useMailContacts } from '@/hooks/useMailContacts';
 import { useContactsStore } from '@/stores/useContactsStore';

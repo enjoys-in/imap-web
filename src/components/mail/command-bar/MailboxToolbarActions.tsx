@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Trash2, ChevronDown } from 'lucide-react';
-import { useMailStore, useToastStore } from '@/stores';
+import { Trash2 } from '@/components/ui/icons';
 import { getRegisteredFolder, isTrashOrJunkFolder } from '@/lib/folders';
+import { emptyFolderWithConfirm } from '@/hooks/mailActionBulk';
 
 interface MailboxToolbarActionsProps {
   folderId: string;
@@ -11,19 +11,9 @@ interface MailboxToolbarActionsProps {
 }
 
 export function MailboxToolbarActions({ folderId }: MailboxToolbarActionsProps) {
-  const emptyFolder = useMailStore((s) => s.emptyFolder);
-  const addToast = useToastStore((s) => s.addToast);
-
   const isTrashOrJunk = isTrashOrJunkFolder(getRegisteredFolder(folderId));
 
-  const handleEmpty = async () => {
-    const res = await emptyFolder(folderId);
-    addToast(
-      res.success
-        ? { title: 'Folder emptied', description: res.message || 'All messages deleted.', type: 'info' }
-        : { title: 'Could not empty folder', description: res.message || 'The server did not accept the request.', type: 'error' }
-    );
-  };
+  const handleEmpty = () => void emptyFolderWithConfirm(folderId);
 
   if (!isTrashOrJunk) {
     return null;
@@ -39,7 +29,6 @@ export function MailboxToolbarActions({ folderId }: MailboxToolbarActionsProps) 
       >
         <Trash2 className="w-3.5 h-3.5" />
         <span>Empty folder</span>
-        <ChevronDown className="w-3 h-3 opacity-60" />
       </button>
     </div>
   );

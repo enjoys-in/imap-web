@@ -3,7 +3,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { EditableRecipientChip } from './EditableRecipientChip';
-import { useMailContacts } from '@/hooks/useMailContacts';
+import { useRecipientSuggestions } from './useRecipientSuggestions';
 
 export interface Recipient {
   id: string;
@@ -55,7 +55,7 @@ export function RecipientChipInput({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const contacts = useMailContacts();
+  const contacts = useRecipientSuggestions();
   const recipients = useMemo(() => parseRecipientText(value), [value]);
 
   const addRecipient = (name: string, email: string) => {

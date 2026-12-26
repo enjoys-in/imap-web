@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Shapes } from 'lucide-react';
+import { Shapes } from '@/components/ui/icons';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import {
   CORNER_PRESETS,

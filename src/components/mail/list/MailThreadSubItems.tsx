@@ -4,7 +4,7 @@ import React from 'react';
 import { MailMessageMetadata, MailMessage } from '@/types';
 import { cn } from '@/lib/utils';
 import { formatDisplayDate } from '@/lib/dateUtils';
-import { CornerDownRight, Check } from 'lucide-react';
+import { CornerDownRight, Check } from '@/components/ui/icons';
 
 interface MailThreadSubItemsProps {
   subEmails: (MailMessageMetadata | MailMessage)[];

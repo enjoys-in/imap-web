@@ -3,6 +3,7 @@
 import React from 'react';
 import { CalendarEvent } from './types';
 import { cn } from '@/lib/utils';
+import { leadingDayCount, useFirstDayOfWeek, weekdayLabels } from '@/lib/calendarWeek';
 
 interface CalendarMonthViewProps {
   events: CalendarEvent[];
@@ -10,8 +11,6 @@ interface CalendarMonthViewProps {
   onSlotClick: (dayIndex: number, hour: number, date?: Date) => void;
   onEventClick: (event: CalendarEvent) => void;
 }
-
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function CalendarMonthView({
   events,
@@ -25,12 +24,11 @@ export function CalendarMonthView({
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrevMonth = new Date(year, month, 0).getDate();
 
-  // 1st day of month (0=Sun, 1=Mon, ..., 6=Sat)
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
-  // We want Mon=0 ... Sun=6
-  const leadingPaddingCount = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
+  const firstDay = useFirstDayOfWeek();
+  const weekdays = weekdayLabels(firstDay);
+  const leadingPaddingCount = leadingDayCount(year, month, firstDay);
 
-  const cells = React.useMemo(() => {
+  const cells = (() => {
     const list: Array<{
       date: Date;
       dayNum: number;
@@ -87,13 +85,13 @@ export function CalendarMonthView({
     }
 
     return list;
-  }, [year, month, daysInMonth, daysInPrevMonth, leadingPaddingCount]);
+  })();
 
   return (
     <div className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-[#0e0e0e]">
       {/* Weekdays Header */}
       <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-850">
-        {WEEKDAYS.map((wd) => (
+        {weekdays.map((wd) => (
           <div
             key={wd}
             className="py-2.5 text-center text-xs font-bold text-neutral-500 uppercase tracking-wider border-r border-neutral-200 dark:border-neutral-800 last:border-r-0"

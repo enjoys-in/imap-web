@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { ChevronDown, ChevronRight, User } from 'lucide-react';
+import { ChevronDown, ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useFolders, useAccounts } from '@/hooks/useEmailsQuery';
+import { FolderListSkeleton } from './FolderListSkeleton';
 import { FolderItem } from './FolderItem';
 import { FolderContextMenu } from './FolderContextMenu';
 import { SidebarQuota } from './SidebarQuota';
@@ -54,7 +54,7 @@ export function FolderSidebar({
   const appVersion = getClientConfig().appVersion || '1.0.0';
 
   const activeAccId = primaryAccount.id || selectedAccountId;
-  const { data: folders } = useFolders(activeAccId);
+  const { data: folders, isLoading: foldersLoading } = useFolders(activeAccId);
 
   const foldersWithCounts = folders ?? NO_FOLDERS;
 
@@ -118,18 +118,22 @@ export function FolderSidebar({
           )}
 
           {(isPrimaryOpen || isCompactRail) && (
-            <div className={isCompactRail ? 'space-y-1' : 'space-y-0.5 mt-1 pl-2'}>
-              {foldersWithCounts.map((folder) => (
-                <FolderItem
-                  key={folder.id}
-                  folder={folder}
-                  isSelected={currentFolder === folder.id}
-                  onSelect={handleSelect}
-                  onContextMenu={(e, f) => handleContextMenu(e, f, false)}
-                  onDropEmail={handleDropEmail}
-                />
-              ))}
-            </div>
+            foldersLoading && !folders ? (
+              <FolderListSkeleton compact={isCompactRail} />
+            ) : (
+              <div className={isCompactRail ? 'space-y-1' : 'space-y-0.5 mt-1 pl-2'}>
+                {foldersWithCounts.map((folder) => (
+                  <FolderItem
+                    key={folder.id}
+                    folder={folder}
+                    isSelected={currentFolder === folder.id}
+                    onSelect={handleSelect}
+                    onContextMenu={(e, f) => handleContextMenu(e, f, false)}
+                    onDropEmail={handleDropEmail}
+                  />
+                ))}
+              </div>
+            )
           )}
         </div>
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { HardDrive, ExternalLink, X } from 'lucide-react';
+import { HardDrive, ExternalLink, X } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { QUOTA_FULL_GRADIENT } from '@/components/mail/folders/SidebarQuota';
 import { useQuota } from '@/hooks/useEmailsQuery';

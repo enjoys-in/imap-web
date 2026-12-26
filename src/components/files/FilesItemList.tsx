@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, FileSpreadsheet, Image as ImageIcon, Archive, FileCode, Star, Trash2, Mail, Download } from 'lucide-react';
+import { FileText, FileSpreadsheet, Image as ImageIcon, Archive, FileCode, Star, Trash2, Mail, Download } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { StorageFile } from './useFilesState';
 

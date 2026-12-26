@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bell, Plus, UserPlus, X, PanelLeftClose, ChevronDown } from 'lucide-react';
+import { Bell, Plus, UserPlus, X, PanelLeftClose, ChevronDown } from '@/components/ui/icons';
 import { WorkspaceTab } from './types';
 import { cn } from '@/lib/utils';
 

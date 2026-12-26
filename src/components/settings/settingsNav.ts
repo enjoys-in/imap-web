@@ -1,4 +1,4 @@
-import { Calendar, Mail, Settings, Users, type LucideIcon } from 'lucide-react';
+import { Calendar, Mail, Settings, Users, type LucideIcon } from '@/components/ui/icons';
 
 export interface SettingsSubcategory {
   id: string;

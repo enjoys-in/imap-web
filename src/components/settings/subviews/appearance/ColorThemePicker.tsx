@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Palette } from 'lucide-react';
+import { Check, Palette } from '@/components/ui/icons';
 import { THEME_PRESETS, ThemeCategory, ThemePreset } from '@/lib/themes';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useUiStore } from '@/stores/useUiStore';

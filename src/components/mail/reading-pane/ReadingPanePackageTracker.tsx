@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Truck, Package, Copy, Check, ExternalLink, X, ArrowUpRight } from 'lucide-react';
+import { Truck, Package, Copy, Check, ExternalLink, X, ArrowUpRight } from '@/components/ui/icons';
 import { detectPackageTracking, DetectedPackage } from '@/lib/trackingParser';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';

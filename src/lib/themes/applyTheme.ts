@@ -135,7 +135,6 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
     cornerStyle: input.cornerStyle,
     selectionStyle: input.selectionStyle,
     listLayout: input.listLayout,
-    customCss: input.customCss,
   });
 
   dispatchAppEvent(APP_EVENTS.THEME_CHANGED, { theme: preset.id });

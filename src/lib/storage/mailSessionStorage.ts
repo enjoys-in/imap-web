@@ -9,6 +9,27 @@ export interface OpenMailSessionData {
 
 const SESSION_PREFIX = 'airsend_open_mail_';
 const LAST_ROUTE_KEY = 'airsend_last_mail_route';
+/** Survives closing the tab, for Settings > Start up > "Continue where you left off". */
+const LAST_APP_ROUTE_KEY = 'airsend_last_app_route';
+
+/** Remembers the last mail/calendar/etc. location; settings and login pages are not kept. */
+export function saveLastAppRoute(route: string): void {
+  if (typeof window === 'undefined' || /^\/(settings|login)(\/|$|#|\?)/.test(route)) return;
+  try {
+    window.localStorage.setItem(LAST_APP_ROUTE_KEY, route);
+  } catch {
+    // Storage disabled: startup falls back to the Inbox.
+  }
+}
+
+export function getLastAppRoute(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(LAST_APP_ROUTE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function saveOpenMailSession(
   userIndex: number | string,
@@ -30,6 +51,7 @@ export function saveOpenMailSession(
     };
     window.sessionStorage.setItem(`${SESSION_PREFIX}${idx}`, JSON.stringify(payload));
     window.sessionStorage.setItem(LAST_ROUTE_KEY, `/mail/u/${idx}${cleanHash}`);
+    saveLastAppRoute(`/mail/u/${idx}${cleanHash}`);
   } catch {
     // Fallback if sessionStorage is restricted
   }

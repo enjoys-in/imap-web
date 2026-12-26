@@ -1,9 +1,4 @@
-import {
-  CORNER_PRESETS,
-  CUSTOM_CSS_MAX_LENGTH,
-  CUSTOM_CSS_STYLE_ID,
-  FONT_STACKS,
-} from './customization';
+import { CORNER_PRESETS, FONT_STACKS } from './customization';
 
 /**
  * Pre-paint inline bootstrap script executed in <head> before hydration
@@ -58,12 +53,6 @@ export const THEME_BOOTSTRAP_SCRIPT = `try{
   root.dataset.selection = gs.selectionStyle || 'auto';
   root.dataset.listLayout = gs.listLayout || 'auto';
   root.dataset.lineHeight = gs.lineHeight || 'normal';
-  if (typeof gs.customCss === 'string' && gs.customCss.trim()) {
-    var st = document.createElement('style');
-    st.id = '${CUSTOM_CSS_STYLE_ID}';
-    st.textContent = gs.customCss.slice(0, ${CUSTOM_CSS_MAX_LENGTH});
-    document.head.appendChild(st);
-  }
   root.dataset.density = gs.density || 'comfortable';
   root.dataset.reduceMotion = gs.reduceMotion ? 'true' : 'false';
   root.dataset.highContrast = gs.highContrast ? 'true' : 'false';

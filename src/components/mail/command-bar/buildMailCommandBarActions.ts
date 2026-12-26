@@ -12,7 +12,7 @@ import {
   Flag,
   Undo2,
   X,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { CommandBarActionItem } from './commandBarTypes';
 
 interface BuildActionsParams {

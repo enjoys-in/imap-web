@@ -1,6 +1,9 @@
-import { showWebPushNotification, requestWebPushPermission } from './webPush';
+import { requestWebPushPermission } from './webPush';
+import { playNotificationChime } from './notifications/chime';
+import { toPushAudience } from './notifications/mailAudience';
+import { isQuietFor } from './notifications/quietHours';
 import { useToastStore, ToastType, ToastAction } from '@/stores/useToastStore';
-import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { useGeneralSettingsStore, type NotificationAudience } from '@/stores/useGeneralSettingsStore';
 
 export interface DispatchNotificationOptions {
   title: string;
@@ -13,23 +16,58 @@ export interface DispatchNotificationOptions {
   isHighPriority?: boolean;
   actions?: ToastAction[];
   duration?: number;
+  /** Always show the in-app toast (e.g. meeting reminders), whatever the audience rules. */
   alwaysShowToast?: boolean;
 }
 
-/**
- * Checks if the user is currently focused on the active browser window/tab.
- */
+const NOTIFICATION_ICON = '/icons/icon-192.png';
+
+/** Whether the user is looking at this tab right now. */
 export function isUserOnWindow(): boolean {
-  if (typeof document === 'undefined' || typeof window === 'undefined') {
-    return false;
-  }
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
   return document.visibilityState === 'visible' && document.hasFocus();
 }
 
+interface AudienceFacts {
+  isDirect: boolean;
+  isVip: boolean;
+  isHighPriority: boolean;
+}
+
+function passesAudience(audience: NotificationAudience, facts: AudienceFacts): boolean {
+  if (audience === 'direct') return facts.isDirect;
+  if (audience === 'vip') return facts.isVip;
+  if (audience === 'high_priority') return facts.isHighPriority;
+  return true;
+}
+
+function showSystemNotification(title: string, body: string | undefined, tag: string | undefined, onClick?: () => void) {
+  if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const { pushIncludePreview } = useGeneralSettingsStore.getState();
+  try {
+    const notification = new Notification(title, {
+      body: pushIncludePreview ? body : 'New alert in AirSend',
+      tag: tag || `notif-${Date.now()}`,
+      icon: NOTIFICATION_ICON,
+      badge: NOTIFICATION_ICON,
+    });
+    notification.onclick = () => {
+      window.focus();
+      onClick?.();
+      notification.close();
+    };
+  } catch {
+    // Some browsers only allow notifications from a service worker.
+  }
+}
+
 /**
- * Dispatches notification according to window visibility & focus and user notification preferences:
- * - If user is on window or alwaysShowToast is set: In-App notification (Toast) is rendered with actions & sound.
- * - If user is NOT on window: Web Push (Browser Desktop Notification) is triggered if enabled.
+ * Shows an app alert according to the notification settings:
+ * - on screen: an in-app toast (with the chime) when it passes the in-app rules;
+ * - in the background: a system notification when it passes the push rules,
+ *   plus a toast waiting for the user's return.
+ * Quiet hours silence all of it (VIPs excepted when allowed); `alwaysShowToast`
+ * alerts still get their toast, without sound.
  */
 export function dispatchNotification({
   title,
@@ -43,97 +81,34 @@ export function dispatchNotification({
   actions,
   duration,
   alwaysShowToast = false,
-}: DispatchNotificationOptions) {
-  const onWindow = isUserOnWindow();
+}: DispatchNotificationOptions): 'in-app' | 'push' | null {
   const settings = useGeneralSettingsStore.getState();
+  const facts = { isDirect, isVip, isHighPriority };
+  const onWindow = isUserOnWindow();
+  const quiet = isQuietFor(isVip);
+  const toast = () => useToastStore.getState().addToast({ title, description: body, type, actions, duration, onClick });
 
-  const passesAudience = (audience: 'all' | 'direct' | 'vip' | 'high_priority') => {
-    switch (audience) {
-      case 'all':
-        return true;
-      case 'direct':
-        return isDirect;
-      case 'vip':
-        return isVip;
-      case 'high_priority':
-        return isHighPriority;
-      default:
-        return true;
-    }
-  };
+  const inAppAllowed =
+    alwaysShowToast ||
+    (!quiet &&
+      settings.inAppNotificationsEnabled &&
+      passesAudience(settings.inAppNotificationAudience, facts) &&
+      (!settings.inAppMentionsOnly || isDirect));
 
-  const playNotificationSound = () => {
-    if (settings.inAppSoundEnabled) {
-      try {
-        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        gain.gain.setValueAtTime(0.1, ctx.currentTime);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.2);
-      } catch {}
-    }
-  };
-
-  // If user is on window or this alert explicitly requires an on-screen toast (e.g. meeting reminders)
-  if (onWindow || alwaysShowToast) {
-    const allowToast = alwaysShowToast || (settings.inAppNotificationsEnabled && passesAudience(settings.inAppNotificationAudience));
-    if (allowToast) {
-      useToastStore.getState().addToast({
-        title,
-        description: body,
-        type,
-        actions,
-        duration,
-        onClick,
-      });
-      playNotificationSound();
-    }
-    if (onWindow && !alwaysShowToast) {
-      return allowToast ? 'in-app' : null;
-    }
-  }
-
-  // User is not on window (or alwaysShowToast requested both toast + desktop push)
-  if (!settings.pushNotificationsEnabled || !passesAudience(settings.pushNotificationAudience)) {
+  if (onWindow) {
+    if (!inAppAllowed) return null;
+    toast();
+    if (settings.inAppSoundEnabled && !quiet) playNotificationChime();
     return 'in-app';
   }
 
-  if (typeof window !== 'undefined' && 'Notification' in window) {
-    if (Notification.permission === 'granted') {
-      try {
-        const notif = new Notification(title, {
-          body: settings.pushIncludePreview ? body : 'New alert in AirSend',
-          tag: tag || `notif-${Date.now()}`,
-          icon: '/favicon.ico',
-          badge: '/favicon.ico',
-        });
-        notif.onclick = () => {
-          window.focus();
-          onClick?.();
-          notif.close();
-        };
-      } catch {
-        // Fallback for strict browser environments
-      }
-    }
-  }
-
-  // If user was not on window and alwaysShowToast wasn't already triggered, queue the toast for their return
-  if (!onWindow && !alwaysShowToast) {
-    useToastStore.getState().addToast({
-      title,
-      description: body,
-      type,
-      actions,
-      duration,
-      onClick,
-    });
-  }
-
+  if (inAppAllowed) toast();
+  const pushAllowed =
+    !quiet &&
+    settings.pushNotificationsEnabled &&
+    passesAudience(toPushAudience(settings.pushNotificationAudience), facts);
+  if (!pushAllowed) return inAppAllowed ? 'in-app' : null;
+  showSystemNotification(title, body, tag, onClick);
   return 'push';
 }
 

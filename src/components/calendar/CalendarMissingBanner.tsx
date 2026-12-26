@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus } from '@/components/ui/icons';
 
 interface CalendarMissingBannerProps {
   isCalendarAdded: boolean;

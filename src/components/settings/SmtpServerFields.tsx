@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, Send } from 'lucide-react';
+import { Eye, EyeOff, Send } from '@/components/ui/icons';
 import { AccountFormData, TransportSecurity } from '@/types';
 
 interface SmtpServerFieldsProps {

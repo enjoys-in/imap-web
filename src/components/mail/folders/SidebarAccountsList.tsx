@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, User } from 'lucide-react';
+import { ChevronRight, User } from '@/components/ui/icons';
 import { Account } from '@/types';
 
 interface SidebarAccountsListProps {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Hourglass, CornerUpLeft, X, Send } from 'lucide-react';
+import { Hourglass, CornerUpLeft, X, Send } from '@/components/ui/icons';
 import { detectAwaitingReply, FollowUpStatus } from '@/lib/followUpDetector';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useComposeStore } from '@/stores';

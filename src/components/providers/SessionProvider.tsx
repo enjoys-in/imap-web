@@ -8,6 +8,7 @@ import { AirSendSplashScreen } from '@/components/layout/AirSendSplashScreen';
 import { accountsApi, clearAuthToken, getAuthToken } from '@/lib/api';
 import { accountsQuery } from '@/hooks/useEmailsQuery';
 import { ingestSessionPayload } from '@/lib/ingestSession';
+import { emptyTrashBeforeLogout } from '@/lib/logoutCleanup';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { Account } from '@/types';
@@ -194,6 +195,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     try {
+      await emptyTrashBeforeLogout();
       await accountsApi.logout();
     } finally {
       broadcastCrossTab(CROSSTAB_EVENTS.LOGOUT);

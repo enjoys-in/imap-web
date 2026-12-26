@@ -13,7 +13,7 @@ import type {
   SelectionStyle,
   ListLayout,
 } from '@/lib/themes';
-import { normalizeFontChoice, sanitizeCustomCss } from '@/lib/themes/customization';
+import { normalizeFontChoice } from '@/lib/themes/customization';
 
 const STORAGE_KEY = 'airsend_general_settings';
 
@@ -76,7 +76,6 @@ export interface GeneralSettingsState {
   cornerStyle: CornerStyle;
   selectionStyle: SelectionStyle;
   listLayout: ListLayout;
-  customCss: string;
   headerTheme: HeaderTheme;
   sidebarMode: SidebarMode;
   folderBadgeStyle: FolderBadgeStyle;
@@ -100,6 +99,15 @@ export interface GeneralSettingsState {
   pushIncludePreview: boolean;
   badgeCountEnabled: boolean;
   calendarRemindersEnabled: boolean;
+  /** Addresses for the 'vip' audience and for letting VIPs through quiet hours. */
+  vipSenders: string[];
+  quietHoursEnabled: boolean;
+  /** 'HH:mm'; an end before the start means the window runs past midnight. */
+  quietHoursStart: string;
+  quietHoursEnd: string;
+  /** Days the window starts on, 0 = Sunday … 6 = Saturday. */
+  quietHoursDays: number[];
+  quietHoursAllowVip: boolean;
   // Offline settings
   allowOfflineAccess: boolean;
   offlineAccount: string;
@@ -112,7 +120,6 @@ export interface GeneralSettingsState {
   highContrast: boolean;
   keyboardShortcuts: boolean;
   // Privacy & Data
-  shareDiagnostics: boolean;
   connectedServices: boolean;
   // Search settings
   searchScope: 'all_folders' | 'current_folder';
@@ -143,7 +150,6 @@ export const DEFAULT_APPEARANCE_SETTINGS = {
   cornerStyle: 'auto' as CornerStyle,
   selectionStyle: 'auto' as SelectionStyle,
   listLayout: 'auto' as ListLayout,
-  customCss: '',
   headerTheme: 'classic' as HeaderTheme,
   sidebarMode: 'expanded' as SidebarMode,
   folderBadgeStyle: 'unread' as FolderBadgeStyle,
@@ -154,7 +160,8 @@ export const DEFAULT_APPEARANCE_SETTINGS = {
 };
 
 const DEFAULT_SETTINGS = {
-  timeZone: '(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi',
+  /** IANA zone for displayed dates, or 'auto' for the browser's zone. */
+  timeZone: 'auto',
   dateFormat: 'M/d/yyyy',
   timeFormat: '12h' as TimeFormat,
   language: 'English (United States)',
@@ -184,6 +191,12 @@ const DEFAULT_SETTINGS = {
   pushIncludePreview: true,
   badgeCountEnabled: true,
   calendarRemindersEnabled: true,
+  vipSenders: [] as string[],
+  quietHoursEnabled: false,
+  quietHoursStart: '22:00',
+  quietHoursEnd: '07:00',
+  quietHoursDays: [0, 1, 2, 3, 4, 5, 6] as number[],
+  quietHoursAllowVip: true,
   allowOfflineAccess: true,
   offlineAccount: '',
   offlineFoldersToSave: 'default_and_favorites',
@@ -193,7 +206,6 @@ const DEFAULT_SETTINGS = {
   reduceMotion: false,
   highContrast: false,
   keyboardShortcuts: true,
-  shareDiagnostics: false,
   connectedServices: true,
   searchScope: 'all_folders' as const,
   includeDeletedInSearch: false,
@@ -209,7 +221,7 @@ function loadSettings() {
     if (!raw) return DEFAULT_SETTINGS;
     const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
     merged.fontFamily = normalizeFontChoice(merged.fontFamily);
-    merged.customCss = sanitizeCustomCss(merged.customCss);
+    delete (merged as { customCss?: unknown }).customCss;
     return merged;
   } catch {
     return DEFAULT_SETTINGS;

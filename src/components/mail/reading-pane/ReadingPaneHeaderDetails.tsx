@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@/components/ui/icons';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { formatRecipientsWithYou, getUserEmails } from '@/lib/recipientUtils';
 import { useSession } from '@/components/providers/SessionProvider';

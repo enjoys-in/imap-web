@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bell, Mail, Calendar, Check, BellRing, X } from 'lucide-react';
+import { Bell, Mail, Calendar, Check, BellRing, X } from '@/components/ui/icons';
 import { requestWebPushPermission } from '@/lib/notificationDispatcher';
 import { useToastStore } from '@/stores/useToastStore';
 import { useNotificationCenterStore } from '@/stores/useNotificationCenterStore';

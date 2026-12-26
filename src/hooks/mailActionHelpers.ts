@@ -1,52 +1,16 @@
-import { useMailStore, useToastStore } from '@/stores';
-import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
+import { useMailStore, useToastStore, type ToastItem } from '@/stores';
+import { useMailMetaStore } from '@/stores/useMailMetaStore';
+import { categoryForKeyword, resolveCategoryKeyword } from '@/lib/categories';
+import type { MailMessageMetadata } from '@/types';
 
-export function handleMoveAction(
-  detail: MailActionEventDetail,
-  targetFolder: string,
-  toastTitle: string,
-  toastDesc: string,
-  toastType: 'success' | 'warning' = 'success'
-) {
-  const { selectedIds, moveEmailToFolder, bulkMoveToFolder, selectedMailId } = useMailStore.getState();
-  const targetId = detail.targetEmailId || (selectedIds.length === 0 ? selectedMailId : null);
-
-  if (targetId) {
-    moveEmailToFolder(targetId, targetFolder);
-  } else if (selectedIds.length > 0) {
-    bulkMoveToFolder(targetFolder);
-  }
-  useToastStore.getState().addToast({ title: toastTitle, description: toastDesc, type: toastType });
-}
-
-export function handleDeleteAction(detail: MailActionEventDetail) {
-  const { selectedIds, deleteEmail, bulkDelete, selectedMailId } = useMailStore.getState();
-  const targetId = detail.targetEmailId || (selectedIds.length === 0 ? selectedMailId : null);
-
-  if (targetId) {
-    deleteEmail(targetId);
-    useToastStore.getState().addToast({ title: 'Deleted', description: 'Conversation deleted', type: 'info' });
-  } else if (selectedIds.length > 0) {
-    const count = selectedIds.length;
-    bulkDelete();
-    useToastStore.getState().addToast({ title: 'Deleted', description: `${count} conversations deleted`, type: 'info' });
-  }
-}
-
-export function handleSnoozeAction(detail: MailActionEventDetail) {
-  const { selectedIds, snoozeEmail, clearSelectedIds, selectedMailId } = useMailStore.getState();
-  const snoozeUntil = detail.snoozeUntil || 'Tomorrow 8:00 AM';
-  const targetId = detail.targetEmailId || (selectedIds.length === 0 ? selectedMailId : null);
-
-  if (targetId) {
-    snoozeEmail(targetId, snoozeUntil);
-  } else if (selectedIds.length > 0) {
-    selectedIds.forEach((id) => snoozeEmail(id, snoozeUntil));
-    clearSelectedIds();
-  }
-  useToastStore.getState().addToast({
-    title: 'Email Snoozed',
-    description: `Conversation snoozed until ${snoozeUntil}`,
-    type: 'info',
-  });
+/** Result toast for the categorize action; `before` is the message as it was before the toggle. */
+export function categoryToast(keyword: string | null, before: Pick<MailMessageMetadata, 'categoryKeywords'> | null): Omit<ToastItem, 'id'> {
+  if (!keyword) return { title: 'Categories cleared', description: 'Removed all category labels', type: 'info' };
+  const categories = useMailMetaStore.getState().categories;
+  const resolved = resolveCategoryKeyword(keyword, categories);
+  const name = categoryForKeyword(resolved, categories)?.name ?? keyword;
+  const removed = before?.categoryKeywords?.includes(resolved) ?? false;
+  return removed
+    ? { title: 'Category removed', description: `Removed ${name}`, type: 'info' }
+    : { title: 'Categorized', description: `Tagged with ${name}`, type: 'info' };
 }

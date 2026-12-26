@@ -13,16 +13,38 @@ const ATTACHMENT_KEYWORDS = [
   /\b(?:in\s+the\s+attachment(?:s)?)\b/i,
 ];
 
-export function hasAttachmentReference(subject?: string, body?: string): boolean {
-  const combined = `${subject || ''} ${body || ''}`;
-  return ATTACHMENT_KEYWORDS.some((rx) => rx.test(combined));
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Comma-separated user words as whole-word patterns. */
+export function keywordPatterns(keywords = ''): RegExp[] {
+  return keywords
+    .split(',')
+    .map((word) => word.trim())
+    .filter(Boolean)
+    .map((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, 'i'));
+}
+
+/** Only what the sender wrote: drops the quoted original below a reply/forward separator and "> " lines. */
+function ownText(body: string): string {
+  const cut = body.search(/^_{10,}\s*$/m);
+  const written = cut >= 0 ? body.slice(0, cut) : body;
+  return written
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('>'))
+    .join('\n');
+}
+
+export function hasAttachmentReference(subject?: string, body?: string, extraKeywords = ''): boolean {
+  const combined = `${subject || ''} ${ownText(body || '')}`;
+  return [...ATTACHMENT_KEYWORDS, ...keywordPatterns(extraKeywords)].some((rx) => rx.test(combined));
 }
 
 export function shouldWarnMissingAttachment(
   subject: string,
   body: string,
-  attachmentCount: number
+  attachmentCount: number,
+  extraKeywords = ''
 ): boolean {
   if (attachmentCount > 0) return false;
-  return hasAttachmentReference(subject, body);
+  return hasAttachmentReference(subject, body, extraKeywords);
 }

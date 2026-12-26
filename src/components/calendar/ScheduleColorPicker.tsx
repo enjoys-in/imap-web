@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Calendar as CalendarIcon, X } from 'lucide-react';
+import { Calendar as CalendarIcon, X } from '@/components/ui/icons';
 import { CalendarColor } from './types';
 import { cn } from '@/lib/utils';
 

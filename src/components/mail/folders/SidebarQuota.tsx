@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { HardDrive } from 'lucide-react';
+import { HardDrive } from '@/components/ui/icons';
 import { useQuota } from '@/hooks/useEmailsQuery';
 
 interface SidebarQuotaProps {

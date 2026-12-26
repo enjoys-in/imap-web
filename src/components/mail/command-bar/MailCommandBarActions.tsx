@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useMailStore } from '@/stores';
-import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
 import { buildMailCommandBarActions } from './buildMailCommandBarActions';
 import { MailCommandBarMoveMenu } from './MailCommandBarMoveMenu';
 import { MailCommandBarSnoozeMenu } from './MailCommandBarSnoozeMenu';
@@ -53,7 +53,7 @@ export function MailCommandBarActions() {
               <button
                 type="button"
                 disabled={!action.enabled}
-                onClick={() => dispatchMailAction({ action: action.id as any })}
+                onClick={() => dispatchMailAction({ action: action.id as MailActionType })}
                 className={cn(
                   'h-7 px-2 rounded flex items-center gap-1.5 transition-colors text-xs whitespace-nowrap select-none shrink-0',
                   action.enabled

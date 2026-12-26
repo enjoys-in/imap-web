@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Clock, CalendarRange, ChevronDown, Check } from 'lucide-react';
+import { Clock, CalendarRange, ChevronDown, Check } from '@/components/ui/icons';
 import {
   TIME_INTERVALS_15M,
   DURATION_OPTIONS,

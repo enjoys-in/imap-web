@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { format } from 'date-fns';
-import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CornerUpLeft, CornerUpRight, MessageSquare, Reply } from 'lucide-react';
+import { formatFullDateTime } from '@/lib/dateUtils';
+import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CornerUpLeft, CornerUpRight, MessageSquare, Reply } from '@/components/ui/icons';
 import { useComposeStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
@@ -97,7 +97,7 @@ export function ConversationMessageStack({
     const body = bodies[key] ?? ('bodyHtml' in message ? { bodyHtml: message.bodyHtml, bodyText: message.bodyText } : undefined);
     const sender = message.fromName || message.fromAddress;
     const date = new Date(message.date);
-    const dateLabel = Number.isNaN(date.getTime()) ? '' : format(date, 'EEE M/d/yyyy h:mm a');
+    const dateLabel = Number.isNaN(date.getTime()) ? '' : formatFullDateTime(date);
 
     return (
       <div

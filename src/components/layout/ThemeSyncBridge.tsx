@@ -23,7 +23,6 @@ export function ThemeSyncBridge() {
       cornerStyle: s.cornerStyle || 'auto',
       selectionStyle: s.selectionStyle || 'auto',
       listLayout: s.listLayout || 'auto',
-      customCss: s.customCss || '',
       density: s.density || 'comfortable',
       reduceMotion: Boolean(s.reduceMotion),
       highContrast: Boolean(s.highContrast),

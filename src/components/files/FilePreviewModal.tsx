@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, Download, Share2, Star, Trash2, Mail, HardDrive, FileText } from 'lucide-react';
+import { X, Download, Share2, Star, Trash2, Mail, HardDrive, FileText } from '@/components/ui/icons';
 import { StorageFile } from './useFilesState';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';

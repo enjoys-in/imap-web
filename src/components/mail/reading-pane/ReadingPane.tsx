@@ -1,208 +1,80 @@
 'use client';
-import { getRegisteredFolder, findRegisteredSpecialFolder } from '@/lib/folders';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Mail, ChevronDown } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useMailStore, useComposeStore } from '@/stores';
-import { emailsApi } from '@/lib/api';
-import { MailMessage, MailMessageMetadata } from '@/types';
+import { getRegisteredFolder } from '@/lib/folders';
+import { isDraftMessage } from '@/lib/draftUtils';
+import { openDraftForEditing } from '@/lib/openDraft';
+import { getUserEmails } from '@/lib/recipientUtils';
+import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { useSession } from '@/components/providers/SessionProvider';
 import { ReadingPaneHeader } from './ReadingPaneHeader';
 import { ReadingPaneSecurityBanner } from './ReadingPaneSecurityBanner';
 import { ReadingPaneAttachments } from './ReadingPaneAttachments';
-import { ReadingPaneOtpBanner } from './ReadingPaneOtpBanner';
-import { ReadingPaneRsvpCard } from './ReadingPaneRsvpCard';
-import { ReadingPaneUnsubscribeBanner } from './ReadingPaneUnsubscribeBanner';
-import { ReadingPanePackageTracker } from './ReadingPanePackageTracker';
-import { ReadingPanePhishingBanner } from './ReadingPanePhishingBanner';
-import { ReadingPaneFollowUpBanner } from './ReadingPaneFollowUpBanner';
-import { ReadingPaneThreadSummary } from './ReadingPaneThreadSummary';
-import { SandboxedEmailBody } from './SandboxedEmailBody';
+import { ReadingPaneDraftBanner } from './ReadingPaneDraftBanner';
+import { ReadingPaneBanners } from './ReadingPaneBanners';
+import { ReadingPaneBody, ReadingPaneEmpty } from './ReadingPaneBody';
+import { ReadingPaneHistory } from './ReadingPaneHistory';
+import { ReadingPaneSkeleton } from './ReadingPaneSkeleton';
 import { MultiSelectReadingPane } from './MultiSelectReadingPane';
 import { QuickReplyChips } from './QuickReplyChips';
-import { ReadingPaneDraftBanner } from './ReadingPaneDraftBanner';
-import { ConversationMessageStack } from './ConversationMessageStack';
-import { conversationMessageKey, useConversationThread } from './useConversationThread';
-import { isDraftMessage } from '@/lib/draftUtils';
-import { openDraftForEditing } from '@/lib/openDraft';
-import { useSession } from '@/components/providers/SessionProvider';
-import { getUserEmails } from '@/lib/recipientUtils';
+import { useReadingPaneMessage } from './useReadingPaneMessage';
+import { useMessageSecurity } from './useMessageSecurity';
+import { useConversationHistory } from './useConversationHistory';
+import { useReadingViewControls } from './useReadingViewControls';
 import { cn } from '@/lib/utils';
-import { dispatchMailAction } from '@/lib/events/mailActionEvents';
-import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
-import { useSecurityStore } from '@/stores/useSecurityStore';
-import { scanTrackingPixels, detectMessageCrypto } from '@/lib/trackingDetector';
 
 interface ReadingPaneProps {
   activeMailId?: string;
   onBack?: () => void;
 }
 
-function getInitialBody(id?: string | null, bodyHtml?: string, bodyText?: string) {
-  if (!id) return null;
-  if (bodyHtml || bodyText) {
-    return { bodyHtml, bodyText };
-  }
-  return null;
-}
-
 export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
-  const selectedMailId = useMailStore((s) => s.selectedMailId);
-  const selectedIds = useMailStore((s) => s.selectedIds);
-  const selectedFolderId = useMailStore((s) => s.selectedFolderId);
-  const localEmails = useMailStore((s) => s.localEmails);
-  const toggleFlag = useMailStore((s) => s.toggleFlag);
-  const deleteEmail = useMailStore((s) => s.deleteEmail);
-
+  const { selectedMailId, selectedIds, selectedFolderId } = useMailStore(
+    useShallow((s) => ({ selectedMailId: s.selectedMailId, selectedIds: s.selectedIds, selectedFolderId: s.selectedFolderId }))
+  );
+  const folderEmailIds = useMailStore(
+    useShallow((s) => s.localEmails.filter((m) => m.folderId === s.selectedFolderId).map((e) => e.id))
+  );
   const openReply = useComposeStore((s) => s.openReply);
   const openForward = useComposeStore((s) => s.openForward);
-
-  const currentId = activeMailId || selectedMailId;
   const { account, accounts } = useSession();
   const myEmails = useMemo(() => getUserEmails(account?.email, accounts), [account?.email, accounts]);
-  const emailInStore = localEmails.find((e) => e.id === currentId);
-  const [fallbackEmail, setFallbackEmail] = useState<MailMessage | null>(null);
 
-  const email = (emailInStore || fallbackEmail) as (MailMessage | MailMessageMetadata | undefined);
-  const hasEmailInStore = Boolean(emailInStore);
-  const emailFolderId = email?.folderId;
-  const inlineBodyHtml = email && 'bodyHtml' in email ? email.bodyHtml : undefined;
-  const inlineBodyText = email && 'bodyText' in email ? email.bodyText : undefined;
-  const initialBody = useMemo(
-    () => getInitialBody(currentId, inlineBodyHtml, inlineBodyText),
-    [currentId, inlineBodyHtml, inlineBodyText]
-  );
+  const currentId = activeMailId || selectedMailId;
+  const message = useReadingPaneMessage(currentId);
+  const { email, bodyHtml, bodyText } = message;
+  const security = useMessageSecurity(email?.id, email?.fromAddress, bodyHtml, bodyText);
+  const { history, currentKey } = useConversationHistory(email);
+  const view = useReadingViewControls(currentKey);
 
-  const [allowExternalImages, setAllowExternalImages] = useState(false);
   const [hideHistory, setHideHistory] = useState(false);
   const [canvasLight, setCanvasLight] = useState(false);
-  const [fetchedBody, setFetchedBody] = useState<{ bodyHtml?: string; bodyText?: string } | null>(initialBody);
-  const [isBodyLoading, setIsBodyLoading] = useState(false);
   const [isOpeningDraft, setIsOpeningDraft] = useState(false);
-
-  const folderEmailIds = useMemo(() => {
-    return localEmails
-      .filter((m) => m.folderId === selectedFolderId)
-      .map((e) => e.id);
-  }, [localEmails, selectedFolderId]);
-
-  useEffect(() => {
-    if (!currentId) return;
-    if (hasEmailInStore) {
-      setFallbackEmail(null);
-      return;
-    }
-    let isCancelled = false;
-    emailsApi.getEmailById(currentId).then((found) => {
-      if (!isCancelled && found) {
-        setFallbackEmail(found);
-      }
-    });
-    return () => {
-      isCancelled = true;
-    };
-  }, [currentId, hasEmailInStore]);
-
-  // Fetch full email body for the current active message (instant if already in memory)
-  useEffect(() => {
-    if (!currentId) return;
-    if (initialBody) {
-      setFetchedBody(initialBody);
-      setIsBodyLoading(false);
-      return;
-    }
-    let isCancelled = false;
-    setIsBodyLoading(true);
-    emailsApi
-      .getEmailBody(currentId, emailFolderId)
-      .then((body) => {
-        if (!isCancelled) {
-          setFetchedBody(body);
-          setIsBodyLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!isCancelled) {
-          setFetchedBody(null);
-          setIsBodyLoading(false);
-        }
-      });
-    return () => {
-      isCancelled = true;
-    };
-  }, [currentId, emailFolderId, initialBody]);
-
-  // Whole conversation: loaded / cached messages first, then the server's (folder + Sent).
-  const conversation = useConversationThread(email);
-
-  const messageOrder = useGeneralSettingsStore((s) => s.messageOrder);
-  const showDeletedItems = useGeneralSettingsStore((s) => s.showDeletedItems);
-  const trustedSenders = useSecurityStore((s) => s.trustedImageSenders);
-  const blockTrackingPixels = useSecurityStore((s) => s.blockTrackingPixels);
-  const trustSender = useSecurityStore((s) => s.trustSender);
-  const storedKeys = useSecurityStore((s) => s.keys);
-
-  const senderLower = (email?.fromAddress || '').toLowerCase();
-  const isSenderTrusted = Boolean(senderLower && trustedSenders.includes(senderLower));
-  const effectiveAllowImages = allowExternalImages || isSenderTrusted;
-  const trackerInfo = useMemo(
-    () => (blockTrackingPixels ? scanTrackingPixels(fetchedBody?.bodyHtml || inlineBodyHtml) : { count: 0, domains: [] }),
-    [blockTrackingPixels, fetchedBody?.bodyHtml, inlineBodyHtml]
-  );
-  const cryptoStatus = useMemo(
-    () => detectMessageCrypto(fetchedBody?.bodyText || inlineBodyText, fetchedBody?.bodyHtml || inlineBodyHtml),
-    [fetchedBody?.bodyText, inlineBodyText, fetchedBody?.bodyHtml, inlineBodyHtml]
-  );
-  const hasKnownKey = useMemo(
-    () => Boolean(senderLower && storedKeys.some((k) => k.email.toLowerCase() === senderLower)),
-    [senderLower, storedKeys]
-  );
-
-  const currentKey = email ? conversationMessageKey(email) : '';
-  const historyMessages = useMemo(() => {
-    if (!conversation.messages.length) return [];
-    const filtered = conversation.messages.filter((m) => {
-      if (conversationMessageKey(m) === currentKey || (m.id === currentId && m.folderId === emailFolderId)) return false;
-      const trashId = findRegisteredSpecialFolder('Trash', m.accountId)?.id;
-      if (!showDeletedItems && ((trashId && m.folderId === trashId) || (m as { isDeleted?: boolean }).isDeleted)) return false;
-      return true;
-    });
-    return filtered.sort((a, b) => {
-      const timeA = new Date(a.date).getTime();
-      const timeB = new Date(b.date).getTime();
-      return messageOrder === 'newestOnTop' ? timeB - timeA : timeA - timeB;
-    });
-  }, [conversation.messages, currentKey, currentId, emailFolderId, messageOrder, showDeletedItems]);
 
   const handleReply = useCallback(() => {
     if (email) openReply(email, false);
   }, [email, openReply]);
-
   const handleReplyAll = useCallback(() => {
     if (email) openReply(email, true);
   }, [email, openReply]);
-
   const handleForward = useCallback(() => {
     if (email) openForward(email);
   }, [email, openForward]);
-
   const handleEditDraft = useCallback(async () => {
     if (!email) return;
     setIsOpeningDraft(true);
     await openDraftForEditing(email);
     setIsOpeningDraft(false);
   }, [email]);
-
   const handleDelete = useCallback(() => {
-    if (email) {
-      dispatchMailAction({ action: 'delete', targetEmailId: email.id, targetEmail: email });
-      if (onBack) onBack();
-    }
+    if (!email) return;
+    dispatchMailAction({ action: 'delete', targetEmailId: email.id, targetEmail: email });
+    onBack?.();
   }, [email, onBack]);
-
   const handleToggleFlag = useCallback(() => {
-    if (email) {
-      dispatchMailAction({ action: 'toggle-flag', targetEmailId: email.id, targetEmail: email });
-    }
+    if (email) dispatchMailAction({ action: 'toggle-flag', targetEmailId: email.id, targetEmail: email });
   }, [email]);
 
   if (selectedIds.length > 1) {
@@ -213,150 +85,73 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
       />
     );
   }
-
   if (!email) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center text-neutral-400 select-none bg-white dark:bg-[#1f1f1f] transition-colors">
-        <Mail className="w-12 h-12 stroke-[1.2] text-neutral-300 dark:text-neutral-700 mb-2" />
-        <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
-          Select an item to read
-        </p>
-        <p className="text-xs text-neutral-400 dark:text-neutral-500">Nothing is selected</p>
-      </div>
-    );
+    if (message.isResolving) return <ReadingPaneSkeleton />;
+    return <ReadingPaneEmpty notFound={Boolean(currentId)} />;
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 overflow-hidden transition-colors">
+    <div
+      data-ui="reading-pane"
+      className={cn(
+        'flex flex-col bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 overflow-hidden transition-colors',
+        // Focus mode: fill the window, keep a readable column in the middle.
+        view.focusMode ? 'fixed inset-0 z-[45] px-[max(0px,calc((100vw-56rem)/2))]' : 'flex-1 h-full'
+      )}
+    >
       <ReadingPaneHeader
         email={email}
+        bodyHtml={bodyHtml}
+        bodyText={bodyText}
+        zoom={view.zoom}
+        onZoom={view.changeZoom}
+        focusMode={view.focusMode}
+        onToggleFocus={view.toggleFocus}
         onBack={onBack}
         onReply={handleReply}
         onReplyAll={handleReplyAll}
         onForward={handleForward}
         onDelete={handleDelete}
         onToggleFlag={handleToggleFlag}
-        hideHistory={hideHistory}
-        onToggleHistory={() => setHideHistory((prev) => !prev)}
         onToggleCanvas={() => setCanvasLight((v) => !v)}
       />
 
-      {isDraftMessage(email) && (
-        <ReadingPaneDraftBanner isLoading={isOpeningDraft} onEdit={handleEditDraft} />
-      )}
+      {isDraftMessage(email) && <ReadingPaneDraftBanner isLoading={isOpeningDraft} onEdit={handleEditDraft} />}
 
       <ReadingPaneSecurityBanner
-        isContentAllowed={effectiveAllowImages}
+        isContentAllowed={security.allowImages}
         senderAddress={email.fromAddress}
-        trackerCount={trackerInfo.count}
-        trackerDomains={trackerInfo.domains}
-        cryptoStatus={cryptoStatus}
-        hasKnownKey={hasKnownKey}
-        onShowBlockedContent={() => setAllowExternalImages(true)}
-        onAlwaysTrustSender={() => {
-          trustSender(email.fromAddress);
-          setAllowExternalImages(true);
-        }}
+        trackerCount={security.trackerInfo.count}
+        trackerDomains={security.trackerInfo.domains}
+        cryptoStatus={security.cryptoStatus}
+        hasKnownKey={security.hasKnownKey}
+        onShowBlockedContent={security.showBlockedContent}
+        onAlwaysTrustSender={security.alwaysTrustSender}
       />
 
-      <ReadingPaneAttachments
-        attachments={email.attachments}
-        folder={email.folderId}
-        uid={email.uid || email.id}
-      />
+      <ReadingPaneAttachments attachments={email.attachments} folder={email.folderId} uid={email.uid || email.id} />
 
       <div className="flex-1 overflow-y-auto">
-        <ReadingPanePhishingBanner
-          emailId={email.id}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
+        <ReadingPaneBanners email={email} bodyHtml={bodyHtml} bodyText={bodyText} myEmails={myEmails} onReply={handleReply} />
+        <ReadingPaneBody
+          isLoading={message.isBodyLoading}
+          hasError={message.bodyError}
+          onRetry={message.retryBody}
+          bodyHtml={bodyHtml}
+          bodyText={bodyText}
+          allowExternalImages={security.allowImages}
+          canvasLight={canvasLight}
+          zoom={view.zoom}
         />
-
-        <ReadingPaneFollowUpBanner
-          email={email}
-          myEmails={myEmails}
-        />
-
-        <ReadingPaneThreadSummary
-          emailId={email.id}
-          subject={email.subject}
-          bodyText={fetchedBody?.bodyText || inlineBodyText}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
-          threadCount={email.threadCount}
-        />
-
-        <ReadingPaneUnsubscribeBanner
-          emailId={email.id}
-          fromAddress={email.fromAddress}
-          fromName={email.fromName}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
-          bodyText={fetchedBody?.bodyText || inlineBodyText}
-        />
-
-        <ReadingPanePackageTracker
-          emailId={email.id}
-          subject={email.subject}
-          bodyText={fetchedBody?.bodyText || inlineBodyText}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
-        />
-
-        <ReadingPaneOtpBanner
-          emailId={email.id}
-          subject={email.subject}
-          bodyText={fetchedBody?.bodyText || inlineBodyText}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
-        />
-
-        <ReadingPaneRsvpCard
-          email={email}
-          bodyText={fetchedBody?.bodyText || inlineBodyText}
-          bodyHtml={fetchedBody?.bodyHtml || inlineBodyHtml}
-          onReply={handleReply}
-        />
-
-        {isBodyLoading ? (
-          <div className="p-6 space-y-3 animate-pulse">
-            <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-3/4" />
-            <div className="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-1/2" />
-            <div className="h-28 bg-neutral-200 dark:bg-neutral-800 rounded w-full mt-4" />
-          </div>
-        ) : (
-          <SandboxedEmailBody
-            bodyHtml={fetchedBody?.bodyHtml || ''}
-            bodyText={fetchedBody?.bodyText || ''}
-            allowExternalImages={effectiveAllowImages}
-            canvasLight={canvasLight}
-          />
-        )}
-
         <QuickReplyChips email={email} />
-
-        {/* Conversation Thread History Section */}
-        <div className="p-4 pt-2">
-          <button
-            type="button"
-            onClick={() => setHideHistory((prev) => !prev)}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#0078d4] hover:text-[#106ebe] dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer select-none"
-          >
-            <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-250 ease-in-out', hideHistory && '-rotate-90')} />
-            <span>
-              {hideHistory
-                ? `Show message history${historyMessages.length > 0 ? ` (${historyMessages.length})` : ''}`
-                : `Hide message history${historyMessages.length > 0 ? ` (${historyMessages.length})` : ''}`}
-            </span>
-          </button>
-        </div>
-
-        {/* Conversation history: Gmail-style stack with folding, lazy bodies and per-message actions */}
-        {historyMessages.length > 0 && !hideHistory && (
-          <div className="px-4 pb-6">
-            <ConversationMessageStack
-              key={currentKey}
-              messages={historyMessages}
-              myEmails={myEmails}
-              allowExternalImages={effectiveAllowImages}
-            />
-          </div>
-        )}
+        <ReadingPaneHistory
+          messages={history}
+          conversationKey={currentKey}
+          hidden={hideHistory}
+          onToggle={() => setHideHistory((prev) => !prev)}
+          myEmails={myEmails}
+          allowExternalImages={security.allowImages}
+        />
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Plus, Check, Star, Trash2 } from 'lucide-react';
+import { Plus, Check, Star, Trash2 } from '@/components/ui/icons';
 import { useRightAppsStore } from '@/stores/useRightAppsStore';
 import { cn } from '@/lib/utils';
 

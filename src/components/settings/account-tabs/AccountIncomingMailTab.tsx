@@ -1,183 +1,124 @@
 'use client';
 
-import React from 'react';
-import { Volume2, BellRing, Monitor, ShieldAlert } from 'lucide-react';
-import { IncomingMailSettings } from '@/types/perAccountSettings';
-import { useToastStore } from '@/stores/useToastStore';
+import React, { useRef, useState } from 'react';
+import { BellRing, Upload, Volume2, X } from '@/components/ui/icons';
+import type { IncomingMailSettings } from '@/types/perAccountSettings';
+import { MAX_CUSTOM_SOUND_BYTES } from '@/lib/accountSettingsDefaults';
+import { playNewMailSound, readSoundFile } from '@/lib/newMailSound';
+import {
+  SETTINGS_BUTTON_CLASS,
+  SettingsCard,
+  SettingsChoiceGrid,
+  SettingsField,
+  SettingsToggle,
+} from '@/components/settings/ui';
 
 interface AccountIncomingMailTabProps {
   settings: IncomingMailSettings;
   onChange: (updates: Partial<IncomingMailSettings>) => void;
 }
 
-export function AccountIncomingMailTab({ settings, onChange }: AccountIncomingMailTabProps) {
-  const addToast = useToastStore((s) => s.addToast);
+const SOUND_CHOICES = [
+  { value: 'default', label: 'AirSend chime', description: 'A short two-note tone.' },
+  { value: 'custom', label: 'My own sound', description: 'Upload an MP3, WAV or OGG file.' },
+] as const;
 
-  const handlePlaySound = () => {
+export function AccountIncomingMailTab({ settings, onChange }: AccountIncomingMailTabProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const handleFile = async (file: File | undefined) => {
+    if (!file) return;
+    setFileError(null);
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(659.25, ctx.currentTime);
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      }
-    } catch {
-      // ignore
+      const data = await readSoundFile(file, MAX_CUSTOM_SOUND_BYTES);
+      onChange({ soundType: 'custom', customSoundData: data, customSoundName: file.name });
+    } catch (err) {
+      setFileError(err instanceof Error ? err.message : 'The file could not be used.');
     }
-    addToast({
-      title: 'Sound Chime Preview',
-      description: 'Playing notification audio tone...',
-      type: 'info',
-    });
   };
 
   return (
-    <div className="space-y-6 text-xs text-neutral-800 dark:text-neutral-200">
-      <div>
-        <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-          <BellRing className="w-4 h-4 text-[#0078d4]" />
-          <span>Incoming Mails</span>
-        </h4>
-        <p className="text-neutral-500 mt-1">Configure alerts, notifications, and audio when new messages arrive.</p>
-      </div>
+    <div className="space-y-4">
+      <SettingsCard
+        title="When new mail arrives in the Inbox"
+        icon={BellRing}
+        description="Applies to this account. The Notifications page holds the switches for the whole app."
+      >
+        <SettingsToggle
+          label="Show a banner"
+          description="An in-app alert with quick actions while AirSend is open."
+          checked={settings.showAlert}
+          onChange={(showAlert) => onChange({ showAlert })}
+        />
+        <SettingsToggle
+          label="Show a desktop notification"
+          description="When AirSend is in a background tab. Needs notification permission in your browser."
+          checked={settings.useSystemNotification}
+          onChange={(useSystemNotification) => onChange({ useSystemNotification })}
+        />
+      </SettingsCard>
 
-      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 space-y-4">
-        <span className="font-semibold text-neutral-900 dark:text-neutral-100 block">When new messages arrive:</span>
-
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={settings.appIconPreferences}
-                onChange={(e) => onChange({ appIconPreferences: e.target.checked })}
-                className="accent-[#0078d4] rounded"
-              />
-              <span>Change preferences for the app icon</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => addToast({ title: 'App Icon Options', description: 'Badge count and badge color options active.', type: 'info' })}
-              className="px-2.5 py-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
-            >
-              App Icon Options…
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={settings.showAlert}
-                onChange={(e) => onChange({ showAlert: e.target.checked })}
-                className="accent-[#0078d4] rounded"
-              />
-              <span>Show an alert banner</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => addToast({ title: 'Alert Customizer', description: 'Configure banner duration and position.', type: 'info' })}
-              className="px-2.5 py-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
-            >
-              Customize…
-            </button>
-          </div>
-
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.useSystemNotification}
-              onChange={(e) => onChange({ useSystemNotification: e.target.checked })}
-              className="accent-[#0078d4] rounded"
-            />
-            <span>Use the system notification</span>
-          </label>
-
-          <div className="space-y-0.5">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={settings.showTrayIconForUnread}
-                onChange={(e) => onChange({ showTrayIconForUnread: e.target.checked })}
-                className="accent-[#0078d4] rounded"
-              />
-              <span>Show a tray icon for unread messages</span>
-            </label>
-            <p className="text-[11px] text-neutral-500 pl-6">Recommended when using small taskbar buttons</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 space-y-3">
-        <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 font-semibold text-neutral-900 dark:text-neutral-100 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.playSound}
-              onChange={(e) => onChange({ playSound: e.target.checked })}
-              className="accent-[#0078d4] rounded"
-            />
-            <span>Play a sound</span>
-          </label>
-          <button
-            type="button"
-            onClick={handlePlaySound}
-            className="px-3 py-1 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
+      <SettingsCard
+        title="Sound"
+        icon={Volume2}
+        actions={
+          <button type="button" onClick={() => playNewMailSound(settings)} className={SETTINGS_BUTTON_CLASS}>
             <Volume2 className="w-3.5 h-3.5" />
             <span>Play</span>
           </button>
-        </div>
-
-        <div className="space-y-2 pl-6 pt-1">
-          <label className="flex items-center gap-2 cursor-pointer">
+        }
+      >
+        <SettingsToggle
+          label="Play a sound"
+          checked={settings.playSound}
+          onChange={(playSound) => onChange({ playSound })}
+        />
+        <SettingsChoiceGrid
+          options={SOUND_CHOICES}
+          value={settings.soundType}
+          onSelect={(soundType) => {
+            if (soundType === 'custom' && !settings.customSoundData) fileRef.current?.click();
+            else onChange({ soundType });
+          }}
+        />
+        <SettingsField
+          label="Sound file"
+          description={settings.customSoundName || `No file chosen. Up to ${MAX_CUSTOM_SOUND_BYTES / 1024} KB.`}
+        >
+          <div className="flex items-center gap-2">
             <input
-              type="radio"
-              name="soundType"
-              checked={settings.soundType === 'default'}
-              onChange={() => onChange({ soundType: 'default' })}
-              className="accent-[#0078d4]"
+              ref={fileRef}
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => {
+                void handleFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
             />
-            <span>Default system sound for new mail</span>
-          </label>
-
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              name="soundType"
-              checked={settings.soundType === 'custom'}
-              onChange={() => onChange({ soundType: 'custom' })}
-              className="accent-[#0078d4]"
-            />
-            <span>Use the following sound file</span>
-          </label>
-
-          <div className="flex gap-2 pt-1">
-            <input
-              type="text"
-              value={settings.customSoundPath}
-              onChange={(e) => onChange({ customSoundPath: e.target.value })}
-              className="flex-1 h-7 px-2 text-xs rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#252525]"
-            />
-            <button
-              type="button"
-              onClick={() => addToast({ title: 'Browse Audio File', description: 'Opening audio file picker...', type: 'info' })}
-              className="px-2.5 py-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
-            >
-              Browse…
+            <button type="button" onClick={() => fileRef.current?.click()} className={SETTINGS_BUTTON_CLASS}>
+              <Upload className="w-3.5 h-3.5" />
+              <span>{settings.customSoundData ? 'Replace…' : 'Choose file…'}</span>
             </button>
+            {settings.customSoundData && (
+              <button
+                type="button"
+                onClick={() => onChange({ soundType: 'default', customSoundData: '', customSoundName: '' })}
+                className={SETTINGS_BUTTON_CLASS}
+                aria-label="Remove sound file"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-        </div>
-      </div>
+        </SettingsField>
+        {fileError && (
+          <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+            {fileError}
+          </p>
+        )}
+      </SettingsCard>
     </div>
   );
 }

@@ -16,6 +16,11 @@ export interface Account {
   isDefault?: boolean;
   accountType?: AccountProviderType;
   requiresSignIn?: boolean;
+  /**
+   * False when the account was set up for reading only (SMTP skipped or not
+   * verified). Undefined when the server does not report it.
+   */
+  smtpConfigured?: boolean;
 }
 
 export interface AccountFormData {

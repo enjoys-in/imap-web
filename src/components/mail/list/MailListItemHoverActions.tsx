@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Mail, MailOpen, Pin, Flag, Trash2, FolderInput, Archive } from 'lucide-react';
+import { Mail, MailOpen, Pin, Flag, Trash2, FolderInput, Archive } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { useGeneralSettingsStore, QuickActionType } from '@/stores/useGeneralSettingsStore';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';

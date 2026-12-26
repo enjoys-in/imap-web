@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { Search, X } from '@/components/ui/icons';
 import {
   SETTINGS_CATEGORIES,
   findActiveCategory,

@@ -1,9 +1,9 @@
 import React from 'react';
-import { AccountGeneralSettingsView } from '@/components/settings/subviews/AccountGeneralSettingsView';
+import { AccountGeneralSettingsView } from '@/components/settings/subviews/account-general/AccountGeneralSettingsView';
 
 export const metadata = {
   title: 'General & Server Settings — AirSend',
-  description: 'Configure incoming IMAP and outgoing SMTP server parameters, sync intervals, and credentials.',
+  description: 'Your name and the IMAP and SMTP servers and credentials for this mailbox.',
 };
 
 export default function AccountGeneralSettingsPage() {

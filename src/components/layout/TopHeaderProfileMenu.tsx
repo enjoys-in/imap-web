@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { User as UserIcon, HardDrive, LogOut } from 'lucide-react';
+import { User as UserIcon, HardDrive, LogOut } from '@/components/ui/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { useSession } from '@/components/providers/SessionProvider';
 

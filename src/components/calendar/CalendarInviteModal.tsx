@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UserPlus, X, Check, Mail, Loader2 } from 'lucide-react';
+import { UserPlus, X, Check, Mail, Loader2 } from '@/components/ui/icons';
 
 interface CalendarInviteModalProps {
   open: boolean;

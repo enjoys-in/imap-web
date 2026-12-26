@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Layout, Columns2, Rows2, Maximize, ExternalLink, Check, MessagesSquare } from 'lucide-react';
+import { Layout, Columns2, Rows2, Maximize, ExternalLink, Check, MessagesSquare } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useAccountSettingsStore } from '@/stores/useAccountSettingsStore';
 import { useConversationViewEnabled } from './useConversationView';

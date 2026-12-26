@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Import only the Fluent glyphs the icon map uses.
+    optimizePackageImports: ['@fluentui/react-icons'],
+  },
   turbopack: {
     resolveAlias: {
       "dexie-observable": "./src/lib/idb/dexieObservableStub.ts",

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Trash2, Flag, Mail, FolderInput, X, ChevronDown, Check } from 'lucide-react';
+import { Trash2, Flag, Mail, FolderInput, X, ChevronDown, Check } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useFolders } from '@/hooks/useEmailsQuery';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';

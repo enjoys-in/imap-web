@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useToastStore, ToastItem } from '@/stores/useToastStore';
-import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 function getToastIcon(type?: string) {

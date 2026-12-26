@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Folder, MoreVertical, Star, Trash2 } from 'lucide-react';
+import { Folder, MoreVertical, Star, Trash2 } from '@/components/ui/icons';
 import { StorageFolder } from './useFilesState';
 
 interface FilesFolderGridProps {

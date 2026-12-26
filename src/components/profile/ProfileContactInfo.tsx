@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Mail, Phone, ExternalLink, FileText, Globe } from 'lucide-react';
+import { Mail, Phone, ExternalLink, FileText, Globe } from '@/components/ui/icons';
 
 interface ProfileContactInfoProps {
   name: string;

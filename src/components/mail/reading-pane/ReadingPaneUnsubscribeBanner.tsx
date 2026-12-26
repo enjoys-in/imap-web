@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Mailbox, ExternalLink, Check, X, BellOff, AlertTriangle } from 'lucide-react';
+import { Mailbox, ExternalLink, Check, X, BellOff, AlertTriangle } from '@/components/ui/icons';
 import { detectUnsubscribe, DetectedUnsubscribe } from '@/lib/unsubscribeParser';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StartupSettingsView } from '@/components/settings/subviews/StartupSettingsView';
+import { StartupSettingsView } from '@/components/settings/subviews/startup/StartupSettingsView';
 
 export const metadata = {
   title: 'Start up — AirSend Settings',

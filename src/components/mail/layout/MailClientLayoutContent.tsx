@@ -5,7 +5,7 @@ import { MailList } from '../list/MailList';
 import { ReadingPane, ReadingPaneSkeleton } from '../reading-pane';
 import { ResizeHandle } from '@/components/ui/ResizeHandle';
 import { ReadingPaneLayout } from '@/stores/useGeneralSettingsStore';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 interface MailClientLayoutContentProps {

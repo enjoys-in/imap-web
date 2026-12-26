@@ -14,10 +14,14 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { GlobalAlertDialog } from '@/components/ui/AlertDialog';
 import { LiveEmailSyncBridge } from '@/components/layout/LiveEmailSyncBridge';
+import { AppBadgeBridge } from '@/components/layout/AppBadgeBridge';
+import { OfflineSyncBridge } from '@/components/layout/OfflineSyncBridge';
 import { ThemeSyncBridge } from '@/components/layout/ThemeSyncBridge';
+import { StartupBridge } from '@/components/layout/StartupBridge';
 import { ProtocolShareBridge } from '@/components/layout/ProtocolShareBridge';
 import { QueueDispatcherBridge } from '@/hooks/useQueueDispatcher';
 import { MailQueuesModal } from '@/components/mail/MailQueuesModal';
+import { MailToolsHost } from '@/components/mail/tools/MailToolsHost';
 import { MailActionController } from '@/components/mail/MailActionController';
 import { ROUTES } from '@/constants';
 
@@ -44,6 +48,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ProtocolShareBridge />
       <MailActionController />
       <LiveEmailSyncBridge />
+      <AppBadgeBridge />
+      <OfflineSyncBridge />
+      <StartupBridge />
       <TopHeader />
       <OfflineBanner />
       <div className="flex-1 flex overflow-hidden">
@@ -55,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <UndoSendToast />
       <CommandPaletteModal />
       <MailQueuesModal />
+      <MailToolsHost />
       <KeyboardShortcutsModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
       <ToastContainer />
       <GlobalAlertDialog />

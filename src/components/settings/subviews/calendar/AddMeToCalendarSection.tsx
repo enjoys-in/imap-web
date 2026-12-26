@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus } from '@/components/ui/icons';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { getSignedInEmail } from '@/lib/api/handlers/calendar';
@@ -17,13 +17,12 @@ export function AddMeToCalendarSection({
   displayName,
   isConnected,
 }: AddMeToCalendarSectionProps) {
-  // If already connected for this account, strictly do not show
-  if (isConnected || !email) return null;
-
   const onboard = useCalendarsStore((s) => s.onboard);
   const status = useCalendarsStore((s) => s.status);
   const addToast = useToastStore((s) => s.addToast);
   const [loading, setLoading] = useState(false);
+
+  if (isConnected || !email) return null;
 
   // The calendar service only adds the account the session is signed in with.
   const signedIn = getSignedInEmail();

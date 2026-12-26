@@ -33,7 +33,7 @@ import {
   MoreHorizontal,
   ChevronDown,
   ArrowDown,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useToastStore } from '@/stores/useToastStore';
 import { ComposeAttachMenu } from './ComposeAttachMenu';
 import { ComposeSignatureMenu } from './ComposeSignatureMenu';

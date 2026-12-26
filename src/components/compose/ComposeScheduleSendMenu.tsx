@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Clock, Calendar, Sun, Sunrise, Send, Archive } from 'lucide-react';
+import { ChevronDown, Clock, Calendar, Sun, Sunrise, Send, Archive } from '@/components/ui/icons';
 import { format, addDays, nextMonday, setHours, setMinutes, setSeconds } from 'date-fns';
 import { cn } from '@/lib/utils';
 

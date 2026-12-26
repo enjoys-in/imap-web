@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Mail, Calendar, Users, Settings } from 'lucide-react';
+import { Mail, Calendar, Users, Settings } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { getLastMailRoute } from '@/lib/storage/mailSessionStorage';
 

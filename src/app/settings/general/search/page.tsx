@@ -1,5 +1,5 @@
 import React from 'react';
-import { SearchSettingsView } from '@/components/settings/subviews/SearchSettingsView';
+import { SearchSettingsView } from '@/components/settings/subviews/search/SearchSettingsView';
 
 export const metadata = {
   title: 'Search Settings — AirSend',

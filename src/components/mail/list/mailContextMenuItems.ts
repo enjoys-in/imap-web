@@ -2,12 +2,13 @@ import {
   CornerUpLeft, ReplyAll, CornerUpRight, Trash2, Archive,
   FolderInput, Copy, Mail, MailOpen, Pin, Tag, Flag, Clock,
   Sliders, Settings,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { ContextMenuItem } from '@/components/ui/ContextMenu';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { MailContextActions } from './mailContextMenuTypes';
-import { listRegisteredFolders, findRegisteredSpecialFolder } from '@/lib/folders';
+import { listRegisteredFolders } from '@/lib/folders';
 import { buildSecurityAndAdvancedItems } from './mailContextMenuAdvanced';
+import { buildCategoryItems } from './mailContextMenuCategories';
 
 export * from './mailContextMenuTypes';
 
@@ -16,7 +17,6 @@ export function buildMailContextMenuItems(
   actions: MailContextActions
 ): ContextMenuItem[] {
   const destinations = listRegisteredFolders(email.accountId).filter((f) => f.id !== email.folderId);
-  const archiveFolder = findRegisteredSpecialFolder('Archive', email.accountId);
 
   return [
     // Section 1: Communications
@@ -63,14 +63,7 @@ export function buildMailContextMenuItems(
     {
       label: 'Categorize',
       icon: Tag,
-      children: [
-        { label: 'Blue category', onClick: () => actions.onCategorize(email.id, 'Blue category') },
-        { label: 'Green category', onClick: () => actions.onCategorize(email.id, 'Green category') },
-        { label: 'Orange category', onClick: () => actions.onCategorize(email.id, 'Orange category') },
-        { label: 'Purple category', onClick: () => actions.onCategorize(email.id, 'Purple category') },
-        { label: 'Red category', onClick: () => actions.onCategorize(email.id, 'Red category') },
-        { label: 'Clear all categories', onClick: () => actions.onCategorize(email.id, null) },
-      ],
+      children: buildCategoryItems(email, actions),
     },
     {
       label: 'Flag',
@@ -99,13 +92,7 @@ export function buildMailContextMenuItems(
       label: 'Rules',
       icon: Sliders,
       children: [
-        {
-          label: `Always move messages from ${email.fromAddress}`,
-          onClick: () => {
-            if (archiveFolder) actions.onMoveTo(email.id, archiveFolder.id, archiveFolder.displayName);
-            actions.onToast('Rule Created', `Messages from ${email.fromAddress} will be auto-archived`, 'success');
-          },
-        },
+        { label: `Archive all from ${email.fromAddress}`, onClick: () => actions.onArchiveAllFromSender(email) },
         { label: 'Create rule...', onClick: () => window.location.assign('/settings/mail/rules') },
         { label: 'Manage rules...', onClick: () => window.location.assign('/settings/mail/rules') },
       ],

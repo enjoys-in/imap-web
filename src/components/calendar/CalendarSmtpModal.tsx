@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Mail, CheckCircle2, AlertCircle, Loader2, X, Trash2, Send } from 'lucide-react';
+import { Mail, CheckCircle2, AlertCircle, Loader2, X, Trash2, Send } from '@/components/ui/icons';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 import {
   getCalendarSmtp,

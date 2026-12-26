@@ -14,7 +14,7 @@ import {
   XCircle,
   Repeat,
   Loader2,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 
 interface CalendarEventDetailModalProps {
   event: CalendarEvent | null;

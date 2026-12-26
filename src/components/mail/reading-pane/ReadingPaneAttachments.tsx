@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileText, Download, FileSpreadsheet, File, Loader2 } from 'lucide-react';
+import { FileText, Download, FileSpreadsheet, File, Loader2 } from '@/components/ui/icons';
 import { MailAttachment } from '@/types';
 import { formatFileSize } from '@/lib/utils';
 import { emailsApi } from '@/lib/api';

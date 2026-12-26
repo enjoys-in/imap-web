@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Paperclip } from 'lucide-react';
+import { X, Paperclip } from '@/components/ui/icons';
 import { useComposeStore } from '@/stores';
 import { formatFileSize, cn } from '@/lib/utils';
 import {

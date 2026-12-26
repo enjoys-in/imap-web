@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Plus, Search, Trash2, Pin, ExternalLink } from 'lucide-react';
+import { Plus, Search, Trash2, Pin, ExternalLink } from '@/components/ui/icons';
 import { useRightAppsStore, NoteItem } from '@/stores/useRightAppsStore';
 import { format } from 'date-fns';
 

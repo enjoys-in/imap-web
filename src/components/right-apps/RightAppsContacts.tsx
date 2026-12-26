@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Search, Mail } from 'lucide-react';
+import { Search, Mail } from '@/components/ui/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { useMailContacts } from '@/hooks/useMailContacts';

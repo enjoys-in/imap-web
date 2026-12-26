@@ -12,7 +12,7 @@ import {
   FileText,
   LayoutGrid,
   Settings,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { getLastMailRoute } from '@/lib/storage/mailSessionStorage';
 import { useTranslation } from '@/hooks/useTranslation';

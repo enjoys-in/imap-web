@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Info, CheckCircle2, AlertTriangle, AlertCircle, HelpCircle, FolderPlus, X } from 'lucide-react';
+import { Info, CheckCircle2, AlertTriangle, AlertCircle, HelpCircle, FolderPlus, X } from '@/components/ui/icons';
 import { useAlertStore, AlertType } from '@/stores/useAlertStore';
 import { cn } from '@/lib/utils';
 export { GlobalAlertDialog } from './GlobalAlertDialog';

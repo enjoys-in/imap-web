@@ -1,0 +1,99 @@
+import { useComposeStore } from '@/stores/useComposeStore';
+import { useMailStore } from '@/stores/useMailStore';
+import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
+import { ROUTES } from '@/constants';
+import { getShortcutAction } from './registry';
+import type { ShortcutActionId } from './types';
+
+export interface ShortcutContext {
+  toggleHelp: () => void;
+  navigate: (href: string) => void;
+}
+
+const MAIL_ACTIONS: Partial<Record<ShortcutActionId, MailActionType>> = {
+  archive: 'archive',
+  delete: 'delete',
+  'toggle-flag': 'toggle-flag',
+  'toggle-read': 'toggle-read',
+  'mark-read': 'mark-read',
+  'mark-unread': 'mark-unread',
+};
+
+const ROUTES_BY_ACTION: Partial<Record<ShortcutActionId, string>> = {
+  'go-inbox': ROUTES.INBOX,
+  'go-calendar': ROUTES.CALENDAR,
+  'go-settings': ROUTES.SETTINGS,
+};
+
+function focusSearch(): boolean {
+  const input = document.querySelector<HTMLInputElement>('input[type="search"], input[placeholder*="Search" i]');
+  if (!input) return false;
+  input.focus();
+  input.select();
+  return true;
+}
+
+/** Selects the next (+1) or previous (-1) message in the list, wrapping at the ends. */
+function stepSelection(delta: 1 | -1): boolean {
+  const { localEmails, selectedMailId, setSelectedMail } = useMailStore.getState();
+  if (localEmails.length === 0) return false;
+  const current = localEmails.findIndex((m) => m.id === selectedMailId);
+  const next = current < 0 ? (delta > 0 ? 0 : localEmails.length - 1) : (current + delta + localEmails.length) % localEmails.length;
+  setSelectedMail(localEmails[next].id);
+  return true;
+}
+
+/**
+ * Runs a shortcut action. Returns false when it had nothing to act on, so the
+ * key press is left to the browser.
+ */
+export function runShortcutAction(id: ShortcutActionId, ctx: ShortcutContext): boolean {
+  const mail = useMailStore.getState();
+  const compose = useComposeStore.getState();
+  const selected = mail.selectedMailId ? mail.localEmails.find((m) => m.id === mail.selectedMailId) ?? null : null;
+  if (getShortcutAction(id).needsMessage && !selected) return false;
+
+  const mailAction = MAIL_ACTIONS[id];
+  if (mailAction && selected) {
+    dispatchMailAction({ action: mailAction, targetEmailId: selected.id, targetEmail: selected });
+    return true;
+  }
+  const route = ROUTES_BY_ACTION[id];
+  if (route) {
+    ctx.navigate(route);
+    return true;
+  }
+
+  switch (id) {
+    case 'next-message':
+      return stepSelection(1);
+    case 'previous-message':
+      return stepSelection(-1);
+    case 'search':
+      return focusSearch();
+    case 'show-help':
+      ctx.toggleHelp();
+      return true;
+    case 'compose':
+      compose.openNew();
+      return true;
+    case 'undo':
+      dispatchMailAction({ action: 'undo' });
+      return true;
+    case 'snooze':
+      if (!selected) return false;
+      dispatchMailAction({ action: 'snooze', targetEmailId: selected.id, targetEmail: selected, snoozeUntil: 'tomorrow' });
+      return true;
+    case 'reply':
+    case 'reply-all':
+      if (!selected) return false;
+      compose.openReply(selected, id === 'reply-all');
+      return true;
+    case 'forward':
+      if (!selected) return false;
+      compose.openForward(selected);
+      return true;
+    default:
+      return false;
+  }
+}

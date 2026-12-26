@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Sparkles, ChevronDown, CheckSquare, ListOrdered, Copy, Check, Languages, Loader2 } from 'lucide-react';
+import { Sparkles, ChevronDown, CheckSquare, ListOrdered, Copy, Check, Languages, Loader2 } from '@/components/ui/icons';
 import { extractThreadSummary, ThreadSummaryResult } from '@/lib/threadSummary';
 import { useAiSettingsStore } from '@/stores/useAiSettingsStore';
-import { runAiCompletion } from '@/lib/aiClient';
+import { isAiAssistAvailable, runAiCompletion } from '@/lib/aiClient';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +27,8 @@ export function ReadingPaneThreadSummary({
   const [copied, setCopied] = useState(false);
   const [aiResult, setAiResult] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
-  const aiEnabled = useAiSettingsStore((s) => s.enabled && Boolean(s.apiKey.trim()));
+  // Needs a key, AI turned on, and Connected experiences allowed (Settings → Privacy).
+  const aiEnabled = useAiSettingsStore((s) => s.enabled && Boolean(s.apiKey.trim())) && isAiAssistAvailable();
   const addToast = useToastStore((s) => s.addToast);
 
   const runAi = async (mode: 'summary' | 'translate') => {

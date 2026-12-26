@@ -1,5 +1,9 @@
 import { useMailStore, useToastStore } from '@/stores';
+import { snoozeMessages } from '@/lib/snoozeActions';
 import { requireSpecialFolder } from './mailActionFolders';
+import { deleteWithUndo, moveWithUndo, resolveTargets } from './mailActionBulk';
+import { categoryToast } from './mailActionHelpers';
+import { getRegisteredFolder } from '@/lib/folders';
 import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
 import { MailMessage } from '@/types';
 
@@ -13,53 +17,36 @@ export function handleCoreMailAction(
 ): boolean {
   const mailStore = useMailStore.getState();
   const toastStore = useToastStore.getState();
-  const { selectedIds, localEmails, deleteEmail, bulkDelete, moveEmailToFolder, bulkMoveToFolder, copyEmailToFolder, categorizeEmail, markAsRead, bulkMarkAsRead, toggleFlag, bulkToggleFlag, togglePin, snoozeEmail, clearSelectedIds } = mailStore;
+  const { selectedIds, localEmails, copyEmailToFolder, categorizeEmail, markAsRead, bulkMarkAsRead, toggleFlag, bulkToggleFlag, togglePin, clearSelectedIds } = mailStore;
 
   switch (detail.action) {
+    // Delete / archive / move: confirm batches of 20+, then offer a server-side Undo (mailActionBulk.ts).
     case 'delete':
       if (!hasTarget) return true;
-      if (hasExplicitTarget && detail.targetEmailId) {
-        deleteEmail(detail.targetEmailId);
-        toastStore.addToast({ title: 'Deleted', description: 'Conversation deleted', type: 'info' });
-      } else if (hasBulkSelection) {
-        const count = selectedIds.length;
-        bulkDelete();
-        toastStore.addToast({ title: 'Deleted', description: `${count} conversations deleted`, type: 'info' });
-      } else if (activeEmail) {
-        deleteEmail(activeEmail.id);
-        toastStore.addToast({ title: 'Deleted', description: 'Conversation deleted', type: 'info' });
-      }
+      void deleteWithUndo(resolveTargets(detail, activeEmail?.id ?? null));
       return true;
 
     case 'archive': {
       if (!hasTarget) return true;
       const archive = requireSpecialFolder('Archive', 'Archive');
       if (!archive) return true;
-      const archiveFolder = archive.id;
-      if (hasExplicitTarget && detail.targetEmailId) {
-        moveEmailToFolder(detail.targetEmailId, archiveFolder);
-      } else if (hasBulkSelection) {
-        bulkMoveToFolder(archiveFolder);
-      } else if (activeEmail) {
-        moveEmailToFolder(activeEmail.id, archiveFolder);
-      }
-      toastStore.addToast({ title: 'Archived', description: 'Moved to Archive', type: 'success' });
+      void moveWithUndo(resolveTargets(detail, activeEmail?.id ?? null), {
+        folderId: archive.id,
+        folderName: archive.displayName,
+        verb: 'Archive',
+        toastTitle: 'Archived',
+      });
       return true;
     }
 
     case 'move-to': {
-      if (!hasTarget) return true;
-      const targetFolder = detail.folderId;
-      if (!targetFolder) return true;
-      const targetName = detail.folderName || 'Selected Folder';
-      if (hasExplicitTarget && detail.targetEmailId) {
-        moveEmailToFolder(detail.targetEmailId, targetFolder);
-      } else if (hasBulkSelection) {
-        bulkMoveToFolder(targetFolder);
-      } else if (activeEmail) {
-        moveEmailToFolder(activeEmail.id, targetFolder);
-      }
-      toastStore.addToast({ title: 'Moved', description: `Moved to ${targetName}`, type: 'success' });
+      if (!hasTarget || !detail.folderId) return true;
+      void moveWithUndo(resolveTargets(detail, activeEmail?.id ?? null), {
+        folderId: detail.folderId,
+        folderName: detail.folderName || getRegisteredFolder(detail.folderId)?.displayName || 'the selected folder',
+        verb: 'Move',
+        toastTitle: 'Moved',
+      });
       return true;
     }
 
@@ -89,26 +76,23 @@ export function handleCoreMailAction(
       } else if (activeEmail) {
         categorizeEmail(activeEmail.id, category);
       }
-      toastStore.addToast({
-        title: category ? 'Categorized' : 'Categories Cleared',
-        description: category ? `Tagged with ${category}` : 'Removed all category labels',
-        type: 'info',
-      });
+      toastStore.addToast(categoryToast(category, explicitEmail ?? activeEmail));
       return true;
     }
 
     case 'snooze': {
       if (!hasTarget) return true;
-      const snoozeUntil = detail.snoozeUntil || 'Tomorrow 8:00 AM';
-      if (hasExplicitTarget && detail.targetEmailId) {
-        snoozeEmail(detail.targetEmailId, snoozeUntil);
-      } else if (hasBulkSelection) {
-        selectedIds.forEach((id) => snoozeEmail(id, snoozeUntil));
-        clearSelectedIds();
-      } else if (activeEmail) {
-        snoozeEmail(activeEmail.id, snoozeUntil);
-      }
-      toastStore.addToast({ title: 'Email Snoozed', description: `Conversation snoozed until ${snoozeUntil}`, type: 'info' });
+      // Real snooze: server keyword with the wake time, hidden until due (src/lib/snoozeActions.ts).
+      const ids =
+        hasExplicitTarget && detail.targetEmailId
+          ? [detail.targetEmailId]
+          : hasBulkSelection
+          ? [...selectedIds]
+          : activeEmail
+          ? [activeEmail.id]
+          : [];
+      if (hasBulkSelection && !hasExplicitTarget) clearSelectedIds();
+      void snoozeMessages(ids, detail.snoozeUntil);
       return true;
     }
 

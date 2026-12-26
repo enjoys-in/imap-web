@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Clock, CloudOff, Send, Trash2, Calendar } from 'lucide-react';
+import { X, Clock, CloudOff, Send, Trash2, Calendar } from '@/components/ui/icons';
 import { useOutboxStore } from '@/stores/useOutboxStore';
 import { dispatchQueuedMail } from '@/hooks/useQueueDispatcher';
 import { format } from 'date-fns';

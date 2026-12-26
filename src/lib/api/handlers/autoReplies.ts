@@ -1,8 +1,10 @@
 import { apiClient } from '../client';
 
+/** imap-api /automatic-replies (VacationSenderService, RFC 3834 responder). */
 export interface AutoReplySettings {
   isEnabled: boolean;
   onlyDuringPeriod: boolean;
+  /** ISO instant. */
   startTime?: string | null;
   endTime?: string | null;
   timeZone?: string;
@@ -10,8 +12,12 @@ export interface AutoReplySettings {
   replyOutsideOrg: boolean;
   messageText: string;
   messageHtml?: string | null;
+  /** Reply to the same sender at most once per this many days. */
   rateLimitDays?: number;
 }
+
+/** Fields sent on save. Start/end may be local wall times ("YYYY-MM-DDTHH:mm") read in `timeZone`. */
+export type AutoReplyUpdate = Partial<AutoReplySettings>;
 
 export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
   isEnabled: false,
@@ -21,67 +27,38 @@ export const DEFAULT_AUTO_REPLIES: AutoReplySettings = {
   timeZone: 'UTC',
   onlyContacts: false,
   replyOutsideOrg: true,
-  messageText:
-    'Hi,\n\nI am currently out of the office with limited access to email. I will respond to your message as soon as possible upon my return.\n\nBest regards,',
+  messageText: '',
   rateLimitDays: 1,
 };
 
-export async function getAutoReplies(accountId?: string): Promise<AutoReplySettings> {
-  const query = accountId ? `?accountEmail=${encodeURIComponent(accountId)}` : '';
-  try {
-    const data = await apiClient.get<any>(`/automatic-replies${query}`);
-    const res = data?.result || data;
-    if (!res) return DEFAULT_AUTO_REPLIES;
-    return {
-      isEnabled: Boolean(res.is_enabled ?? res.isEnabled),
-      onlyDuringPeriod: Boolean(res.only_during_period ?? res.onlyDuringPeriod),
-      startTime: res.start_time ?? res.startTime ?? null,
-      endTime: res.end_time ?? res.endTime ?? null,
-      timeZone: res.time_zone ?? res.timeZone ?? 'UTC',
-      onlyContacts: Boolean(res.only_contacts ?? res.onlyContacts),
-      replyOutsideOrg: Boolean(res.reply_outside_org ?? res.replyOutsideOrg ?? true),
-      messageText: res.message_text ?? res.messageText ?? DEFAULT_AUTO_REPLIES.messageText,
-      messageHtml: res.message_html ?? res.messageHtml ?? null,
-      rateLimitDays: res.rate_limit_days ?? res.rateLimitDays ?? 1,
-    };
-  } catch {
-    return DEFAULT_AUTO_REPLIES;
-  }
+type RawAutoReply = Record<string, unknown> | null | undefined;
+
+function fromServer(raw: RawAutoReply): AutoReplySettings {
+  if (!raw) return DEFAULT_AUTO_REPLIES;
+  const pick = (snake: string, camel: string) => raw[snake] ?? raw[camel];
+  return {
+    isEnabled: Boolean(pick('is_enabled', 'isEnabled')),
+    onlyDuringPeriod: Boolean(pick('only_during_period', 'onlyDuringPeriod')),
+    startTime: (pick('start_time', 'startTime') as string | null) ?? null,
+    endTime: (pick('end_time', 'endTime') as string | null) ?? null,
+    timeZone: (pick('time_zone', 'timeZone') as string) || 'UTC',
+    onlyContacts: Boolean(pick('only_contacts', 'onlyContacts')),
+    replyOutsideOrg: pick('reply_outside_org', 'replyOutsideOrg') !== false,
+    messageText: (pick('message_text', 'messageText') as string) ?? '',
+    messageHtml: (pick('message_html', 'messageHtml') as string | null) ?? null,
+    rateLimitDays: Number(pick('rate_limit_days', 'rateLimitDays')) || 1,
+  };
 }
 
-export async function updateAutoReplies(
-  accountId: string,
-  settings: Partial<AutoReplySettings>
-): Promise<AutoReplySettings> {
-  try {
-    const payload = {
-      accountEmail: accountId,
-      isEnabled: settings.isEnabled,
-      onlyDuringPeriod: settings.onlyDuringPeriod,
-      startTime: settings.startTime,
-      endTime: settings.endTime,
-      timeZone: settings.timeZone,
-      onlyContacts: settings.onlyContacts,
-      replyOutsideOrg: settings.replyOutsideOrg,
-      messageText: settings.messageText,
-      messageHtml: settings.messageHtml,
-      rateLimitDays: settings.rateLimitDays,
-    };
-    const data = await apiClient.post<any>('/automatic-replies', payload);
-    const res = data?.result || data;
-    return {
-      isEnabled: Boolean(res.is_enabled ?? res.isEnabled),
-      onlyDuringPeriod: Boolean(res.only_during_period ?? res.onlyDuringPeriod),
-      startTime: res.start_time ?? res.startTime ?? null,
-      endTime: res.end_time ?? res.endTime ?? null,
-      timeZone: res.time_zone ?? res.timeZone ?? 'UTC',
-      onlyContacts: Boolean(res.only_contacts ?? res.onlyContacts),
-      replyOutsideOrg: Boolean(res.reply_outside_org ?? res.replyOutsideOrg ?? true),
-      messageText: res.message_text ?? res.messageText ?? '',
-      messageHtml: res.message_html ?? res.messageHtml ?? null,
-      rateLimitDays: res.rate_limit_days ?? res.rateLimitDays ?? 1,
-    };
-  } catch {
-    return { ...DEFAULT_AUTO_REPLIES, ...settings } as AutoReplySettings;
-  }
+/** Loads the signed-in account's settings; the server answers defaults when none are saved. */
+export async function getAutoReplies(accountEmail?: string): Promise<AutoReplySettings> {
+  const query = accountEmail ? `?accountEmail=${encodeURIComponent(accountEmail)}` : '';
+  const data = await apiClient.get<{ result?: RawAutoReply }>(`/automatic-replies${query}`);
+  return fromServer(data?.result ?? (data as RawAutoReply));
+}
+
+/** Saves and returns what the server stored. Throws when the server rejects it. */
+export async function updateAutoReplies(accountEmail: string, settings: AutoReplyUpdate): Promise<AutoReplySettings> {
+  const data = await apiClient.put<{ result?: RawAutoReply }>('/automatic-replies', { accountEmail, ...settings });
+  return fromServer(data?.result ?? (data as RawAutoReply));
 }

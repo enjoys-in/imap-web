@@ -10,6 +10,7 @@ import {
   getCachedEmailById,
   getCachedThread,
 } from '@/lib/idb/mailCacheDb';
+import { fetchAttachmentBlob } from '@/lib/offline/attachmentCache';
 
 export interface SendEmailPayload {
   to: string | string[];
@@ -19,7 +20,12 @@ export interface SendEmailPayload {
   bodyHtml?: string;
   bodyText?: string;
   attachments?: OutgoingAttachment[];
+  /** Message-ID header of the message replied to (In-Reply-To). */
   replyToMessageId?: string;
+  /** References chain of the message replied to. */
+  references?: string;
+  /** UID of the draft this was written from; the server deletes it once sent. */
+  draftUid?: number;
 }
 
 export interface DraftPayload {
@@ -374,7 +380,5 @@ export async function downloadAttachment(
   const url = `/download-attachment?folder=${encodeURIComponent(toFolderPath(folder) ?? folder)}&uid=${cleanUid}&part=${encodeURIComponent(part)}`;
   const { apiUrl } = getClientConfig();
   const cleanApiUrl = apiUrl.replace(/\/+$/, '');
-  const res = await fetch(`${cleanApiUrl}${url}`, { credentials: 'include' });
-  if (!res.ok) throw new Error(`Attachment download failed (${res.status})`);
-  return res.blob();
+  return fetchAttachmentBlob(`${cleanApiUrl}${url}`, { credentials: 'include' });
 }

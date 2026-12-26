@@ -9,6 +9,8 @@ import { findRegisteredSpecialFolder } from '@/lib/folders';
 import { isServerMessageId } from '@/lib/messageKey';
 import { toOutgoingAttachments } from '@/lib/attachmentFiles';
 import { useSession } from '@/components/providers/SessionProvider';
+import { plainTextToHtml } from '@/lib/compose/composeBody';
+import { useComposePreferences } from '@/lib/compose/composePreferences';
 import { MailMessage } from '@/types';
 
 export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -18,6 +20,7 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
     updateFields,
   } = useComposeStore();
   const { user, account } = useSession();
+  const autoSaveMinutes = useComposePreferences().autoSaveEveryMinutes;
 
   const isFocusedRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -76,7 +79,7 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
       size: (body?.length || 0) + attachments.reduce((acc, a) => acc + a.size, 0) + 512,
       preview: body ? body.slice(0, 80) : '(Draft message)',
       bodyText: body,
-      bodyHtml: `<p>${body.replace(/\n/g, '<br/>')}</p>`,
+      bodyHtml: plainTextToHtml(body),
       isRead: true,
       isFlagged: false,
       isPinned: false,
@@ -114,7 +117,7 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
         bcc: bcc.trim(),
         subject: subject.trim(),
         bodyText: body,
-        bodyHtml: `<p>${body.replace(/\n/g, '<br/>')}</p>`,
+        bodyHtml: plainTextToHtml(body),
         attachments: await toOutgoingAttachments(attachments),
       });
       savedId = res?.id ?? currentDraftId;
@@ -186,6 +189,19 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
       prevAttachmentsCountRef.current = attachments.length;
     }
   }, [attachments.length, isOpen, saveDraft]);
+
+  // Composition > "Save drafts automatically": periodic save while the window is open.
+  const autoSaveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    autoSaveRef.current = () => {
+      if (hasContent() && getHash() !== lastSavedHashRef.current) void saveDraft(false);
+    };
+  }, [hasContent, getHash, saveDraft]);
+  useEffect(() => {
+    if (!isOpen || autoSaveMinutes <= 0) return;
+    const id = setInterval(() => autoSaveRef.current(), autoSaveMinutes * 60_000);
+    return () => clearInterval(id);
+  }, [isOpen, autoSaveMinutes]);
 
   // Cleanup on unmount or modal close
   useEffect(() => {

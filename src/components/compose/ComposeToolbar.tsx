@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '@/components/ui/icons';
 import { useComposeStore, useMailStore } from '@/stores';
 import { findRegisteredSpecialFolder } from '@/lib/folders';
 import { ComposeAttachMenu } from './ComposeAttachMenu';

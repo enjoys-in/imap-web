@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Clock, ArrowRight, Calendar as CalendarIcon, Link as LinkIcon, Copy, Check } from 'lucide-react';
+import { Clock, ArrowRight, Calendar as CalendarIcon, Link as LinkIcon, Copy, Check } from '@/components/ui/icons';
 
 interface ScheduleTimePickerProps {
   startTime: string;

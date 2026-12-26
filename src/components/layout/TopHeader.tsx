@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, Send, Settings, Sun, Moon, RefreshCw } from 'lucide-react';
+import { Menu, Send, Settings, Sun, Moon, RefreshCw } from '@/components/ui/icons';
 import { useUiStore } from '@/stores';
 import { cn } from '@/lib/utils';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';

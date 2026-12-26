@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Paperclip, Mail, ExternalLink } from 'lucide-react';
+import { Paperclip, Mail, ExternalLink } from '@/components/ui/icons';
 import { useMailStore } from '@/stores/useMailStore';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { formatDistanceToNow } from 'date-fns';

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Loader2, Pencil } from 'lucide-react';
+import { Loader2, Pencil } from '@/components/ui/icons';
 
 interface ReadingPaneDraftBannerProps {
   isLoading: boolean;

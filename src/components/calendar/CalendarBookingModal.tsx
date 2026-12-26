@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Link2, Copy, Check, Calendar, Clock, X, Globe, User, Sparkles } from 'lucide-react';
+import { Link2, Copy, Check, Calendar, Clock, X, Globe, User, Sparkles } from '@/components/ui/icons';
 import { useSession } from '@/components/providers/SessionProvider';
 import { useToastStore } from '@/stores/useToastStore';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';

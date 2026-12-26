@@ -13,7 +13,7 @@ import {
   Grid,
   List,
   Check,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useRightAppsStore, NoteItem } from '@/stores/useRightAppsStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { format } from 'date-fns';

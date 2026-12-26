@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Paperclip, ChevronDown, FileText, FileSpreadsheet, Image as ImageIcon,
   FolderOpen, Clock, File
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useComposeStore } from '@/stores';
 import { useRecentAttachmentsStore } from '@/stores/useRecentAttachmentsStore';
 import { useToastStore } from '@/stores/useToastStore';

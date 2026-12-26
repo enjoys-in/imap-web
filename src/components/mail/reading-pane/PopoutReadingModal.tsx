@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Maximize2, Minimize2, ExternalLink } from 'lucide-react';
+import { X, Maximize2, Minimize2, ExternalLink } from '@/components/ui/icons';
 import { ReadingPane } from './ReadingPane';
 
 interface PopoutReadingModalProps {

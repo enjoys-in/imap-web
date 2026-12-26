@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlignJustify, ListFilter, Check } from 'lucide-react';
+import { AlignJustify, ListFilter, Check } from '@/components/ui/icons';
 import { useGeneralSettingsStore, DisplayDensity } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 

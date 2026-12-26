@@ -4,6 +4,7 @@ import React from 'react';
 import { ContextMenu } from '@/components/ui/ContextMenu';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { archiveAllFromSender } from '@/hooks/mailActionMessageTools';
 import { buildMailContextMenuItems, MailContextActions } from './mailContextMenuItems';
 
 interface MailItemContextMenuProps {
@@ -131,12 +132,6 @@ export function MailItemContextMenu({
         targetEmailId: em.id,
         targetEmail: em,
       }),
-    onReportConcern: (em) =>
-      dispatchMailAction({
-        action: 'report-concern',
-        targetEmailId: em.id,
-        targetEmail: em,
-      }),
     onFindConversation: (em) =>
       dispatchMailAction({
         action: 'find-conversation',
@@ -151,11 +146,9 @@ export function MailItemContextMenu({
       dispatchMailAction({ action: 'add-contact', targetEmailId: em.id, targetEmail: em }),
     onViewSource: (em) =>
       dispatchMailAction({ action: 'view-source', targetEmailId: em.id, targetEmail: em }),
-    onToast: (title, desc, type = 'info') => {
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('airsend:toast', { detail: { title, description: desc, type } }));
-      }
-    },
+    onExportEml: (em) =>
+      dispatchMailAction({ action: 'export-eml', targetEmailId: em.id, targetEmail: em }),
+    onArchiveAllFromSender: (em) => archiveAllFromSender(em),
   };
 
   const items = buildMailContextMenuItems(email, actions);

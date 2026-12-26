@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { RefreshCw, Mail, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { RefreshCw, Mail, CheckCircle2, AlertTriangle } from '@/components/ui/icons';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 import type { CalendarsStatus } from '@/stores/useCalendarsStore';
 

@@ -10,15 +10,20 @@ import {
   shiftFolderSyncTotal,
 } from '@/lib/idb/mailCacheDb';
 import { loadFolderEmails, loadMoreFolderEmails, newestFirst, refreshFolderEmails } from '@/lib/mailSync';
+import { withoutSnoozed } from '@/lib/snoozeFilter';
 import type { MutationResult } from '@/lib/api/handlers/messageRequest';
 import { isServerMessageId, messageKey } from '@/lib/messageKey';
 import { setInboxQuota } from '@/lib/queryClientRef';
 import { holdRemoval, settleRemoval } from '@/lib/pendingRemovals';
 import { getOpenMailSession } from '@/lib/storage/mailSessionStorage';
 import { getRegisteredFolder } from '@/lib/folders';
+import { mergeSearchResults, resolveSearchFolders } from '@/lib/search/searchScope';
+import { accountDefaultSort } from '@/lib/accountSortDefaults';
 import { useGeneralSettingsStore } from './useGeneralSettingsStore';
 import { useFolderStore } from './useFolderStore';
 import { useToastStore } from './useToastStore';
+import { useMailMetaStore } from './useMailMetaStore';
+import { resolveCategoryKeyword } from '@/lib/categories';
 import { broadcastCrossTab, CROSSTAB_EVENTS } from '@/lib/broadcast/crossTabChannel';
 
 export type MailFilterTab = 'all' | 'unread' | 'flagged' | 'attachments' | 'pinned';
@@ -39,6 +44,10 @@ interface MailState {
   selectedIds: string[];
   localEmails: MailMessageMetadata[];
   isLoadingEmails: boolean;
+  /** Folder whose first load finished (success or failure); empty states wait for it. */
+  loadedFolderId: string | null;
+  /** Why the last folder load failed, if it did. */
+  emailsError: string | null;
   emailPage: number;
   hasMoreEmails: boolean;
   isLoadingMore: boolean;
@@ -130,6 +139,8 @@ export const useMailStore = create<MailState>((set, get) => ({
   selectedIds: [],
   localEmails: initialState.localEmails,
   isLoadingEmails: false,
+  loadedFolderId: null,
+  emailsError: null,
   emailPage: 1,
   hasMoreEmails: true,
   isLoadingMore: false,
@@ -144,20 +155,30 @@ export const useMailStore = create<MailState>((set, get) => ({
     if (!fId || !folder) return;
 
     const requestId = ++latestFetchId;
-    set({ isLoadingEmails: true });
+    set((state) => ({
+      isLoadingEmails: true,
+      emailsError: null,
+      loadedFolderId: state.loadedFolderId === fId ? fId : null,
+    }));
     try {
       const result = await loadFolderEmails(folder, aId || undefined, { force: options?.force });
       if (requestId !== latestFetchId) return;
       quietly(() =>
         set({
-          localEmails: result.emails,
+          localEmails: withoutSnoozed(result.emails),
           emailPage: result.pagesLoaded,
           hasMoreEmails: result.hasMore,
           isLoadingEmails: false,
+          loadedFolderId: fId,
         })
       );
-    } catch {
-      if (requestId === latestFetchId) set({ isLoadingEmails: false });
+    } catch (error) {
+      if (requestId !== latestFetchId) return;
+      set({
+        isLoadingEmails: false,
+        loadedFolderId: fId,
+        emailsError: error instanceof Error && error.message ? error.message : 'Could not load this folder.',
+      });
     }
   },
 
@@ -177,7 +198,7 @@ export const useMailStore = create<MailState>((set, get) => ({
       }
       const current = get().localEmails;
       const currentIds = new Set(current.map((e) => e.id));
-      const merged = [...current, ...fresh.filter((e) => !currentIds.has(e.id))];
+      const merged = [...current, ...withoutSnoozed(fresh).filter((e) => !currentIds.has(e.id))];
       quietly(() =>
         set({ localEmails: merged, emailPage: nextPage, hasMoreEmails: hasMore, isLoadingMore: false })
       );
@@ -193,7 +214,7 @@ export const useMailStore = create<MailState>((set, get) => ({
       const result = await refreshFolderEmails(folder, folder.accountId || undefined, options);
       if (get().selectedFolderId === folderId) {
         quietly(() =>
-          set({ localEmails: result.emails, emailPage: result.pagesLoaded, hasMoreEmails: result.hasMore })
+          set({ localEmails: withoutSnoozed(result.emails), emailPage: result.pagesLoaded, hasMoreEmails: result.hasMore })
         );
       }
     } catch {
@@ -226,9 +247,10 @@ export const useMailStore = create<MailState>((set, get) => ({
   })),
   setSelectedAccount: (id) => set((s) => {
     if (s.selectedAccountId === id) return s;
-    if (!s.selectedAccountId) return { selectedAccountId: id };
+    if (!s.selectedAccountId) return { selectedAccountId: id, ...accountDefaultSort(id) };
     return {
       selectedAccountId: id,
+      ...accountDefaultSort(id),
       localEmails: [],
       emailPage: 1,
       hasMoreEmails: true,
@@ -244,6 +266,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     const folderEmails = s.localEmails.filter((e) => e.folderId === id);
     return {
       selectedFolderId: id,
+      ...accountDefaultSort(s.selectedAccountId),
       selectedMailId: inFolder ? s.selectedMailId : (folderEmails[0]?.id || null),
       selectedIds: [],
       emailPage: 1,
@@ -279,12 +302,14 @@ export const useMailStore = create<MailState>((set, get) => ({
       set({ serverSearchResults: null, isSearchingServer: false });
       return;
     }
-    const folder = folderId || get().selectedFolderId || 'INBOX';
+    // An explicit folder wins; otherwise Settings > Search decides (all folders or current, Trash or not).
+    const current = get().selectedFolderId || 'INBOX';
+    const folders = folderId ? [folderId] : resolveSearchFolders(current, get().selectedAccountId);
     set({ isSearchingServer: true });
     try {
-      const res = await emailsApi.searchEmails(q, folder);
+      const results = await Promise.all((folders.length ? folders : [current]).map((f) => emailsApi.searchEmails(q, f)));
       if (get().searchQuery.trim() === q) {
-        set({ serverSearchResults: res.emails, isSearchingServer: false });
+        set({ serverSearchResults: mergeSearchResults(results.map((r) => r.emails)), isSearchingServer: false });
       }
     } catch {
       set({ isSearchingServer: false });
@@ -441,7 +466,9 @@ export const useMailStore = create<MailState>((set, get) => ({
       });
     });
   },
-  categorizeEmail: (emailId, category) => {
+  categorizeEmail: (emailId, requested) => {
+    // Tag with the IMAP-safe keyword ("$cat-blue"), whatever form the caller passed.
+    const category = requested ? resolveCategoryKeyword(requested, useMailMetaStore.getState().categories) : null;
     const email = get().localEmails.find((m) => m.id === emailId);
     const existing = email?.categoryKeywords || [];
     let addFlags: string[] | undefined;

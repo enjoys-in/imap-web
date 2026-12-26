@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { ShieldAlert, ExternalLink, X, AlertOctagon } from 'lucide-react';
+import { ShieldAlert, ExternalLink, X, AlertOctagon } from '@/components/ui/icons';
 import { detectPhishingLinks, SuspiciousLink } from '@/lib/phishingDetector';
 
 interface ReadingPanePhishingBannerProps {

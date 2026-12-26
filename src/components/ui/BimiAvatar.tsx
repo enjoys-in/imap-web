@@ -5,6 +5,7 @@ import { Avatar } from './avatar';
 import { getBimiLogoUrl } from '@/lib/bimiUtils';
 import { useCachedImage } from '@/lib/storage/imageCache';
 import { cn } from '@/lib/utils';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 interface BimiAvatarProps {
   name: string;
@@ -22,7 +23,8 @@ export function BimiAvatar({
   className,
 }: BimiAvatarProps) {
   const [hasError, setHasError] = useState(false);
-  const logoUrl = getBimiLogoUrl(email, explicitLogo);
+  const connectedServices = useGeneralSettingsStore((s) => s.connectedServices);
+  const logoUrl = getBimiLogoUrl(explicitLogo, connectedServices);
   const cachedLogoUrl = useCachedImage(logoUrl);
 
   const sizeClasses = {

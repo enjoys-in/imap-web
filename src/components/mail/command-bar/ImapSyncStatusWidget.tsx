@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { RefreshCw, CheckCircle2, ChevronDown, ChevronUp, Server } from 'lucide-react';
-import { useMailStore, useToastStore } from '@/stores';
+import React, { useState } from 'react';
+import { RefreshCw, Server } from '@/components/ui/icons';
+import { useMailStore } from '@/stores';
 import { useConnectionStatus } from '@/hooks/useEmailsQuery';
-import { foldersApi } from '@/lib/api';
-import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { useSyncManager } from '@/hooks/useSyncManager';
 
@@ -17,21 +15,13 @@ export function ImapSyncStatusWidget() {
     triggerManualSync,
   } = useSyncManager();
 
-  const [localFolderSwitching, setLocalFolderSwitching] = useState(false);
   const [showLogs, setShowLogs] = useState(false);
+  // Spin while the open folder is really loading, not on a timer.
+  const isLoadingFolder = useMailStore((s) => s.isLoadingEmails);
   const selectedFolderId = useMailStore((s) => s.selectedFolderId);
   const { data: connStatus } = useConnectionStatus();
 
-  // Brief sync animation when switching folders
-  useEffect(() => {
-    setLocalFolderSwitching(true);
-    const timer = setTimeout(() => {
-      setLocalFolderSwitching(false);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [selectedFolderId]);
-
-  const activeSyncing = isSyncing || localFolderSwitching;
+  const activeSyncing = isSyncing || isLoadingFolder;
   const isConnected = connStatus?.connected ?? true;
   const isIdling = connStatus?.idling ?? false;
 

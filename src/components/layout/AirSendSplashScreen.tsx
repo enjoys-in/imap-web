@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldCheck, Sparkles } from 'lucide-react';
+import { ShieldCheck, Sparkles } from '@/components/ui/icons';
 import { AirSend3DRibbon } from '../auth/AirSend3DRibbon';
 import { FluentBloomBackground } from '../auth/FluentBloomBackground';
 import { FluentCard } from '../ui/fluent/FluentCard';

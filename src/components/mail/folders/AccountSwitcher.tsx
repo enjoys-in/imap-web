@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from '@/components/ui/icons';
 import { useAccounts } from '@/hooks/useEmailsQuery';
 import { useMailStore } from '@/stores';
 import { cn } from '@/lib/utils';

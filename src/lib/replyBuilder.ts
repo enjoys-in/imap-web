@@ -1,4 +1,5 @@
 import { MailMessage, MailMessageMetadata } from '@/types';
+import { formatFullDateTime } from '@/lib/dateUtils';
 
 export type ComposeMode = 'new' | 'reply' | 'replyAll' | 'forward' | 'editDraft';
 
@@ -12,7 +13,18 @@ export interface ComposeSeed {
   references?: string | null;
 }
 
+export interface ComposeSeedOptions {
+  /** The writer's address, left out of Reply all. */
+  myEmail?: string;
+  /** Added under the new text when non-empty. */
+  signature?: string;
+  /** Replies only: include the original below a separator. Forwards always include it. */
+  quoteOriginal?: boolean;
+}
+
 const SEPARATOR = '________________________________';
+
+type Original = MailMessageMetadata | MailMessage;
 
 export function prefixSubject(prefix: string, subject: string): string {
   const s = subject.trim();
@@ -23,13 +35,11 @@ export function formatAddress(name: string, email: string): string {
   return name.trim() ? `${name} <${email}>` : email;
 }
 
-export function quoteHeader(msg: MailMessageMetadata | MailMessage): string {
-  const sentDate = new Date(msg.date).toLocaleString();
-  const fromDisplay = formatAddress(msg.fromName, msg.fromAddress);
+export function quoteHeader(msg: Original): string {
   const lines = [
     SEPARATOR,
-    `From: ${fromDisplay}`,
-    `Sent: ${sentDate}`,
+    `From: ${formatAddress(msg.fromName, msg.fromAddress)}`,
+    `Sent: ${formatFullDateTime(msg.date)}`,
     `To: ${msg.to}`,
   ];
   if (msg.cc) lines.push(`Cc: ${msg.cc}`);
@@ -37,35 +47,60 @@ export function quoteHeader(msg: MailMessageMetadata | MailMessage): string {
   return lines.join('\n');
 }
 
+const originalBody = (msg: Original): string =>
+  'bodyText' in msg && msg.bodyText ? msg.bodyText : msg.preview || '';
+
+const addressOf = (entry: string): string => (/<([^>]+)>/.exec(entry)?.[1] ?? entry).trim().toLowerCase();
+
+/** Reply-all recipients: the sender plus every To, minus me and duplicates. */
+function replyAllRecipients(replyTarget: string, original: Original, myEmail: string): string {
+  const me = myEmail.trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const entry of [replyTarget, ...(original.to?.split(',') ?? [])]) {
+    const trimmed = entry.trim();
+    const address = addressOf(trimmed);
+    if (!trimmed || (me && address === me) || seen.has(address)) continue;
+    seen.add(address);
+    out.push(trimmed);
+  }
+  return out.join(', ');
+}
+
+function withoutMe(list: string | undefined, myEmail: string): string {
+  const me = myEmail.trim().toLowerCase();
+  return (list ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry && (!me || addressOf(entry) !== me))
+    .join(', ');
+}
+
 export function buildComposeSeed(
   mode: ComposeMode,
-  original?: MailMessageMetadata | MailMessage | null,
-  myEmail = '',
-  signature = ''
+  original?: Original | null,
+  options: ComposeSeedOptions = {}
 ): ComposeSeed {
+  const { myEmail = '', signature = '', quoteOriginal = true } = options;
   const signText = signature.trim() ? `\n\n${signature.trim()}` : '';
 
   if (!original || mode === 'new') {
     return { to: '', cc: '', subject: '', body: signText, inReplyTo: null, references: null };
   }
 
-  const origBody =
-    'bodyText' in original && original.bodyText
-      ? original.bodyText
-      : original.preview || '';
   if (mode === 'editDraft') {
     return {
       to: original.to,
       cc: original.cc || '',
       bcc: original.bcc || '',
       subject: original.subject,
-      body: origBody,
+      body: originalBody(original),
       inReplyTo: original.inReplyTo,
       references: original.references,
     };
   }
 
-  const quoted = `${signText}\n\n${quoteHeader(original)}\n${origBody}`;
+  const quoted = `\n\n${quoteHeader(original)}\n${originalBody(original)}`;
   const refs = [original.references, original.messageIdHeader].filter(Boolean).join(' ').trim() || null;
 
   if (mode === 'forward') {
@@ -73,37 +108,25 @@ export function buildComposeSeed(
       to: '',
       cc: '',
       subject: prefixSubject('FW:', original.subject),
-      body: quoted,
+      body: `${signText}${quoted}`,
       inReplyTo: null,
       references: refs,
     };
   }
 
   const replyTarget = original.replyTo || formatAddress(original.fromName, original.fromAddress);
-
-  if (mode === 'reply') {
-    return {
-      to: replyTarget,
-      cc: '',
-      subject: prefixSubject('RE:', original.subject),
-      body: quoted,
-      inReplyTo: original.messageIdHeader || null,
-      references: refs,
-    };
-  }
-
-  // ReplyAll
-  const me = myEmail.toLowerCase();
-  const allTo = [replyTarget, ...(original.to?.split(',') || [])]
-    .map((s) => s.trim())
-    .filter((s) => s && !s.toLowerCase().includes(me));
-
-  return {
-    to: Array.from(new Set(allTo)).join(', '),
-    cc: original.cc || '',
+  const body = `${signText}${quoteOriginal ? quoted : ''}`;
+  const common = {
     subject: prefixSubject('RE:', original.subject),
-    body: quoted,
+    body,
     inReplyTo: original.messageIdHeader || null,
     references: refs,
+  };
+
+  if (mode === 'reply') return { to: replyTarget, cc: '', ...common };
+  return {
+    to: replyAllRecipients(replyTarget, original, myEmail),
+    cc: withoutMe(original.cc, myEmail),
+    ...common,
   };
 }

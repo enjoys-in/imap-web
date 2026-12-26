@@ -26,7 +26,7 @@ import {
   RotateCw,
   XCircle,
   ShieldCheck,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { accountsApi, type AutodiscoverResult } from '@/lib/api';
 import { ingestSessionPayload } from '@/lib/ingestSession';
 import { useSession } from '@/components/providers/SessionProvider';

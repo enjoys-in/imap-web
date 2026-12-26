@@ -6,12 +6,14 @@ import { calendarApi } from '@/lib/api';
 import { subscribeCalendarEvents } from '@/lib/api/handlers/calendar';
 import { requestWebPushPermission } from '@/lib/notificationDispatcher';
 import { useNotificationCenterStore } from '@/stores/useNotificationCenterStore';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 const REMINDER_POLL_MS = 60_000;
 const REMINDER_POLL_MAX_MS = 15 * 60_000;
 
 export function useCalendarNotifications() {
   const triggerReminder = useCalendarNotificationStore((s) => s.triggerReminder);
+  const remindersEnabled = useGeneralSettingsStore((s) => s.calendarRemindersEnabled);
   const notifiedAptsRef = useRef<Map<string, number>>(new Map());
 
   const checkUpcomingMeetings = useCallback(async () => {
@@ -87,7 +89,9 @@ export function useCalendarNotifications() {
     }
   }, [triggerReminder]);
 
+  // Settings → Notifications → Calendar reminders: when off, no polling and no SSE re-checks.
   useEffect(() => {
+    if (!remindersEnabled) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let delay = REMINDER_POLL_MS;
@@ -114,13 +118,14 @@ export function useCalendarNotifications() {
       if (timer) clearTimeout(timer);
       unsubscribeSSE();
     };
-  }, [checkUpcomingMeetings]);
+  }, [checkUpcomingMeetings, remindersEnabled]);
 
   const requestPermission = useCallback(async () => {
     return await requestWebPushPermission();
   }, []);
 
   const checkNow = useCallback(async () => {
+    if (!useGeneralSettingsStore.getState().calendarRemindersEnabled) return;
     await checkUpcomingMeetings();
   }, [checkUpcomingMeetings]);
 

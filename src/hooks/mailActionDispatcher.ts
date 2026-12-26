@@ -1,7 +1,9 @@
 import { useMailStore, useComposeStore, useToastStore } from '@/stores';
 import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
+import type { MailMessage } from '@/types';
 import { handleCoreMailAction } from './mailActionCore';
 import { handleAdvancedMailAction } from './mailActionAdvanced';
+import { undoLastMove } from './mailActionUndo';
 
 /**
  * Central action processor for all email actions dispatched across the application.
@@ -20,17 +22,17 @@ export function dispatchMailAction(detail: MailActionEventDetail) {
   if (!explicitEmail && detail.targetEmailId) {
     explicitEmail = localEmails.find((e) => e.id === detail.targetEmailId) || null;
   }
-  const activeEmail = (explicitEmail || localEmails.find((e) => e.id === selectedMailId) || null) as any;
+  const activeEmail = (explicitEmail || localEmails.find((e) => e.id === selectedMailId) || null) as MailMessage | null;
   const hasExplicitTarget = Boolean(detail.targetEmailId);
   const hasBulkSelection = !hasExplicitTarget && selectedIds.length > 0;
   const hasTarget = hasExplicitTarget || hasBulkSelection || Boolean(activeEmail);
 
   // 1. Try Core Actions (delete, archive, move, copy, categorize, snooze, flag, pin, read)
-  const handledCore = handleCoreMailAction(detail, activeEmail, explicitEmail as any, hasTarget, hasExplicitTarget, hasBulkSelection);
+  const handledCore = handleCoreMailAction(detail, activeEmail, explicitEmail as MailMessage | null, hasTarget, hasExplicitTarget, hasBulkSelection);
   if (handledCore) return;
 
   // 2. Try Advanced & Security Actions (junk, phishing, concern, block, allow, mute, search, task, contact, eml, source)
-  const handledAdv = handleAdvancedMailAction(detail, activeEmail, hasTarget, hasExplicitTarget, hasBulkSelection);
+  const handledAdv = handleAdvancedMailAction(detail, activeEmail, hasTarget);
   if (handledAdv) return;
 
   // 3. Communications & UI Actions
@@ -48,6 +50,8 @@ export function dispatchMailAction(detail: MailActionEventDetail) {
       break;
 
     case 'undo': {
+      // Moves and deletes are undone on the server too; other changes fall back to the local snapshot.
+      if (undoLastMove()) break;
       const ok = undoLastAction();
       toastStore.addToast({
         title: ok ? 'Action Undone' : 'Nothing to Undo',

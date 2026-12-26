@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Plus, FolderPlus } from 'lucide-react';
+import { Plus, FolderPlus } from '@/components/ui/icons';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { foldersApi } from '@/lib/api';
 import { useToastStore } from '@/stores/useToastStore';

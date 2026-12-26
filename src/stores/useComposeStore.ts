@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { ComposeMode, ComposeSeed, buildComposeSeed } from '@/lib/replyBuilder';
+import { ComposeMode, buildComposeSeed } from '@/lib/replyBuilder';
+import { seedWithPreferences } from '@/lib/compose/composeSeed';
 import { MailMessage, MailMessageMetadata } from '@/types';
 
 export type DraftSyncStatus = 'idle' | 'countdown' | 'saving' | 'saved';
@@ -15,9 +16,15 @@ export interface ComposeState {
   subject: string;
   body: string;
   originalMessageId?: string;
+  /** Message-ID header of the message being replied to (sent as In-Reply-To). */
+  inReplyTo?: string;
+  /** References chain of the message being replied to. */
+  references?: string;
   threadId?: string;
   attachments: File[];
   draftId?: string;
+  /** "Remind me if no reply in N days" for this message; null = off. */
+  remindNoReplyDays: number | null;
   draftStatus: DraftSyncStatus;
   draftCountdown: number;
   lastSavedTime?: string;
@@ -34,6 +41,22 @@ export interface ComposeState {
   removeAttachment: (index: number) => void;
 }
 
+/** Everything that resets when a compose window opens or closes. */
+const SESSION_RESET = {
+  originalMessageId: undefined,
+  inReplyTo: undefined,
+  references: undefined,
+  threadId: undefined,
+  draftId: undefined,
+  remindNoReplyDays: null as number | null,
+  draftStatus: 'idle' as DraftSyncStatus,
+  draftCountdown: 3,
+  lastSavedTime: undefined,
+  isAttaching: false,
+};
+
+const OPENED = { isOpen: true, isMinimized: false, attachments: [] as File[], ...SESSION_RESET };
+
 export const useComposeStore = create<ComposeState>((set) => ({
   isOpen: false,
   isMinimized: false,
@@ -45,115 +68,68 @@ export const useComposeStore = create<ComposeState>((set) => ({
   subject: '',
   body: '',
   attachments: [],
-  draftId: undefined,
-  draftStatus: 'idle',
-  draftCountdown: 3,
-  lastSavedTime: undefined,
-  isAttaching: false,
+  ...SESSION_RESET,
 
-  openNew: () =>
-    set({
-      isOpen: true,
-      isMinimized: false,
-      mode: 'new',
-      to: '',
-      cc: '',
-      bcc: '',
-      subject: '',
-      body: '',
-      originalMessageId: undefined,
-      threadId: undefined,
-      attachments: [],
-      draftId: undefined,
-      draftStatus: 'idle',
-      draftCountdown: 3,
-      lastSavedTime: undefined,
-      isAttaching: false,
-    }),
+  openNew: () => {
+    const seed = seedWithPreferences('new');
+    set({ ...OPENED, mode: 'new', to: '', cc: seed.cc, bcc: seed.bcc, subject: '', body: seed.body });
+  },
 
   openReply: (msg, replyAll = false) => {
-    const seed = buildComposeSeed(replyAll ? 'replyAll' : 'reply', msg);
-    const resolvedThreadId = msg.threadId || `thread-${msg.id}`;
+    const mode = replyAll ? 'replyAll' : 'reply';
+    const seed = seedWithPreferences(mode, msg);
     set({
-      isOpen: true,
-      isMinimized: false,
-      mode: replyAll ? 'replyAll' : 'reply',
+      ...OPENED,
+      mode,
       to: seed.to,
       cc: seed.cc,
+      bcc: seed.bcc,
       subject: seed.subject,
       body: seed.body,
       originalMessageId: msg.id,
-      threadId: resolvedThreadId,
-      attachments: [],
-      draftId: undefined,
-      draftStatus: 'idle',
-      draftCountdown: 3,
-      lastSavedTime: undefined,
-      isAttaching: false,
+      inReplyTo: seed.inReplyTo ?? undefined,
+      references: seed.references ?? undefined,
+      threadId: msg.threadId || `thread-${msg.id}`,
     });
   },
 
   openForward: (msg) => {
-    const seed = buildComposeSeed('forward', msg);
-    const resolvedThreadId = msg.threadId || `thread-${msg.id}`;
+    const seed = seedWithPreferences('forward', msg);
     set({
-      isOpen: true,
-      isMinimized: false,
+      ...OPENED,
       mode: 'forward',
       to: seed.to,
       cc: seed.cc,
+      bcc: seed.bcc,
       subject: seed.subject,
       body: seed.body,
       originalMessageId: msg.id,
-      threadId: resolvedThreadId,
-      attachments: [],
-      draftId: undefined,
-      draftStatus: 'idle',
-      draftCountdown: 3,
-      lastSavedTime: undefined,
-      isAttaching: false,
+      references: seed.references ?? undefined,
+      threadId: msg.threadId || `thread-${msg.id}`,
     });
   },
 
   openDraft: (msg, body, attachments) => {
     const seed = buildComposeSeed('editDraft', msg);
     set({
-      isOpen: true,
-      isMinimized: false,
+      ...OPENED,
       mode: 'editDraft',
       to: seed.to,
       cc: seed.cc,
       bcc: seed.bcc ?? '',
       subject: seed.subject,
       body,
-      originalMessageId: undefined,
-      threadId: undefined,
       attachments,
+      inReplyTo: seed.inReplyTo ?? undefined,
+      references: seed.references ?? undefined,
       draftId: msg.id,
-      draftStatus: 'idle',
-      draftCountdown: 3,
-      lastSavedTime: undefined,
-      isAttaching: false,
     });
   },
 
-  close: () =>
-    set({
-      isOpen: false,
-      isMinimized: false,
-      isMaximized: false,
-      originalMessageId: undefined,
-      threadId: undefined,
-      draftId: undefined,
-      draftStatus: 'idle',
-      draftCountdown: 3,
-      lastSavedTime: undefined,
-      isAttaching: false,
-    }),
+  close: () => set({ isOpen: false, isMinimized: false, isMaximized: false, ...SESSION_RESET }),
   toggleMinimize: () => set((s) => ({ isMinimized: !s.isMinimized })),
   toggleMaximize: () => set((s) => ({ isMaximized: !s.isMaximized })),
   updateFields: (fields) => set((s) => ({ ...s, ...fields })),
   addAttachment: (file) => set((s) => ({ attachments: [...s.attachments, file] })),
-  removeAttachment: (index) =>
-    set((s) => ({ attachments: s.attachments.filter((_, i) => i !== index) })),
+  removeAttachment: (index) => set((s) => ({ attachments: s.attachments.filter((_, i) => i !== index) })),
 }));

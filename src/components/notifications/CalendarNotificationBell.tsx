@@ -9,7 +9,7 @@ import {
   BellRing,
   Check,
   RefreshCw,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useCalendarNotificationStore } from '@/stores';
 import { useCalendarNotifications } from '@/hooks/useCalendarNotifications';
 import { useToastStore } from '@/stores/useToastStore';

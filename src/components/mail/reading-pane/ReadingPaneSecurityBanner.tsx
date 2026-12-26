@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ShieldAlert, ShieldCheck, Lock } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, Lock } from '@/components/ui/icons';
 import type { MessageCryptoStatus } from '@/lib/trackingDetector';
 
 interface ReadingPaneSecurityBannerProps {

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CalendarPlus, X } from 'lucide-react';
+import { CalendarPlus, X } from '@/components/ui/icons';
 import { DEFAULT_CALENDAR_COLOR } from '@/lib/calendarColors';
 import type { NewCalendarInput } from '@/lib/api/handlers/calendar';
 import { CalendarColorPicker } from './CalendarColorPicker';

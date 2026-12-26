@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { HardDrive, Paperclip, Clock, Users, Star, Trash2, FolderPlus, UploadCloud } from 'lucide-react';
+import { HardDrive, Paperclip, Clock, Users, Star, Trash2, FolderPlus, UploadCloud } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { FileCategory } from './useFilesState';
 

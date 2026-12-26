@@ -176,14 +176,9 @@ export function CalendarView() {
               onSlotClick={handleOpenSlot}
               onEventClick={handleOpenDetail}
               pendingSlot={s.createModalOpen ? { dayIndex: s.slotDay, hour: s.slotHour } : null}
-              onSelectDayHeader={(day) => {
+              onSelectDayHeader={(day, date) => {
                 s.setActiveDayIndex(day);
-                const jsDay = s.currentDate.getDay();
-                const currentIdx = jsDay === 0 ? 6 : jsDay - 1;
-                const diff = day - currentIdx;
-                const targetDate = new Date(s.currentDate);
-                targetDate.setDate(targetDate.getDate() + diff);
-                s.setCurrentDate(targetDate);
+                s.setCurrentDate(date);
                 s.setViewMode('Day');
               }}
             />

@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from '@/components/ui/icons';
 import { CommandBarActionItem } from './commandBarTypes';
 import { MailCommandBarMoveMenu } from './MailCommandBarMoveMenu';
 import { MailCommandBarSnoozeMenu } from './MailCommandBarSnoozeMenu';
-import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
 import { useAnchoredPosition } from '@/hooks/useAnchoredPosition';
 import { cn } from '@/lib/utils';
 
@@ -110,7 +110,7 @@ export function MailCommandBarOverflowMenu({ actions }: MailCommandBarOverflowMe
                     disabled={!action.enabled}
                     onClick={() => {
                       setIsOpen(false);
-                      dispatchMailAction({ action: action.id as any });
+                      dispatchMailAction({ action: action.id as MailActionType });
                     }}
                     className={cn(
                       'w-full flex items-center gap-2.5 px-3 py-1.5 text-xs text-left transition-colors cursor-pointer',

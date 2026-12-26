@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Loader2, X, Sparkles } from 'lucide-react';
+import { Search, Loader2, X, Sparkles } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { SEARCH_OPERATOR_HINTS } from '@/lib/searchParser';
+import { useSearchHistoryStore } from '@/stores/useSearchHistoryStore';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { TopHeaderSearchHistory } from './TopHeaderSearchHistory';
 
 export function TopHeaderSearchBar() {
   const searchQuery = useMailStore((s) => s.searchQuery);
@@ -11,6 +14,9 @@ export function TopHeaderSearchBar() {
   const clearSearch = useMailStore((s) => s.clearSearch);
   const executeServerSearch = useMailStore((s) => s.executeServerSearch);
   const isSearchingServer = useMailStore((s) => s.isSearchingServer);
+  const recordSearch = useSearchHistoryStore((s) => s.record);
+  const searchScope = useGeneralSettingsStore((s) => s.searchScope);
+  const includeDeleted = useGeneralSettingsStore((s) => s.includeDeletedInSearch && s.searchScope === 'all_folders');
 
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -49,9 +55,18 @@ export function TopHeaderSearchBar() {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       if (searchQuery.trim()) {
         executeServerSearch(searchQuery.trim());
+        recordSearch(searchQuery);
       }
       setIsSearchFocused(false);
     }
+  };
+
+  const handlePickHistory = (query: string) => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    setSearchQuery(query);
+    executeServerSearch(query);
+    recordSearch(query);
+    setIsSearchFocused(false);
   };
 
   const handleInsertOperator = (prefix: string) => {
@@ -103,6 +118,7 @@ export function TopHeaderSearchBar() {
 
         {isSearchFocused && (
           <div className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-neutral-900 rounded-lg shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 z-50 animate-in fade-in-50 duration-100">
+            <TopHeaderSearchHistory query={searchQuery} onPick={handlePickHistory} />
             <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
               <Sparkles className="w-3 h-3 text-[#0078d4]" />
               <span>Search filters & operators</span>
@@ -125,7 +141,7 @@ export function TopHeaderSearchBar() {
               ))}
             </div>
             <div className="mt-2 pt-1.5 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-[11px] text-neutral-400 px-2">
-              <span>Direct fuzzy search across subject, sender, body & attachments</span>
+              <span>{searchScope === 'all_folders' ? 'Searching all folders' : 'Searching the current folder'}{includeDeleted ? ', including Deleted Items' : ''}</span>
               <span>Press Enter to search</span>
             </div>
           </div>

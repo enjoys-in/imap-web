@@ -206,28 +206,71 @@ html[data-line-height="relaxed"] {
 }
 html[data-line-height="relaxed"] body { line-height: 1.7; }
 
-/* ── Surface Finishes (Fluent Mica / Frosted Glass) ──────────────────────── */
+/* ── Surface Finishes: Solid · Fluent Mica · Frosted Glass ───────────────────
+   Solid  – opaque panels (default).
+   Mica   – Windows 11: an accent-tinted base under the whole window; chrome is
+            semi-transparent so the tint shows, content sits on soft layers.
+   Glass  – macOS vibrancy: a richer colour field behind heavily blurred,
+            more transparent chrome and panels with light edge highlights.   */
+html[data-surface="mica"] {
+  --surface-backdrop:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent) 0, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--accent) 14%, transparent) 0, transparent 60%),
+    linear-gradient(color-mix(in srgb, var(--accent) 6%, var(--bg-base)), color-mix(in srgb, var(--accent) 6%, var(--bg-base)));
+  --surface-chrome: color-mix(in srgb, var(--bg-surface) 62%, transparent);
+  --surface-layer: color-mix(in srgb, var(--bg-base) 86%, transparent);
+  --surface-blur: blur(20px) saturate(125%);
+  --surface-edge: none;
+}
+html[data-surface="glass"] {
+  --surface-backdrop:
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--accent) 38%, transparent) 0, transparent 42%),
+    radial-gradient(circle at 85% 12%, color-mix(in srgb, #c026d3 22%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 70% 90%, color-mix(in srgb, #0ea5e9 26%, transparent) 0, transparent 45%),
+    linear-gradient(var(--bg-base), var(--bg-base));
+  --surface-chrome: color-mix(in srgb, var(--bg-surface) 48%, transparent);
+  --surface-layer: color-mix(in srgb, var(--bg-base) 70%, transparent);
+  --surface-blur: blur(28px) saturate(180%);
+  --surface-edge: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
 html[data-surface="mica"] body,
 html[data-surface="glass"] body {
-  background-image:
-    radial-gradient(at 12% 10%, var(--accent-soft) 0px, transparent 48%),
-    radial-gradient(at 88% 85%, color-mix(in srgb, var(--accent) 12%, transparent) 0px, transparent 52%);
+  background-color: var(--bg-base);
+  background-image: var(--surface-backdrop);
   background-attachment: fixed;
 }
-html[data-surface="mica"] [data-ui="rail"],
-html[data-surface="mica"] [data-ui="sidebar"],
-html[data-surface="mica"] [data-ui="command-bar"] {
-  background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+
+/* Chrome: rail, folder sidebar, command bar, list header. */
+html[data-surface="mica"] :is([data-ui="rail"], [data-ui="sidebar"], [data-ui="command-bar"], [data-ui="mail-list-header"]),
+html[data-surface="glass"] :is([data-ui="rail"], [data-ui="sidebar"], [data-ui="command-bar"], [data-ui="mail-list-header"]) {
+  background-color: var(--surface-chrome) !important;
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  box-shadow: var(--surface-edge);
 }
-html[data-surface="glass"] [data-ui="rail"],
-html[data-surface="glass"] [data-ui="sidebar"],
-html[data-surface="glass"] [data-ui="command-bar"],
-html[data-surface="glass"] [data-ui="mail-list-header"] {
-  background-color: color-mix(in srgb, var(--bg-surface) 64%, transparent);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
+
+/* Content layers: the message list and reading pane float on the backdrop. */
+html[data-surface="mica"] :is([data-ui="mail-list"], [data-ui="reading-pane"]),
+html[data-surface="glass"] :is([data-ui="mail-list"], [data-ui="reading-pane"]) {
+  background-color: var(--surface-layer) !important;
+  backdrop-filter: var(--surface-blur);
+  -webkit-backdrop-filter: var(--surface-blur);
+  box-shadow: var(--surface-edge);
+}
+html[data-surface="glass"] [data-ui="reading-pane"]:not(.fixed) {
+  margin: 6px;
+  border-radius: var(--r-card);
+}
+
+/* Rows let the layer show through; hover and selection stay visible. */
+html[data-surface="mica"] [data-ui="mail-row"][data-active="false"],
+html[data-surface="glass"] [data-ui="mail-row"][data-active="false"] {
+  background-color: transparent !important;
+}
+html[data-surface="mica"] [data-ui="mail-row"][data-active="false"]:hover,
+html[data-surface="glass"] [data-ui="mail-row"][data-active="false"]:hover {
+  background-color: color-mix(in srgb, var(--bg-hover) 70%, transparent) !important;
 }
 
 /* ── LOOK / STYLE PRESETS ────────────────────────────────────────────────── */

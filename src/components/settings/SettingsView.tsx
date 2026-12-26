@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Settings, Mail, Palette } from 'lucide-react';
+import { Settings, Mail, Palette } from '@/components/ui/icons';
 import { useAccounts } from '@/hooks/useEmailsQuery';
 import { useUiStore } from '@/stores';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';

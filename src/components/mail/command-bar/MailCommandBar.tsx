@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { MailPlus, ChevronDown, X } from 'lucide-react';
+import { MailPlus, ChevronDown, X } from '@/components/ui/icons';
 import { useMailStore, useComposeStore } from '@/stores';
 import { MailCommandBarActions } from './MailCommandBarActions';
 import { MailboxToolbarActions } from './MailboxToolbarActions';
+import { MailCommandBarExportMenu } from './MailCommandBarExportMenu';
 import { getRegisteredFolder, isTrashOrJunkFolder } from '@/lib/folders';
 
 export function MailCommandBar() {
@@ -12,7 +13,6 @@ export function MailCommandBar() {
   const selectedMailId = useMailStore((s) => s.selectedMailId);
   const localEmails = useMailStore((s) => s.localEmails);
   const selectedFolderId = useMailStore((s) => s.selectedFolderId);
-  const setSelectedMail = useMailStore((s) => s.setSelectedMail);
   const clearSelectedIds = useMailStore((s) => s.clearSelectedIds);
   const openNew = useComposeStore((s) => s.openNew);
 
@@ -57,6 +57,10 @@ export function MailCommandBar() {
           )}
         </div>
 
+        <div className="flex items-center gap-1 shrink-0">
+          <MailCommandBarExportMenu />
+        </div>
+
         {isTrashOrJunk && (
           <div className="flex items-center gap-1 shrink-0">
             <div className="h-4 w-px bg-neutral-300 dark:bg-neutral-700/80 mx-1 shrink-0" />
@@ -67,6 +71,8 @@ export function MailCommandBar() {
           </div>
         )}
       </div>
+
+      {/* Global surfaces opened from menus and actions */}
     </div>
   );
 }

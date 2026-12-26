@@ -1,5 +1,6 @@
 'use client';
 
+import { emptyFolderWithConfirm } from '@/hooks/mailActionBulk';
 import React from 'react';
 import { ContextMenu, ContextMenuItem } from '@/components/ui/ContextMenu';
 import { MailFolder } from '@/types';
@@ -14,7 +15,7 @@ import {
   FolderInput,
   Edit2,
   FolderX,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { useToastStore } from '@/stores/useToastStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useAlertStore } from '@/stores/useAlertStore';
@@ -37,7 +38,6 @@ export function FolderContextMenu({
 }: FolderContextMenuProps) {
   const addToast = useToastStore((s) => s.addToast);
   const markFolderAsRead = useMailStore((s) => s.markFolderAsRead);
-  const emptyFolder = useMailStore((s) => s.emptyFolder);
 
   if (!folder || !position) return null;
 
@@ -150,10 +150,8 @@ export function FolderContextMenu({
       label: folder.special === 'Trash' ? 'Empty Deleted Items' : 'Empty Junk Email',
       icon: Trash2,
       destructive: true,
-      onClick: () => {
-        emptyFolder(folder.id);
-        addToast({ title: 'Folder Emptied', description: `Emptied all items in ${folder.displayName}.`, type: 'info' });
-      },
+      // Confirms first, then reports the server's result.
+      onClick: () => void emptyFolderWithConfirm(folder.id),
     });
   }
 

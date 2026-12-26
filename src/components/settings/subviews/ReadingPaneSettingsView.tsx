@@ -8,7 +8,7 @@ import {
   AfterMoveOrDelete,
 } from '@/stores/useGeneralSettingsStore';
 import { useToastStore } from '@/stores/useToastStore';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/ui/icons';
 import { ReadingPaneLayoutGrid } from './ReadingPaneLayoutGrid';
 import { ReadingPaneOrderGrid } from './ReadingPaneOrderGrid';
 

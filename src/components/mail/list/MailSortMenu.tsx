@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Check } from 'lucide-react';
+import { ChevronDown, Check } from '@/components/ui/icons';
 import { useMailStore, MailSortField, MailSortDirection } from '@/stores';
 import { MailSortLayoutOptions } from './MailSortLayoutOptions';
 import { cn } from '@/lib/utils';

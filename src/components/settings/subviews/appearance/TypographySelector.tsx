@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Type } from 'lucide-react';
+import { Type } from '@/components/ui/icons';
 import { useGeneralSettingsStore, FontSize } from '@/stores/useGeneralSettingsStore';
 import {
   FONT_OPTIONS,

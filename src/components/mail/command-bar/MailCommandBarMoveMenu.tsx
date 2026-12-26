@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { FolderInput, ChevronDown } from 'lucide-react';
+import { FolderInput, ChevronDown } from '@/components/ui/icons';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { useFolders } from '@/hooks/useEmailsQuery';
 import { useMailStore } from '@/stores';

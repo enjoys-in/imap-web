@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { LayoutTemplate, Plus, Trash2, Check, Sparkles, FileText, X } from 'lucide-react';
+import { LayoutTemplate, Plus, Trash2, Check, Sparkles, FileText, X } from '@/components/ui/icons';
 import { useEmailTemplatesStore, replaceTemplateVariables, EmailTemplate } from '@/stores/useEmailTemplatesStore';
 import { useComposeStore } from '@/stores';
 import { useSession } from '@/components/providers/SessionProvider';

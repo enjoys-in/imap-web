@@ -1,6 +1,8 @@
 const ICON = '/icons/icon-192.png';
 const SHELL_CACHE = 'airsend-shell-v1';
 const SHELL_URLS = ['/mail', '/calendar', '/people', '/manifest.json', '/icon.svg', '/icons/icon-192.png'];
+const PREFS_CACHE = 'airsend-prefs';
+const BACKGROUND_SYNC_TAG = 'airsend-mail-refresh';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -12,7 +14,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))))
+      // Only old shell versions: attachment, image and prefs caches belong to the page.
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith('airsend-shell-') && k !== SHELL_CACHE).map((k) => caches.delete(k)))
+      )
       .then(() => self.clients.claim())
   );
 });
@@ -79,10 +84,36 @@ function sameOriginUrl(value) {
   }
 }
 
-self.addEventListener('push', (event) => {
-  const payload = readPayload(event);
-  if (!payload || !payload.title) return;
+async function readPref(key) {
+  try {
+    const hit = await caches.open(PREFS_CACHE).then((cache) => cache.match(`/__airsend/prefs/${key}`));
+    return hit ? await hit.json() : null;
+  } catch {
+    return null;
+  }
+}
 
+function toMinutes(hhmm) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+/** Mirrors src/lib/notifications/quietHours.ts isWithinQuietHours. */
+function inQuietHours(schedule, now) {
+  if (!schedule || !schedule.enabled || !Array.isArray(schedule.days) || schedule.days.length === 0) return false;
+  const start = toMinutes(schedule.start);
+  const end = toMinutes(schedule.end);
+  if (start === null || end === null) return false;
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const today = now.getDay();
+  const yesterday = (today + 6) % 7;
+  const on = (day) => schedule.days.includes(day);
+  if (start === end) return on(today);
+  if (start < end) return on(today) && minute >= start && minute < end;
+  return (on(today) && minute >= start) || (on(yesterday) && minute < end);
+}
+
+async function showPush(payload) {
   const options = {
     body: payload.body || '',
     icon: ICON,
@@ -93,8 +124,38 @@ self.addEventListener('push', (event) => {
     options.tag = payload.tag;
     options.renotify = true;
   }
+  // Browsers require every push to show something, so quiet hours collapse
+  // mail into one silent notification instead of dropping it.
+  if (inQuietHours(await readPref('quiet-hours'), new Date())) {
+    return self.registration.showNotification('AirSend', {
+      ...options,
+      body: 'New mail arrived during quiet hours',
+      tag: 'airsend-quiet-hours',
+      renotify: false,
+      silent: true,
+    });
+  }
+  return self.registration.showNotification(String(payload.title), options);
+}
 
-  event.waitUntil(self.registration.showNotification(String(payload.title), options));
+self.addEventListener('push', (event) => {
+  const payload = readPayload(event);
+  if (!payload || !payload.title) return;
+  event.waitUntil(showPush(payload));
+});
+
+// Settings → Offline → background sync (installed apps only): refresh the
+// cached app shell and ask any open AirSend window to sync mail.
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag !== BACKGROUND_SYNC_TAG) return;
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      await cache.addAll(SHELL_URLS).catch(() => undefined);
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of windows) client.postMessage({ type: 'airsend:background-sync' });
+    })()
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {

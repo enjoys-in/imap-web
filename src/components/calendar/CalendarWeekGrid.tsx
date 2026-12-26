@@ -6,38 +6,25 @@ import { CalendarEventCard } from './CalendarEventCard';
 import { useUserTimeInfo } from '@/hooks/useUserTimeInfo';
 import { getUserTimeInfo } from '@/lib/timezoneUtils';
 import { cn } from '@/lib/utils';
+import { mondayIndex, useFirstDayOfWeek, weekDates, type FirstDayOfWeek } from '@/lib/calendarWeek';
 
 interface CalendarWeekGridProps {
   events: CalendarEvent[];
   currentDate?: Date;
   onSlotClick: (dayIndex: number, hour: number, date?: Date) => void;
   onEventClick: (event: CalendarEvent) => void;
-  onSelectDayHeader?: (dayIndex: number) => void;
+  onSelectDayHeader?: (dayIndex: number, date: Date) => void;
   pendingSlot?: { dayIndex: number; hour: number } | null;
 }
 
-function getWeekDays(referenceDate: Date = new Date()) {
-  const current = new Date(referenceDate);
-  const jsDay = current.getDay(); // 0 is Sun, 1 is Mon...
-  const currentDayIndex = jsDay === 0 ? 6 : jsDay - 1; // 0=Mon ... 6=Sun
-  
-  // Calculate Monday of current week
-  const monday = new Date(current);
-  monday.setDate(current.getDate() - currentDayIndex);
-
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    const isToday = d.toDateString() === new Date().toDateString();
-    const weekdayShort = d.toLocaleDateString('en-US', { weekday: 'short' });
-    const dayNum = d.getDate();
-    return {
-      dayIndex: i,
-      date: d,
-      label: `${dayNum} ${weekdayShort}`,
-      isToday,
-    };
-  });
+function getWeekDays(referenceDate: Date, firstDay: FirstDayOfWeek) {
+  const todayKey = new Date().toDateString();
+  return weekDates(referenceDate, firstDay).map((d) => ({
+    dayIndex: mondayIndex(d),
+    date: d,
+    label: `${d.getDate()} ${d.toLocaleDateString('en-US', { weekday: 'short' })}`,
+    isToday: d.toDateString() === todayKey,
+  }));
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -58,7 +45,8 @@ export function CalendarWeekGrid({
 }: CalendarWeekGridProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const timeInfo = useUserTimeInfo();
-  const days = React.useMemo(() => getWeekDays(currentDate), [currentDate]);
+  const firstDay = useFirstDayOfWeek();
+  const days = React.useMemo(() => getWeekDays(currentDate, firstDay), [currentDate, firstDay]);
 
   const nowLineTop = (timeInfo?.decimalHour ?? 0) * 80;
 
@@ -85,7 +73,7 @@ export function CalendarWeekGrid({
           {days.map((day) => (
             <button
               key={day.dayIndex}
-              onClick={() => onSelectDayHeader?.(day.dayIndex)}
+              onClick={() => onSelectDayHeader?.(day.dayIndex, day.date)}
               className={cn(
                 'flex items-center justify-center text-xs font-semibold border-r border-neutral-200 dark:border-neutral-800 last:border-r-0 cursor-pointer hover:bg-neutral-100/60 dark:hover:bg-neutral-800/40 transition-colors',
                 day.isToday ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20' : 'text-neutral-600 dark:text-neutral-400'

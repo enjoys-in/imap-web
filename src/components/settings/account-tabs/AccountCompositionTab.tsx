@@ -1,132 +1,154 @@
 'use client';
 
 import React from 'react';
-import { PenTool, FolderPlus, Paperclip, SpellCheck } from 'lucide-react';
-import { AccountCompositionSettings } from '@/types/perAccountSettings';
-import { useToastStore } from '@/stores/useToastStore';
+import { AtSign, Keyboard, Paperclip, PenTool, Reply } from '@/components/ui/icons';
+import type { AccountCompositionSettings } from '@/types/perAccountSettings';
+import {
+  SETTINGS_INPUT_CLASS,
+  SettingsCard,
+  SettingsChoiceGrid,
+  SettingsField,
+  SettingsSelect,
+  SettingsToggle,
+} from '@/components/settings/ui';
+import { cn } from '@/lib/utils';
 
 interface AccountCompositionTabProps {
   settings: AccountCompositionSettings;
   onChange: (updates: Partial<AccountCompositionSettings>) => void;
 }
 
+const AUTO_SAVE_OPTIONS: readonly { value: number; label: string }[] = [
+  { value: 0, label: 'Off' },
+  { value: 1, label: 'Every minute' },
+  { value: 2, label: 'Every 2 minutes' },
+  { value: 3, label: 'Every 3 minutes' },
+  { value: 5, label: 'Every 5 minutes' },
+  { value: 10, label: 'Every 10 minutes' },
+];
+
+const FORMAT_OPTIONS = [
+  { value: 'both', label: 'HTML with plain-text copy', description: 'Every mail app can show the message.' },
+  { value: 'html', label: 'HTML only', description: 'Smaller messages; plain-text readers see no body text.' },
+] as const;
+
 export function AccountCompositionTab({ settings, onChange }: AccountCompositionTabProps) {
-  const addToast = useToastStore((s) => s.addToast);
-  const inputClass = 'h-7 px-2 text-xs rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#252525]';
-
   return (
-    <div className="space-y-5 text-xs text-neutral-800 dark:text-neutral-200">
-      <div>
-        <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-          <PenTool className="w-4 h-4 text-[#0078d4]" />
-          <span>Composition, Addressing & Copies</span>
-        </h4>
-        <p className="text-neutral-500 mt-0.5">Editor behaviors, auto-save, spelling, sending formats, and automated folder copies.</p>
-      </div>
+    <div className="space-y-4 text-xs text-neutral-800 dark:text-neutral-200">
+      <SettingsCard title="Editing" icon={PenTool} description="How the compose window behaves for this account.">
+        <SettingsField label="Save drafts automatically" description="The open message is saved to Drafts on this schedule.">
+          <SettingsSelect
+            value={settings.autoSaveEveryMinutes}
+            options={AUTO_SAVE_OPTIONS}
+            onChange={(value) => onChange({ autoSaveEveryMinutes: value })}
+          />
+        </SettingsField>
+        <SettingsToggle
+          label="Check spelling as you type"
+          description="Uses your browser's spell checker in the message body."
+          checked={settings.enableSpellcheckAsYouType}
+          onChange={(checked) => onChange({ enableSpellcheckAsYouType: checked })}
+        />
+        <SettingsToggle
+          label="Send formatted (HTML) messages"
+          description="**bold**, *italic*, lists, > quotes and [links](url) are sent as formatting. Off sends plain text as typed."
+          checked={settings.composeInHtml}
+          onChange={(checked) => onChange({ composeInHtml: checked })}
+        />
+        {settings.composeInHtml && (
+          <SettingsField label="HTML sending format" stacked>
+            <SettingsChoiceGrid
+              options={FORMAT_OPTIONS}
+              value={settings.sendingFormat}
+              onSelect={(value) => onChange({ sendingFormat: value })}
+            />
+          </SettingsField>
+        )}
+      </SettingsCard>
 
-      {/* General Composition & Autosave */}
-      <div className="p-3.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 space-y-2.5">
-        <span className="font-semibold text-neutral-900 dark:text-neutral-100 block">General Editing</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.addExtensionToFileName} onChange={(e) => onChange({ addExtensionToFileName: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Add extension to file name</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.confirmKeyboardSend} onChange={(e) => onChange({ confirmKeyboardSend: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Confirm when using keyboard shortcut to send</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.addLinkPreviews} onChange={(e) => onChange({ addLinkPreviews: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Add link previews when pasting URLs</span>
-          </label>
-          <div className="flex items-center gap-2">
-            <span>Auto Save every</span>
-            <input type="number" min={1} max={60} value={settings.autoSaveEveryMinutes} onChange={(e) => onChange({ autoSaveEveryMinutes: Number(e.target.value) })} className={`w-14 ${inputClass}`} />
-            <span>minutes</span>
-          </div>
-        </div>
-      </div>
+      <SettingsCard title="Sending" icon={Keyboard}>
+        <SettingsToggle
+          label="Confirm before sending with Ctrl+Enter"
+          description="Avoids sending by accident with the keyboard shortcut."
+          checked={settings.confirmKeyboardSend}
+          onChange={(checked) => onChange({ confirmKeyboardSend: checked })}
+        />
+        <SettingsToggle
+          label="Warn about missing attachments"
+          description="When the message mentions an attachment but none is attached."
+          checked={settings.checkMissingAttachments}
+          onChange={(checked) => onChange({ checkMissingAttachments: checked })}
+        />
+        {settings.checkMissingAttachments && (
+          <SettingsField
+            label="Also warn for these words"
+            description="Comma-separated, on top of phrases like “please find attached”."
+            stacked
+          >
+            <div className="flex items-center gap-2">
+              <Paperclip className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+              <input
+                type="text"
+                value={settings.missingAttachmentKeywords}
+                onChange={(e) => onChange({ missingAttachmentKeywords: e.target.value })}
+                placeholder="resume, invoice, contract"
+                className={cn(SETTINGS_INPUT_CLASS, 'w-full')}
+              />
+            </div>
+          </SettingsField>
+        )}
+      </SettingsCard>
 
-      {/* Spelling & HTML Style */}
-      <div className="p-3.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 space-y-2.5">
-        <span className="font-semibold text-neutral-900 dark:text-neutral-100 block">Spelling & HTML Format</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.checkSpellingBeforeSending} onChange={(e) => onChange({ checkSpellingBeforeSending: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Check spelling before sending</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.enableSpellcheckAsYouType} onChange={(e) => onChange({ enableSpellcheckAsYouType: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Enable spellcheck as you type</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.useReaderDefaultColors} onChange={(e) => onChange({ useReaderDefaultColors: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Use reader’s default colors</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={settings.useParagraphFormat} onChange={(e) => onChange({ useParagraphFormat: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Use Paragraph format instead of Body Text</span>
-          </label>
-        </div>
+      <SettingsCard title="Addressing" icon={AtSign}>
+        <SettingsToggle
+          label="Suggest contacts from People"
+          description="Recipient suggestions include your saved contacts, not only recent senders."
+          checked={settings.lookInLocalAddressBooks}
+          onChange={(checked) => onChange({ lookInLocalAddressBooks: checked })}
+        />
+        <SettingsToggle
+          label="Add new recipients to People"
+          description="Addresses you send to are saved as contacts if they aren't already."
+          checked={settings.autoAddOutgoingToCollected}
+          onChange={(checked) => onChange({ autoAddOutgoingToCollected: checked })}
+        />
+        <SettingsField label="Always Cc" description="Added to every new message, reply and forward.">
+          <input
+            type="text"
+            value={settings.defaultCc}
+            onChange={(e) => onChange({ defaultCc: e.target.value })}
+            placeholder="cc@example.com"
+            className={cn(SETTINGS_INPUT_CLASS, 'w-full sm:w-64')}
+          />
+        </SettingsField>
+        <SettingsField label="Always Bcc">
+          <input
+            type="text"
+            value={settings.defaultBcc}
+            onChange={(e) => onChange({ defaultBcc: e.target.value })}
+            placeholder="archive@example.com"
+            className={cn(SETTINGS_INPUT_CLASS, 'w-full sm:w-64')}
+          />
+        </SettingsField>
+      </SettingsCard>
 
-        <div className="pt-2 border-t border-neutral-200 dark:border-neutral-700/80">
-          <span className="text-[11px] font-medium text-neutral-500 block mb-1">Sending Format</span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-            <label className="flex items-start gap-1.5 cursor-pointer">
-              <input type="radio" name="sendingFormat" checked={settings.sendingFormat === 'auto'} onChange={() => onChange({ sendingFormat: 'auto' })} className="accent-[#0078d4] mt-0.5" />
-              <div><strong className="block">Automatic</strong><span className="text-neutral-500">Send HTML with Plain Text fallback.</span></div>
-            </label>
-            <label className="flex items-start gap-1.5 cursor-pointer">
-              <input type="radio" name="sendingFormat" checked={settings.sendingFormat === 'both'} onChange={() => onChange({ sendingFormat: 'both' })} className="accent-[#0078d4] mt-0.5" />
-              <div><strong className="block">Both HTML and Plain Text</strong><span className="text-neutral-500">Recipient application determines version.</span></div>
-            </label>
-            <label className="flex items-start gap-1.5 cursor-pointer">
-              <input type="radio" name="sendingFormat" checked={settings.sendingFormat === 'html'} onChange={() => onChange({ sendingFormat: 'html' })} className="accent-[#0078d4] mt-0.5" />
-              <div><strong className="block">Only HTML</strong><span className="text-neutral-500">Strict HTML without fallback.</span></div>
-            </label>
-            <label className="flex items-start gap-1.5 cursor-pointer">
-              <input type="radio" name="sendingFormat" checked={settings.sendingFormat === 'plaintext'} onChange={() => onChange({ sendingFormat: 'plaintext' })} className="accent-[#0078d4] mt-0.5" />
-              <div><strong className="block">Only Plain Text</strong><span className="text-neutral-500">Styles disabled for maximum compatibility.</span></div>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      {/* Copies & Sent Folders */}
-      <div className="p-3.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-800/40 space-y-2.5">
-        <span className="font-semibold text-neutral-900 dark:text-neutral-100 block">Copies & Folders</span>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={settings.placeCopyInSent} onChange={(e) => onChange({ placeCopyInSent: e.target.checked })} className="accent-[#0078d4] rounded" />
-          <span>Place a copy in &quot;Sent&quot; folder on {settings.sentFolderAccount}</span>
-        </label>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" checked={settings.placeRepliesInCurrentFolder} onChange={(e) => onChange({ placeRepliesInCurrentFolder: e.target.checked })} className="accent-[#0078d4] rounded" />
-          <span>Place replies in the folder of the message being replied to</span>
-        </label>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div>
-            <label className="text-[11px] text-neutral-500 block mb-0.5">Cc these email addresses:</label>
-            <input type="text" value={settings.defaultCc} onChange={(e) => onChange({ defaultCc: e.target.value })} placeholder="cc@domain.com" className={`w-full ${inputClass}`} />
-          </div>
-          <div>
-            <label className="text-[11px] text-neutral-500 block mb-0.5">Bcc these email addresses:</label>
-            <input type="text" value={settings.defaultBcc} onChange={(e) => onChange({ defaultBcc: e.target.value })} placeholder="bcc@domain.com" className={`w-full ${inputClass}`} />
-          </div>
-        </div>
-
-        <div className="pt-2 border-t border-neutral-200 dark:border-neutral-700/80 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked={settings.autoQuoteOnReply} onChange={(e) => onChange({ autoQuoteOnReply: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Automatically quote original message on reply</span>
-          </label>
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked={settings.includeSignatureForReplies} onChange={(e) => onChange({ includeSignatureForReplies: e.target.checked })} className="accent-[#0078d4] rounded" />
-            <span>Include signature for replies</span>
-          </label>
-        </div>
-      </div>
+      <SettingsCard title="Replies and forwards" icon={Reply}>
+        <SettingsToggle
+          label="Quote the original message when replying"
+          checked={settings.autoQuoteOnReply}
+          onChange={(checked) => onChange({ autoQuoteOnReply: checked })}
+        />
+        <SettingsToggle
+          label="Include my signature in replies"
+          checked={settings.includeSignatureForReplies}
+          onChange={(checked) => onChange({ includeSignatureForReplies: checked })}
+        />
+        <SettingsToggle
+          label="Include my signature in forwards"
+          checked={settings.includeSignatureForForwards}
+          onChange={(checked) => onChange({ includeSignatureForForwards: checked })}
+        />
+      </SettingsCard>
     </div>
   );
 }

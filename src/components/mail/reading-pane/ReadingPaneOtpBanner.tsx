@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { ShieldCheck, Copy, Check, X, KeyRound, Clock, ShieldAlert } from 'lucide-react';
+import { ShieldCheck, Copy, Check, X, KeyRound, Clock, ShieldAlert } from '@/components/ui/icons';
 import { detectOtpCode, DetectedOtp } from '@/lib/otpParser';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';

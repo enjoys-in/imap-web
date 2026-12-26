@@ -1,8 +1,9 @@
 'use client';
 
+import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CornerUpLeft, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, CornerUpLeft, Send, Trash2 } from '@/components/ui/icons';
 import { useMailStore, useComposeStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { emailsApi } from '@/lib/api';
@@ -21,7 +22,6 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
   const { account, accounts } = useSession();
   const myEmails = getUserEmails(account?.email, accounts);
   const localEmails = useMailStore((s) => s.localEmails);
-  const deleteEmail = useMailStore((s) => s.deleteEmail);
   const openReply = useComposeStore((s) => s.openReply);
   const addOrSelectEmail = useMailStore((s) => s.addOrSelectEmail);
 
@@ -102,7 +102,7 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => openReply(targetEmail, false)} className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded text-neutral-600 dark:text-neutral-300 cursor-pointer" title="Reply"><CornerUpLeft className="w-4 h-4" /></button>
-          <button onClick={() => deleteEmail(targetEmail.id)} className="p-1.5 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 rounded text-neutral-600 dark:text-neutral-300 cursor-pointer" title="Delete thread"><Trash2 className="w-4 h-4" /></button>
+          <button onClick={() => dispatchMailAction({ action: 'delete', targetEmailId: targetEmail.id, targetEmail })} className="p-1.5 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 rounded text-neutral-600 dark:text-neutral-300 cursor-pointer" title="Delete thread"><Trash2 className="w-4 h-4" /></button>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { dispatchNotification } from '@/lib/notificationDispatcher';
 import { ToastAction } from '@/stores/useToastStore';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 export interface CalendarReminder {
   id: string;
@@ -54,6 +55,7 @@ export const useCalendarNotificationStore = create<CalendarNotificationState>((s
   },
 
   triggerReminder: ({ appointmentId, title, timeStr, location, meetUrl }) => {
+    if (!useGeneralSettingsStore.getState().calendarRemindersEnabled) return;
     const id = `rem-${appointmentId}-${Date.now()}`;
     const newRem: CalendarReminder = {
       id,

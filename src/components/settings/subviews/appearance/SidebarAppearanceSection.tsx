@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { PanelLeftClose, PanelLeft, Hash, BellOff } from 'lucide-react';
-import { useGeneralSettingsStore, SidebarMode, FolderBadgeStyle } from '@/stores/useGeneralSettingsStore';
+import { PanelLeftClose, PanelLeft, Hash, BellOff } from '@/components/ui/icons';
+import { useGeneralSettingsStore, FolderBadgeStyle } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 
 export function SidebarAppearanceSection() {

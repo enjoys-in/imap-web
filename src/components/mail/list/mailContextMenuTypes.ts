@@ -18,11 +18,11 @@ export interface MailContextActions {
   onMute: (id: string) => void;
   onReportJunk: (email: MailMessageMetadata | MailMessage) => void;
   onReportPhishing: (email: MailMessageMetadata | MailMessage) => void;
-  onReportConcern: (email: MailMessageMetadata | MailMessage) => void;
   onFindConversation: (email: MailMessageMetadata | MailMessage) => void;
   onFindFromSender: (email: MailMessageMetadata | MailMessage) => void;
   onCreateTask: (email: MailMessageMetadata | MailMessage) => void;
   onAddContact: (email: MailMessageMetadata | MailMessage) => void;
   onViewSource: (email: MailMessageMetadata | MailMessage) => void;
-  onToast: (title: string, desc: string, type?: 'success' | 'info' | 'warning') => void;
+  onExportEml: (email: MailMessageMetadata | MailMessage) => void;
+  onArchiveAllFromSender: (email: MailMessageMetadata | MailMessage) => void;
 }

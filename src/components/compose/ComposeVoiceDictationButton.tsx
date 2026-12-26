@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Mic, MicOff, Loader2 } from 'lucide-react';
+import { Mic, MicOff, Loader2 } from '@/components/ui/icons';
 import { useComposeStore } from '@/stores';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';

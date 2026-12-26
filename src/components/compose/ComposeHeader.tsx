@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Minus, Maximize2, Minimize2, X } from 'lucide-react';
+import { Minus, Maximize2, Minimize2, X } from '@/components/ui/icons';
 import { useComposeStore } from '@/stores';
 
 interface ComposeHeaderProps {

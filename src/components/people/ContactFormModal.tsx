@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Save } from 'lucide-react';
+import { X, Save } from '@/components/ui/icons';
 import type { ContactRecord } from '@/lib/vcard';
 
 interface ContactFormModalProps {

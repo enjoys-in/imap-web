@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Check, Plus, Settings, User } from 'lucide-react';
+import { Check, Plus, Settings, User } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 export interface WorkspaceItem {

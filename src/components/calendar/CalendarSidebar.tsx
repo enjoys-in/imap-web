@@ -18,7 +18,7 @@ import {
   CalendarClock,
   Mail,
   AlertTriangle,
-} from 'lucide-react';
+} from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { useTeamAvailabilityStore } from '@/stores/useTeamAvailabilityStore';
 import { useRightAppsStore } from '@/stores/useRightAppsStore';

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Square, Layers, Sparkles, Check } from 'lucide-react';
+import { Square, Layers, Sparkles, Check } from '@/components/ui/icons';
 import { SurfaceEffect } from '@/lib/themes';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
@@ -13,8 +13,8 @@ const SURFACE_OPTIONS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { value: 'solid', label: 'Solid', description: 'Crisp opaque panels & maximum legibility', icon: Square },
-  { value: 'mica', label: 'Fluent Mica', description: 'Subtle ambient tint & soft blurred chrome', icon: Layers },
-  { value: 'glass', label: 'Frosted Glass', description: 'Translucent vibrancy across sidebars & bars', icon: Sparkles },
+  { value: 'mica', label: 'Fluent Mica', description: 'Accent-tinted window base, see-through chrome, soft layers', icon: Layers },
+  { value: 'glass', label: 'Frosted Glass', description: 'Vivid backdrop behind blurred, translucent panels', icon: Sparkles },
 ];
 
 export function SurfaceEffectSelector() {

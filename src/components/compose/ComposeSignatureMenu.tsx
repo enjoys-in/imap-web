@@ -2,8 +2,9 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { FileSignature, ChevronDown, Check, Settings, Edit3, X } from 'lucide-react';
-import { useComposeStore } from '@/stores';
+import { FileSignature, ChevronDown, Check, Settings, Edit3, X } from '@/components/ui/icons';
+import { useComposeStore, useMailStore } from '@/stores';
+import { signatureText } from '@/lib/compose/composePreferences';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useMailMetaStore } from '@/stores/useMailMetaStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -25,16 +26,16 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
   const updateFields = useComposeStore((s) => s.updateFields);
   const settingsSig = useGeneralSettingsStore((s) => s.emailSignature);
   const savedSignatures = useMailMetaStore((s) => s.signatures);
+  const accountId = useMailStore((s) => s.selectedAccountId);
   const updateSettings = useGeneralSettingsStore((s) => s.updateSettings);
   const addToast = useToastStore((s) => s.addToast);
   const { account } = useSession();
 
   const signatureOptions = useMemo<SignatureOption[]>(() => {
-    const options: SignatureOption[] = savedSignatures.map((s) => ({
-      id: s.id,
-      name: s.name,
-      body: s.text || s.html.replace(/<[^>]+>/g, ''),
-    }));
+    // This account's signatures (Accounts > Signatures), plus any not tied to an account.
+    const options: SignatureOption[] = savedSignatures
+      .filter((s) => !s.accountId || !accountId || s.accountId === accountId)
+      .map((s) => ({ id: s.id, name: s.name, body: signatureText(s) }));
     if (settingsSig.trim() && !options.some((o) => o.body.trim() === settingsSig.trim())) {
       options.push({ id: 'saved', name: 'Saved signature', body: settingsSig });
     }
@@ -43,7 +44,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
       options.push({ id: 'account', name: 'Account details', body: `--\n${identity}` });
     }
     return options;
-  }, [savedSignatures, settingsSig, account?.displayName, account?.email]);
+  }, [savedSignatures, accountId, settingsSig, account?.displayName, account?.email]);
 
   const containerRef = useRef<HTMLDivElement>(null);
 

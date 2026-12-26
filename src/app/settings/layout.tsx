@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { X } from '@/components/ui/icons';
 import { SettingsNavColumns } from '@/components/settings/SettingsNavColumns';
 
 export const instant = false;
