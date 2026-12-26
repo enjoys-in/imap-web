@@ -1,10 +1,13 @@
 import {
   CornerUpLeft, ReplyAll, CornerUpRight, Trash2, Archive,
   FolderInput, Copy, Layers, Mail, MailOpen, Pin, Tag, Flag, Clock,
-  Sliders, Settings,
+  Sliders, Settings, CalendarPlus, KeyRound,
 } from '@/components/ui/icons';
 import type { ContextMenuItem } from '@/components/ui/ContextMenu';
 import { findRegisteredSpecialFolder, listRegisteredFolders } from '@/lib/folders';
+import { addInviteToCalendar, copyCodeFrom, inviteAttachment, mayHaveCode } from '@/lib/quickActions';
+import { useQuickEventStore } from '@/stores/useQuickEventStore';
+import type { MailMessageMetadata } from '@/types';
 import { SNOOZE_PRESETS } from '@/lib/snooze';
 import { archiveAllFromSender } from '@/hooks/mailActionMessageTools';
 import { alwaysArchiveSender, forwardRuleFor, openRuleEditor, ruleFromMessage } from '@/lib/mailFilters/ruleSeed';
@@ -31,6 +34,24 @@ export function buildDestinationItems(
     }));
 }
 
+function quickItems(email: MailMessageMetadata): ContextMenuItem[] {
+  const items: ContextMenuItem[] = [];
+  if (mayHaveCode(email)) {
+    items.push({
+      label: 'Copy verification code',
+      icon: KeyRound,
+      iconColor: 'text-accent-fg',
+      onClick: () => void copyCodeFrom(email),
+    });
+  }
+  items.push(
+    inviteAttachment(email)
+      ? { label: 'Add invitation to calendar', icon: CalendarPlus, iconColor: 'text-accent-fg', onClick: () => void addInviteToCalendar(email) }
+      : { label: 'Create event…', icon: CalendarPlus, onClick: () => useQuickEventStore.getState().open(email) }
+  );
+  return items;
+}
+
 export function buildMailContextMenuItems(target: MailContextTarget, run: RunMailAction): ContextMenuItem[] {
   const { email, members } = target;
   const allRead = members.every((member) => member.isRead);
@@ -44,6 +65,7 @@ export function buildMailContextMenuItems(target: MailContextTarget, run: RunMai
     { label: 'Reply', icon: CornerUpLeft, iconColor: 'text-purple-400', onClick: () => run('reply') },
     { label: 'Reply all', icon: ReplyAll, iconColor: 'text-purple-400', onClick: () => run('reply-all') },
     { label: 'Forward', icon: CornerUpRight, iconColor: 'text-cyan-400', onClick: () => run('forward') },
+    ...quickItems(email),
     { divider: true, label: '' },
 
     { label: 'Delete', icon: Trash2, destructive: true, onClick: () => run('delete') },
@@ -57,7 +79,7 @@ export function buildMailContextMenuItems(target: MailContextTarget, run: RunMai
       icon: allRead ? Mail : MailOpen,
       onClick: () => run(allRead ? 'mark-unread' : 'mark-read'),
     },
-    { label: allPinned ? 'Unpin' : 'Pin', icon: Pin, iconColor: 'text-[#0078d4]', onClick: () => run('toggle-pin') },
+    { label: allPinned ? 'Unpin' : 'Pin', icon: Pin, iconColor: 'text-accent-fg', onClick: () => run('toggle-pin') },
     { label: 'Categorize', icon: Tag, children: buildCategoryItems(email, run) },
     { label: 'Show in tab', icon: Layers, disabled: !sender, children: buildTabItems(email) },
     {

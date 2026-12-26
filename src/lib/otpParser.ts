@@ -36,6 +36,9 @@ const AUTH_KEYWORDS = [
 
 const AUTH_REGEX = new RegExp(`(?:${AUTH_KEYWORDS.join('|')})`, 'i');
 
+export const mentionsAuthCode = (text?: string): boolean =>
+  Boolean(text) && (AUTH_REGEX.test(text!) || /\bcode\b|\bverify\b|\bsign[- ]?in\b/i.test(text!));
+
 function cleanHtmlText(html?: string): string {
   if (!html) return '';
   return html

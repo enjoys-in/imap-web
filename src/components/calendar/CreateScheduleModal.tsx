@@ -134,13 +134,13 @@ export function CreateScheduleModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/60 backdrop-blur-xs animate-in fade-in">
       <div
         className={cn(
-          'bg-[#1e1e1e] text-neutral-100 shadow-2xl border border-neutral-800 flex flex-col transition-all',
+          'bg-canvas text-fg shadow-2xl border border-line flex flex-col transition-all',
           isMaximized ? 'fixed inset-0 w-full h-full rounded-none' : 'w-full max-w-5xl rounded-lg max-h-[92vh] overflow-hidden'
         )}
       >
         <div className="relative z-30 shrink-0">
           <ScheduleTopBar
-            isEdit={!!initialEvent}
+            isEdit={Boolean(initialEvent?.id)}
             onClose={onClose}
             isSeries={isSeries}
             setIsSeries={setIsSeries}
@@ -158,7 +158,7 @@ export function CreateScheduleModal({
           />
         </div>
 
-        <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-[#1e1e1e] relative z-10">
+        <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas relative z-10">
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             <ScheduleFormFields
               title={title}
