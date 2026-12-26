@@ -111,7 +111,7 @@ such as service URLs and display settings in it.
 
 On Vercel, add the same variables under **Project Settings > Environment
 Variables** (for example `BASE_URL`, `API_URL`, `CALENDAR_API_URL`,
-`APP_NAME`, `APP_VERSION`, and `ENABLE_WEBPUSH`). Set values for the required
+`APP_NAME` and `ENABLE_WEBPUSH`). Set values for the required
 deployment environments, then deploy or redeploy; Vercel supplies these values
 to the build, which generates `public/config.js`. Changes to these variables
 take effect on the next deployment. Ensure the Vercel Build Command runs

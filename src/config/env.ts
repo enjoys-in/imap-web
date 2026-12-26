@@ -27,7 +27,7 @@ export const env: AppConfig = {
   calendarUrl: (process.env.CALENDAR_URL || process.env.CALENDAR_API_URL || 'http://localhost:8443').replace(/\/+$/, ''),
   apiVersion: process.env.API_VERSION || 'v1',
   appName: process.env.APP_NAME || 'AirSend',
-  appVersion: process.env.APP_VERSION || version,
+  appVersion: version,
   nodeEnv: process.env.NODE_ENV || 'development',
   defaultTheme: 'dark',
   enableWebPush: process.env.ENABLE_WEBPUSH !== 'false',
