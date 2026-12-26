@@ -51,7 +51,8 @@ function useSyncCore() {
       }
 
       try {
-        await foldersApi.syncCompleteMailbox();
+        // A manual refresh is a full check, including flags on older messages.
+        await foldersApi.syncCompleteMailbox({ deep: !isAuto });
 
         // Invalidate React Query caches for immediate UI update
         await useFolderStore.getState().syncFolders(selectedAccountId, selectedFolderId);

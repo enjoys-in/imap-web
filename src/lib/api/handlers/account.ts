@@ -394,7 +394,8 @@ export async function getAccountById(id: string): Promise<Account | null> {
  */
 export async function syncAccount(id: string): Promise<{ synced: boolean; timestamp: string }> {
   try {
-    await apiClient.get('/sync-all');
+    // "Sync now" is a manual, full check (flags on older messages too).
+    await apiClient.get('/sync-all?deep=true');
     return { synced: true, timestamp: new Date().toISOString() };
   } catch {
     return { synced: false, timestamp: new Date().toISOString() };

@@ -117,11 +117,13 @@ export async function getMailboxTree(): Promise<any> {
 }
 
 /**
- * Trigger global sync of all mailboxes.
+ * Trigger global sync of all mailboxes. `deep` (manual refresh) also re-reads
+ * the read/flag state of every stored message, so changes made in other mail
+ * clients show up even on servers without CONDSTORE.
  */
-export async function syncCompleteMailbox(): Promise<any> {
+export async function syncCompleteMailbox(options: { deep?: boolean } = {}): Promise<any> {
   try {
-    const data = await apiClient.get<any>('/sync-all');
+    const data = await apiClient.get<any>(options.deep ? '/sync-all?deep=true' : '/sync-all');
     return data?.result || data;
   } catch {
     return null;
