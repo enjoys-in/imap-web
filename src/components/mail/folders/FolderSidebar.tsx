@@ -53,7 +53,7 @@ export function FolderSidebar({
   const userIdx = typeof accountIndex === 'number' ? accountIndex : 0;
   const primaryAccount = accounts?.[userIdx] || accounts?.[0] || { id: selectedAccountId, email: '' };
   const otherAccounts = accounts?.filter((_, idx) => idx !== userIdx) || [];
-  const appVersion = getClientConfig().appVersion || '1.0.0';
+  const appVersion = getClientConfig().appVersion;
 
   const activeAccId = primaryAccount.id || selectedAccountId;
   const { data: folders, isLoading: foldersLoading } = useFolders(activeAccId);

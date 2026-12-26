@@ -6,7 +6,7 @@ window.__RUNTIME_CONFIG__ = {
   "calendarUrl": "http://localhost:8443",
   "apiVersion": "v1",
   "appName": "AirSend",
-  "appVersion": "1.0.0",
+  "appVersion": "1.1.0",
   "nodeEnv": "production",
   "defaultTheme": "dark",
   "enableWebPush": true

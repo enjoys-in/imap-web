@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import nextEnv from '@next/env';
 
@@ -7,6 +7,7 @@ const mode = process.argv[2] === 'production' ? 'production' : 'development';
 process.env.NODE_ENV ||= mode;
 nextEnv.loadEnvConfig(projectDir, mode === 'development');
 
+const { version } = JSON.parse(await readFile(path.join(projectDir, 'package.json'), 'utf8'));
 const trimTrailingSlashes = (value) => value.replace(/\/+$/, '');
 const baseUrl = trimTrailingSlashes(process.env.BASE_URL || 'http://localhost:9503');
 const calendarApiUrl = trimTrailingSlashes(
@@ -22,7 +23,7 @@ const config = {
   calendarUrl,
   apiVersion: process.env.API_VERSION || 'v1',
   appName: process.env.APP_NAME || 'AirSend',
-  appVersion: process.env.APP_VERSION || '1.0.0',
+  appVersion: process.env.APP_VERSION || version,
   nodeEnv: process.env.NODE_ENV || 'development',
   defaultTheme: 'dark',
   enableWebPush: process.env.ENABLE_WEBPUSH !== 'false',

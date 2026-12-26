@@ -21,7 +21,7 @@ window.__RUNTIME_CONFIG__ = {
 
   // Branding & display settings
   appName: 'AirSend',
-  appVersion: '1.0.0',
+  appVersion: '1.1.0',
   nodeEnv: 'development',
   defaultTheme: 'dark',
 

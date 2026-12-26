@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import type { AppConfig } from './env';
 
 // Default in-memory configuration store for client-side execution
@@ -8,7 +9,7 @@ const DEFAULT_CLIENT_CONFIG: AppConfig = {
   calendarUrl: 'http://localhost:8443',
   apiVersion: 'v1',
   appName: 'AirSend',
-  appVersion: '1.0.0',
+  appVersion: version,
   nodeEnv: 'production',
   defaultTheme: 'dark',
   enableWebPush: true,

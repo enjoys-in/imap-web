@@ -3,6 +3,8 @@
  * Client-side runtime configuration strictly comes from window.__RUNTIME_CONFIG__ (public/config.js).
  * ZERO usage of NEXT_PUBLIC_* variables.
  */
+import { version } from '../../package.json';
+
 export interface AppConfig {
   baseUrl?: string;
   apiUrl: string;
@@ -25,7 +27,7 @@ export const env: AppConfig = {
   calendarUrl: (process.env.CALENDAR_URL || process.env.CALENDAR_API_URL || 'http://localhost:8443').replace(/\/+$/, ''),
   apiVersion: process.env.API_VERSION || 'v1',
   appName: process.env.APP_NAME || 'AirSend',
-  appVersion: process.env.APP_VERSION || '1.0.0',
+  appVersion: process.env.APP_VERSION || version,
   nodeEnv: process.env.NODE_ENV || 'development',
   defaultTheme: 'dark',
   enableWebPush: process.env.ENABLE_WEBPUSH !== 'false',
