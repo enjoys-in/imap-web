@@ -69,7 +69,7 @@ export function ImapSyncStatusWidget() {
               <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             </span>
             <span className="font-medium text-[11px]">
-              {isBlocked ? `Synced (${formattedCooldown})` : isIdling ? 'IMAP Idle (Live)' : 'Connected'}
+              {isBlocked ? `Synced (${formattedCooldown})` : !isConnected ? 'Disconnected' : isIdling ? 'IMAP Idle (Live)' : 'Connected'}
             </span>
           </>
         )}

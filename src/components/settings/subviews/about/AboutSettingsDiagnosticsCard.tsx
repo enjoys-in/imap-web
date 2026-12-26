@@ -33,14 +33,14 @@ export function AboutSettingsDiagnosticsCard() {
   const connection = useConnectionStatus();
   const capabilities = useServerCapabilities();
   const { data: jobs } = useJobList(5);
-  const conn = connection.data;
+  const conn = connection.isError ? undefined : connection.data;
   const caps = capabilities.data;
   const names = capabilityNames(caps);
 
   const refreshCapabilities = async () => {
     setRefreshing(true);
     const report = await capabilitiesApi.refreshCapabilities();
-    await capabilities.refetch();
+    await Promise.all([capabilities.refetch(), connection.refetch()]);
     setRefreshing(false);
     addToast(
       report
@@ -58,8 +58,8 @@ export function AboutSettingsDiagnosticsCard() {
     }
   };
 
-  const connectionText = connection.isLoading ? 'Checking…' : connection.isError || !conn ? 'Unavailable' : conn.connected ? 'Connected' : 'Disconnected';
-  const connectionDot = conn?.connected ? 'bg-emerald-500' : connection.isLoading ? 'bg-neutral-400 animate-pulse' : 'bg-rose-500';
+  const connectionText = connection.isLoading ? 'Checking…' : !conn ? 'Unavailable' : conn.connected ? 'Connected' : 'Disconnected';
+  const connectionDot = conn?.connected ? 'bg-emerald-500' : connection.isLoading ? 'bg-neutral-400 animate-pulse' : conn ? 'bg-rose-500' : 'bg-neutral-400';
 
   return (
     <SettingsCard

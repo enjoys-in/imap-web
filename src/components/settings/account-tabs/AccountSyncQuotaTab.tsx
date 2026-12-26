@@ -16,7 +16,7 @@ function StatusDot({ on }: { on: boolean }) {
 }
 
 export function AccountSyncQuotaTab({ accountId }: AccountSyncQuotaTabProps) {
-  const { connection, isCheckingConnection, isSyncing, lastSyncedAt, syncNow } = useAccountSync(accountId);
+  const { connection, isCheckingConnection, isConnectionUnknown, isSyncing, lastSyncedAt, syncNow } = useAccountSync(accountId);
 
   return (
     <div className="space-y-4">
@@ -29,6 +29,8 @@ export function AccountSyncQuotaTab({ accountId }: AccountSyncQuotaTabProps) {
           <span className="text-neutral-700 dark:text-neutral-300">
             {isCheckingConnection ? (
               'Checking…'
+            ) : isConnectionUnknown ? (
+              'Unavailable'
             ) : (
               <>
                 <StatusDot on={Boolean(connection?.connected)} />

@@ -13,7 +13,7 @@ export function useAccountSync(accountId: string) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
-  const { data: connection, isLoading: isCheckingConnection, refetch: refetchConnection } = useQuery({
+  const { data: connection, isLoading: isCheckingConnection, isError: isConnectionUnknown, refetch: refetchConnection } = useQuery({
     queryKey: ['connectionStatus'],
     queryFn: () => accountsApi.getConnectionStatus(),
     refetchInterval: 30000,
@@ -36,5 +36,5 @@ export function useAccountSync(accountId: string) {
     addToast({ title: 'Mailbox synced', description: 'Folders and counts are up to date.', type: 'success' });
   }, [accountId, addToast, queryClient, refetchConnection]);
 
-  return { connection, isCheckingConnection, isSyncing, lastSyncedAt, syncNow };
+  return { connection, isCheckingConnection, isConnectionUnknown, isSyncing, lastSyncedAt, syncNow };
 }

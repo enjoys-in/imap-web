@@ -410,10 +410,9 @@ export async function syncAccount(id: string): Promise<{ synced: boolean; timest
  * Check whether the active IMAP connection is healthy and idling.
  */
 export async function getConnectionStatus(): Promise<ConnectionStatusResponse> {
-  try {
-    const data = await apiClient.get<any>('/connection-status');
-    return data?.result || data || { connected: false };
-  } catch {
-    return { connected: false };
+  const data = await apiClient.get<{ result?: ConnectionStatusResponse | null; message?: string }>('/connection-status');
+  if (typeof data?.result?.connected !== 'boolean') {
+    throw new Error(data?.message || 'The connection status could not be read.');
   }
+  return data.result;
 }
