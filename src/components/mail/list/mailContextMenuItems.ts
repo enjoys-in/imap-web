@@ -1,6 +1,6 @@
 import {
   CornerUpLeft, ReplyAll, CornerUpRight, Trash2, Archive,
-  FolderInput, Copy, Mail, MailOpen, Pin, Tag, Flag, Clock,
+  FolderInput, Copy, Layers, Mail, MailOpen, Pin, Tag, Flag, Clock,
   Sliders, Settings,
 } from '@/components/ui/icons';
 import type { ContextMenuItem } from '@/components/ui/ContextMenu';
@@ -11,6 +11,7 @@ import { alwaysArchiveSender, forwardRuleFor, openRuleEditor, ruleFromMessage } 
 import type { MailContextTarget, RunMailAction } from './mailContextMenuTypes';
 import { buildSecurityAndAdvancedItems } from './mailContextMenuAdvanced';
 import { buildCategoryItems } from './mailContextMenuCategories';
+import { buildTabItems } from './mailContextMenuTabs';
 
 export * from './mailContextMenuTypes';
 
@@ -58,6 +59,7 @@ export function buildMailContextMenuItems(target: MailContextTarget, run: RunMai
     },
     { label: allPinned ? 'Unpin' : 'Pin', icon: Pin, iconColor: 'text-[#0078d4]', onClick: () => run('toggle-pin') },
     { label: 'Categorize', icon: Tag, children: buildCategoryItems(email, run) },
+    { label: 'Show in tab', icon: Layers, disabled: !sender, children: buildTabItems(email) },
     {
       label: 'Flag',
       icon: Flag,

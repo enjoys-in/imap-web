@@ -2,6 +2,7 @@
 
 import { useShallow } from 'zustand/react/shallow';
 import { useMailStore } from '@/stores';
+import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
 
 export type MailListView = 'skeleton' | 'error' | 'empty' | 'rows';
 
@@ -9,7 +10,7 @@ export interface MailListLoadState {
   view: MailListView;
   /** Rows are on screen but a refresh or search is in flight. */
   isRefreshing: boolean;
-  emptyReason: 'folder' | 'search' | 'filter';
+  emptyReason: 'folder' | 'search' | 'filter' | 'tab';
   error: string | null;
   retry: () => void;
 }
@@ -30,6 +31,7 @@ export function useMailListLoadState(activeFolderId: string | undefined, visible
     }))
   );
   const fetchEmails = useMailStore((s) => s.fetchEmails);
+  const inTab = useInboxWorkflowStore((s) => s.splitTab !== 'all');
 
   const isSearch = Boolean(searchQuery.trim());
   const folderLoaded = !activeFolderId || loadedFolderId === activeFolderId;
@@ -45,7 +47,7 @@ export function useMailListLoadState(activeFolderId: string | undefined, visible
   return {
     view,
     isRefreshing: busy && visibleCount > 0,
-    emptyReason: isSearch ? 'search' : filterTab !== 'all' ? 'filter' : 'folder',
+    emptyReason: isSearch ? 'search' : filterTab !== 'all' ? 'filter' : inTab ? 'tab' : 'folder',
     error: emailsError,
     retry: () => void fetchEmails(activeFolderId, undefined, { force: true }),
   };

@@ -15,6 +15,7 @@ import {
 import { notifyNewMail } from '@/lib/notifications/newMailNotifier';
 import { applyIncomingFilters, predictIncomingFilters } from '@/lib/mailFilters/incomingFilters';
 import { refreshScreenerFromServer } from '@/lib/mailFilters/serverSync';
+import { useInboxTabsSync } from '@/hooks/useInboxTabsSync';
 import { useMailFilterSync } from '@/hooks/useMailFilterSync';
 import { useToastStore } from '@/stores/useToastStore';
 import { isServerFilteringActive } from '@/stores/useServerFilteringStore';
@@ -28,6 +29,7 @@ export function LiveEmailSyncBridge() {
   useSyncScheduler();
   usePushSubscriptionSync(isAuthenticated);
   useMailFilterSync(isAuthenticated, account?.id ?? account?.email);
+  useInboxTabsSync(isAuthenticated ? account?.id : undefined);
 
   useEmailStream({
     onMailboxChange: (data) => {
