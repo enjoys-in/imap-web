@@ -18,14 +18,15 @@ interface MailListRowsProps {
   selectedIds: string[];
   isWideLayout: boolean;
   cardsRows: 2 | 3;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, folderId?: string) => void;
   onOpen: (email: ListEmail) => void;
   onToggleCheck: (id: string) => void;
-  onContextMenu: (event: React.MouseEvent, email: ListEmail) => void;
+  onContextMenu: (event: React.MouseEvent, email: ListEmail, members?: ListEmail[]) => void;
+  onMoveMenu: (event: React.MouseEvent, email: ListEmail, members?: ListEmail[]) => void;
 }
 
-const act = (action: 'toggle-flag' | 'toggle-pin' | 'toggle-read' | 'delete') => (id: string) =>
-  dispatchMailAction({ action, targetEmailId: id });
+const act = (action: 'toggle-flag' | 'toggle-pin' | 'toggle-read' | 'delete', email: ListEmail) => () =>
+  dispatchMailAction({ action, targetEmailId: email.id, targetEmail: email });
 
 /** Pinned messages, then one row per conversation with its expandable older messages. */
 export function MailListRows({
@@ -39,11 +40,12 @@ export function MailListRows({
   onOpen,
   onToggleCheck,
   onContextMenu,
+  onMoveMenu,
 }: MailListRowsProps) {
   const conversation = useConversationActions();
   const selectedSet = new Set(selectedIds);
   const hasAnySelection = selectedIds.length > 0;
-  const common = { isWideLayout, cardsRows, hasAnySelection, onSelect, onOpen, onContextMenu };
+  const common = { isWideLayout, cardsRows, hasAnySelection, onSelect, onOpen };
 
   return (
     <>
@@ -54,13 +56,15 @@ export function MailListRows({
               key={`pin-${email.id}`}
               {...common}
               email={email}
+              onContextMenu={(event) => onContextMenu(event, email)}
+              onMoveMenu={(event) => onMoveMenu(event, email)}
               isSelected={email.id === activeId}
               isChecked={selectedSet.has(email.id)}
               onToggleCheck={onToggleCheck}
-              onToggleFlag={act('toggle-flag')}
-              onTogglePin={act('toggle-pin')}
-              onToggleRead={act('toggle-read')}
-              onDelete={act('delete')}
+              onToggleFlag={act('toggle-flag', email)}
+              onTogglePin={act('toggle-pin', email)}
+              onToggleRead={act('toggle-read', email)}
+              onDelete={act('delete', email)}
             />
           ))}
         </div>
@@ -84,6 +88,8 @@ export function MailListRows({
                 <MailListItem
                   {...common}
                   email={row}
+                  onContextMenu={(event) => onContextMenu(event, thread.latest, thread.members)}
+                  onMoveMenu={(event) => onMoveMenu(event, thread.latest, thread.members)}
                   senderLabel={senderLabel}
                   isSelected={activeId === thread.latest.id || (containsActive && !isExpanded)}
                   isChecked={allChecked}
@@ -91,10 +97,10 @@ export function MailListRows({
                   isThreadExpanded={isExpanded}
                   onToggleThreadExpand={() => conversation.toggleExpanded(thread.key)}
                   onToggleCheck={hasThread ? () => conversation.toggleChecked(memberIds, allChecked) : onToggleCheck}
-                  onToggleFlag={act('toggle-flag')}
-                  onTogglePin={act('toggle-pin')}
-                  onToggleRead={hasThread ? () => conversation.markRead(memberIds, thread.unreadCount > 0) : act('toggle-read')}
-                  onDelete={hasThread ? () => conversation.remove(thread.members) : act('delete')}
+                  onToggleFlag={act('toggle-flag', thread.latest)}
+                  onTogglePin={act('toggle-pin', thread.latest)}
+                  onToggleRead={hasThread ? () => conversation.markRead(thread.members, thread.unreadCount > 0) : act('toggle-read', thread.latest)}
+                  onDelete={hasThread ? () => conversation.remove(thread.members) : act('delete', thread.latest)}
                 />
                 {hasThread && (
                   <MailThreadSubItems
@@ -103,6 +109,7 @@ export function MailListRows({
                     selectedIds={selectedIds}
                     isExpanded={isExpanded}
                     onSelect={onSelect}
+                    onContextMenu={onContextMenu}
                     onToggleCheck={onToggleCheck}
                   />
                 )}

@@ -14,16 +14,17 @@ export interface RowActionHandlers {
   onDelete: (id: string) => void;
 }
 
-function runSwipeAction(action: SwipeActionType, id: string, handlers: RowActionHandlers) {
+function runSwipeAction(action: SwipeActionType, id: string, folderId: string, handlers: RowActionHandlers) {
   if (action === 'delete') handlers.onDelete(id);
   else if (action === 'read') handlers.onToggleRead(id);
   else if (action === 'flag') handlers.onToggleFlag(id);
   else if (action === 'pin') handlers.onTogglePin(id);
-  else if (action === 'archive') dispatchMailAction({ action: 'archive', targetEmailId: id });
+  else if (action === 'archive') dispatchMailAction({ action: 'archive', targetEmailId: id, targetFolderId: folderId });
 }
 
 interface MailRowSwipeProps extends RowActionHandlers {
   emailId: string;
+  folderId: string;
   children: React.ReactNode;
 }
 
@@ -31,14 +32,14 @@ interface MailRowSwipeProps extends RowActionHandlers {
  * Wraps a message row with the touch swipe gestures chosen in
  * Settings → Customize actions, revealing the action underneath.
  */
-export function MailRowSwipe({ emailId, children, ...handlers }: MailRowSwipeProps) {
+export function MailRowSwipe({ emailId, folderId, children, ...handlers }: MailRowSwipeProps) {
   const rightAction = useGeneralSettingsStore((s) => s.swipeRightAction || 'read');
   const leftAction = useGeneralSettingsStore((s) => s.swipeLeftAction || 'delete');
 
   const swipe = useSwipeAction({
     enabled: rightAction !== 'none' || leftAction !== 'none',
-    onSwipeRight: rightAction !== 'none' ? () => runSwipeAction(rightAction, emailId, handlers) : undefined,
-    onSwipeLeft: leftAction !== 'none' ? () => runSwipeAction(leftAction, emailId, handlers) : undefined,
+    onSwipeRight: rightAction !== 'none' ? () => runSwipeAction(rightAction, emailId, folderId, handlers) : undefined,
+    onSwipeLeft: leftAction !== 'none' ? () => runSwipeAction(leftAction, emailId, folderId, handlers) : undefined,
   });
 
   const meta = swipe.direction ? getSwipeActionMeta(swipe.direction === 'right' ? rightAction : leftAction) : null;

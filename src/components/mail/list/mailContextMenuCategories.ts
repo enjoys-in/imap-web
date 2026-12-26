@@ -4,7 +4,7 @@ import { ContextMenuItem } from '@/components/ui/ContextMenu';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useMailMetaStore } from '@/stores/useMailMetaStore';
 import { categoryKeyword } from '@/lib/categories';
-import { MailContextActions } from './mailContextMenuTypes';
+import type { RunMailAction } from './mailContextMenuTypes';
 
 type SwatchIcon = React.ComponentType<{ className?: string }>;
 const swatchCache = new Map<string, SwatchIcon>();
@@ -29,7 +29,7 @@ function swatch(color: string, applied: boolean): SwatchIcon {
 }
 
 /** "Categorize" submenu built from the user's categories (Settings → Categories). */
-export function buildCategoryItems(email: MailMessageMetadata | MailMessage, actions: MailContextActions): ContextMenuItem[] {
+export function buildCategoryItems(email: MailMessageMetadata | MailMessage, run: RunMailAction): ContextMenuItem[] {
   const applied = new Set(email.categoryKeywords ?? []);
   const categories = useMailMetaStore.getState().categories;
   return [
@@ -38,11 +38,11 @@ export function buildCategoryItems(email: MailMessageMetadata | MailMessage, act
       return {
         label: category.name,
         icon: swatch(category.color, applied.has(keyword)),
-        onClick: () => actions.onCategorize(email.id, keyword),
+        onClick: () => run('categorize', { category: keyword }),
       };
     }),
     { divider: true, label: '' },
-    { label: 'Clear all categories', disabled: applied.size === 0, onClick: () => actions.onCategorize(email.id, null) },
+    { label: 'Clear all categories', disabled: applied.size === 0, onClick: () => run('categorize', { category: null }) },
     { label: 'Manage categories…', onClick: () => window.location.assign('/settings/accounts/categories') },
   ];
 }

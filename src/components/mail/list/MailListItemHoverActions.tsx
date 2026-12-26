@@ -8,6 +8,7 @@ import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 
 interface HoverActionsProps {
   id: string;
+  folderId: string;
   isRead: boolean;
   isPinned?: boolean;
   isFlagged?: boolean;
@@ -16,11 +17,12 @@ interface HoverActionsProps {
   onToggleFlag: (id: string) => void;
   onDelete: (id: string) => void;
   onArchive?: (id: string) => void;
-  onMove?: (id: string) => void;
+  onMove: (event: React.MouseEvent) => void;
 }
 
 export const MailListItemHoverActions = React.memo(function MailListItemHoverActions({
   id,
+  folderId,
   isRead,
   isPinned,
   isFlagged,
@@ -45,15 +47,7 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
     if (onArchive) {
       onArchive(id);
     } else {
-      dispatchMailAction({ action: 'archive', targetEmailId: id });
-    }
-  };
-
-  const handleMove = () => {
-    if (onMove) {
-      onMove(id);
-    } else {
-      dispatchMailAction({ action: 'move-to', targetEmailId: id });
+      dispatchMailAction({ action: 'archive', targetEmailId: id, targetFolderId: folderId });
     }
   };
 
@@ -65,7 +59,7 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
       {/* 1. Move to a folder */}
       {quickActions.includes('move') && (
         <button
-          onClick={handleMove}
+          onClick={onMove}
           className="p-1 hover:text-[#0078d4] text-neutral-600 dark:text-neutral-300 cursor-pointer transition-colors"
           title="Move to a folder"
         >
