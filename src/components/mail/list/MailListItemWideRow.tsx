@@ -5,11 +5,12 @@ import { cn } from '@/lib/utils';
 
 interface MailListItemWideRowProps {
   email: MailMessageMetadata | MailMessage;
+  senderText?: string;
   dateFormatted: string;
   hasThread: boolean;
 }
 
-export function MailListItemWideRow({ email, dateFormatted, hasThread }: MailListItemWideRowProps) {
+export function MailListItemWideRow({ email, senderText, dateFormatted, hasThread }: MailListItemWideRowProps) {
   return (
     <div className="flex-1 flex items-center gap-3 min-w-0 py-0.5">
       <div className="w-48 sm:w-64 shrink-0 flex items-center gap-1.5 min-w-0">
@@ -19,7 +20,7 @@ export function MailListItemWideRow({ email, dateFormatted, hasThread }: MailLis
             !email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-300'
           )}
         >
-          {email.fromName || email.fromAddress}
+          {senderText || email.fromName || email.fromAddress}
         </span>
         {hasThread && email.threadCount && email.threadCount > 1 && (
           <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">

@@ -12,6 +12,8 @@ import { MailListItemWideRow } from './MailListItemWideRow';
 
 interface MailListItemProps {
   email: MailMessageMetadata | MailMessage;
+  /** Replaces the sender name, e.g. "Alice, Bob, me" for a conversation row. */
+  senderLabel?: string;
   isSelected: boolean;
   isChecked: boolean;
   hasAnySelection?: boolean;
@@ -31,7 +33,7 @@ interface MailListItemProps {
 }
 
 export const MailListItem = React.memo(function MailListItem({
-  email, isSelected, isChecked, hasAnySelection = false, isThread, isThreadExpanded = false, isWideLayout = false, cardsRows = 3,
+  email, senderLabel, isSelected, isChecked, hasAnySelection = false, isThread, isThreadExpanded = false, isWideLayout = false, cardsRows = 3,
   onSelect, onToggleCheck, onToggleFlag, onTogglePin, onToggleRead, onDelete, onToggleThreadExpand, onContextMenu, onOpen,
 }: MailListItemProps) {
   const density = useGeneralSettingsStore((s) => s.density || 'comfortable');
@@ -46,6 +48,7 @@ export const MailListItem = React.memo(function MailListItem({
   const dateFormatted = formatDisplayDate(email.date, dateDisplayFormat);
   const hasThread = Boolean(isThread ?? (email.isThread || (email.threadCount && email.threadCount > 1)));
   const hasDownloadIcon = email.fromName.includes('Human') || email.fromName.includes('Oracle');
+  const senderText = senderLabel || email.fromName || email.fromAddress;
 
   const handleDragStart = (e: React.DragEvent) => {
     e.dataTransfer.setData('text/plain', email.id);
@@ -114,7 +117,7 @@ export const MailListItem = React.memo(function MailListItem({
       </div>
 
       {isWideLayout ? (
-        <MailListItemWideRow email={email} dateFormatted={dateFormatted} hasThread={hasThread} />
+        <MailListItemWideRow email={email} senderText={senderText} dateFormatted={dateFormatted} hasThread={hasThread} />
       ) : (
         <>
           <div className="flex-1 min-w-0">
@@ -126,7 +129,7 @@ export const MailListItem = React.memo(function MailListItem({
                     ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-200')
                     : (!email.isRead ? 'font-medium text-neutral-700 dark:text-neutral-200' : 'font-normal text-neutral-500 dark:text-neutral-400')
                 )}>
-                  {senderProminence === 'senderFirst' ? (email.fromName || email.fromAddress) : (email.subject || '(No subject)')}
+                  {senderProminence === 'senderFirst' ? senderText : (email.subject || '(No subject)')}
                 </span>
                 {hasThread && email.threadCount && email.threadCount > 1 && (
                   <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">
@@ -144,7 +147,7 @@ export const MailListItem = React.memo(function MailListItem({
                   ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-medium text-neutral-700 dark:text-neutral-200')
                   : (!email.isRead ? 'font-semibold text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-300')
               )}>
-                {senderProminence === 'senderFirst' ? email.subject : (email.fromName || email.fromAddress)}
+                {senderProminence === 'senderFirst' ? email.subject : senderText}
               </span>
             </div>
 

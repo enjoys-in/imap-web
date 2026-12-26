@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { useMailStore } from '@/stores';
+import { useMailStore, useToastStore } from '@/stores';
 import { useAccountSettingsStore } from '@/stores/useAccountSettingsStore';
 import { MailListItem } from './MailListItem';
 import { MailListHeader } from './MailListHeader';
@@ -16,6 +16,7 @@ import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useMailListFilterSort } from './useMailListFilterSort';
 import { isDraftMessage } from '@/lib/draftUtils';
 import { openDraftForEditing } from '@/lib/openDraft';
+import { useConversationRows, useConversationViewEnabled } from './useConversationView';
 
 const DEFAULT_CARDS_ROWS = getDefaultPerAccountSettings('').appearance.cardsViewRows;
 
@@ -36,7 +37,7 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
 
   const {
     selectedMailId, selectedIds, searchQuery, isSearchingServer,
-    selectedAccountId, localEmails, hasMoreEmails, isLoadingMore,
+    selectedAccountId, hasMoreEmails, isLoadingMore,
   } = useMailStore(
     useShallow((s) => ({
       selectedMailId: s.selectedMailId,
@@ -44,7 +45,6 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
       searchQuery: s.searchQuery,
       isSearchingServer: s.isSearchingServer,
       selectedAccountId: s.selectedAccountId,
-      localEmails: s.localEmails,
       hasMoreEmails: s.hasMoreEmails,
       isLoadingMore: s.isLoadingMore,
     }))
@@ -67,6 +67,32 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   const { filteredEmails, pinnedEmails, unpinnedEmails, currentIds } = useMailListFilterSort(activeFolderId);
+
+  const conversationView = useConversationViewEnabled();
+  const conversationRows = useConversationRows(unpinnedEmails, conversationView);
+  const selectAllIds = useMailStore((s) => s.selectAllIds);
+  const markAsRead = useMailStore((s) => s.markAsRead);
+  const deleteEmail = useMailStore((s) => s.deleteEmail);
+
+  const toggleConversationCheck = useCallback((memberIds: string[], allChecked: boolean) => {
+    const current = useMailStore.getState().selectedIds;
+    const members = new Set(memberIds);
+    selectAllIds(allChecked
+      ? current.filter((id) => !members.has(id))
+      : Array.from(new Set([...current, ...memberIds])));
+  }, [selectAllIds]);
+
+  const markConversationRead = useCallback((memberIds: string[], isRead: boolean) => {
+    const byId = new Map(useMailStore.getState().localEmails.map((e) => [e.id, e]));
+    for (const id of memberIds) if (byId.get(id)?.isRead !== isRead) markAsRead(id, isRead);
+  }, [markAsRead]);
+
+  const deleteConversation = useCallback((members: (MailMessageMetadata | MailMessage)[]) => {
+    for (const m of members) deleteEmail(m.id, m.folderId);
+    useToastStore.getState().addToast({
+      title: 'Deleted', description: `Conversation of ${members.length} messages deleted`, type: 'info',
+    });
+  }, [deleteEmail]);
 
   const [expandedThreadIds, setExpandedThreadIds] = useState<Set<string>>(new Set());
 
@@ -130,27 +156,36 @@ export function MailList({ activeFolderId, activeMailId, onSelectMail, width, is
               <span>Messages</span>
             </div>
 
-            {unpinnedEmails.map((email) => {
-              const isExpanded = expandedThreadIds.has(email.id);
-              const subEmails = localEmails.filter((e) => e.threadId === email.threadId && e.id !== email.id);
-              const hasThread = Boolean(email.isThread || subEmails.length > 0 || (email.threadCount && email.threadCount > 1));
+            {conversationRows.map(({ conversation, row, senderLabel, others, memberIds }) => {
+              const latestId = conversation.latest.id;
+              const isExpanded = expandedThreadIds.has(conversation.key);
+              const hasThread = others.length > 0;
+              const containsActive = Boolean(activeId && memberIds.includes(activeId));
+              const allChecked = memberIds.every((id) => selectedSet.has(id));
 
               return (
-                <React.Fragment key={email.id}>
+                <React.Fragment key={conversation.key}>
                   <MailListItem
-                    email={email} isSelected={email.id === activeId}
-                    isChecked={selectedSet.has(email.id)} hasAnySelection={selectedIds.length > 0}
-                    isThread={hasThread} isThreadExpanded={isExpanded} onToggleThreadExpand={handleToggleThreadExpand}
+                    email={row} senderLabel={senderLabel}
+                    isSelected={activeId === latestId || (containsActive && !isExpanded)}
+                    isChecked={allChecked} hasAnySelection={selectedIds.length > 0}
+                    isThread={hasThread} isThreadExpanded={isExpanded}
+                    onToggleThreadExpand={() => handleToggleThreadExpand(conversation.key)}
                     isWideLayout={effectiveIsWide} cardsRows={cardsRows} onSelect={handleSelect} onOpen={handleOpen}
-                    onToggleCheck={toggleSelectId} onToggleFlag={(id) => dispatchMailAction({ action: 'toggle-flag', targetEmailId: id })}
+                    onToggleCheck={hasThread ? () => toggleConversationCheck(memberIds, allChecked) : toggleSelectId}
+                    onToggleFlag={(id) => dispatchMailAction({ action: 'toggle-flag', targetEmailId: id })}
                     onTogglePin={(id) => dispatchMailAction({ action: 'toggle-pin', targetEmailId: id })}
-                    onToggleRead={(id) => dispatchMailAction({ action: 'toggle-read', targetEmailId: id })}
-                    onDelete={(id) => dispatchMailAction({ action: 'delete', targetEmailId: id })}
+                    onToggleRead={hasThread
+                      ? () => markConversationRead(memberIds, conversation.unreadCount > 0)
+                      : (id) => dispatchMailAction({ action: 'toggle-read', targetEmailId: id })}
+                    onDelete={hasThread
+                      ? () => deleteConversation(conversation.members)
+                      : (id) => dispatchMailAction({ action: 'delete', targetEmailId: id })}
                     onContextMenu={(e, em) => { e.preventDefault(); setContextMenu({ email: em, position: { x: e.clientX, y: e.clientY } }); }}
                   />
-                  {subEmails.length > 0 && (
+                  {hasThread && (
                     <MailThreadSubItems
-                      subEmails={subEmails} activeId={activeId} selectedIds={selectedIds}
+                      subEmails={others} activeId={activeId} selectedIds={selectedIds}
                       isExpanded={isExpanded} onSelect={handleSelect} onToggleCheck={toggleSelectId}
                     />
                   )}

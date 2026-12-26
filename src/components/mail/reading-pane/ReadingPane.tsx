@@ -2,12 +2,10 @@
 import { getRegisteredFolder, findRegisteredSpecialFolder } from '@/lib/folders';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Mail, ChevronDown, ChevronRight, MessageSquare } from 'lucide-react';
+import { Mail, ChevronDown } from 'lucide-react';
 import { useMailStore, useComposeStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
 import { MailMessage, MailMessageMetadata } from '@/types';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
-import { format } from 'date-fns';
 import { ReadingPaneHeader } from './ReadingPaneHeader';
 import { ReadingPaneSecurityBanner } from './ReadingPaneSecurityBanner';
 import { ReadingPaneAttachments } from './ReadingPaneAttachments';
@@ -22,10 +20,12 @@ import { SandboxedEmailBody } from './SandboxedEmailBody';
 import { MultiSelectReadingPane } from './MultiSelectReadingPane';
 import { QuickReplyChips } from './QuickReplyChips';
 import { ReadingPaneDraftBanner } from './ReadingPaneDraftBanner';
+import { ConversationMessageStack } from './ConversationMessageStack';
+import { conversationMessageKey, useConversationThread } from './useConversationThread';
 import { isDraftMessage } from '@/lib/draftUtils';
 import { openDraftForEditing } from '@/lib/openDraft';
 import { useSession } from '@/components/providers/SessionProvider';
-import { formatRecipientsWithYou, getUserEmails } from '@/lib/recipientUtils';
+import { getUserEmails } from '@/lib/recipientUtils';
 import { cn } from '@/lib/utils';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
@@ -78,8 +78,6 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
   const [fetchedBody, setFetchedBody] = useState<{ bodyHtml?: string; bodyText?: string } | null>(initialBody);
   const [isBodyLoading, setIsBodyLoading] = useState(false);
   const [isOpeningDraft, setIsOpeningDraft] = useState(false);
-  const [threadMessages, setThreadMessages] = useState<MailMessage[]>([]);
-  const [expandedHistoryIds, setExpandedHistoryIds] = useState<string[]>([]);
 
   const folderEmailIds = useMemo(() => {
     return localEmails
@@ -133,23 +131,8 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
     };
   }, [currentId, emailFolderId, initialBody]);
 
-  // Fetch full thread messages whenever threadId is active
-  useEffect(() => {
-    if (!email?.threadId) {
-      setThreadMessages([]);
-      return;
-    }
-    let isCancelled = false;
-    emailsApi.getThreadMessages(email.threadId).then((messages) => {
-      if (!isCancelled) {
-        setThreadMessages(messages);
-        setExpandedHistoryIds(messages.map((m) => m.id));
-      }
-    });
-    return () => {
-      isCancelled = true;
-    };
-  }, [email?.threadId]);
+  // Whole conversation: loaded / cached messages first, then the server's (folder + Sent).
+  const conversation = useConversationThread(email);
 
   const messageOrder = useGeneralSettingsStore((s) => s.messageOrder);
   const showDeletedItems = useGeneralSettingsStore((s) => s.showDeletedItems);
@@ -174,10 +157,11 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
     [senderLower, storedKeys]
   );
 
+  const currentKey = email ? conversationMessageKey(email) : '';
   const historyMessages = useMemo(() => {
-    if (!threadMessages.length) return [];
-    const filtered = threadMessages.filter((m) => {
-      if (m.id === currentId) return false;
+    if (!conversation.messages.length) return [];
+    const filtered = conversation.messages.filter((m) => {
+      if (conversationMessageKey(m) === currentKey || (m.id === currentId && m.folderId === emailFolderId)) return false;
       const trashId = findRegisteredSpecialFolder('Trash', m.accountId)?.id;
       if (!showDeletedItems && ((trashId && m.folderId === trashId) || (m as { isDeleted?: boolean }).isDeleted)) return false;
       return true;
@@ -187,7 +171,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
       const timeB = new Date(b.date).getTime();
       return messageOrder === 'newestOnTop' ? timeB - timeA : timeA - timeB;
     });
-  }, [threadMessages, currentId, messageOrder, showDeletedItems]);
+  }, [conversation.messages, currentKey, currentId, emailFolderId, messageOrder, showDeletedItems]);
 
   const handleReply = useCallback(() => {
     if (email) openReply(email, false);
@@ -362,99 +346,15 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
           </button>
         </div>
 
-        {/* Smooth Collapsible History Container */}
-        {historyMessages.length > 0 && (
-          <div
-            className={cn(
-              'grid transition-all duration-300 ease-in-out',
-              !hideHistory ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-            )}
-          >
-            <div className="overflow-hidden">
-              <div className="px-4 pb-6 space-y-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-1">
-                  <MessageSquare className="w-3 h-3 text-[#0078d4]" />
-                  <span>Earlier messages in conversation</span>
-                </div>
-
-                {historyMessages.map((histMsg) => {
-                  const isExpanded = expandedHistoryIds.includes(histMsg.id);
-                  const histDate = format(new Date(histMsg.date), 'EEE M/d/yyyy h:mm a');
-                  const senderName = histMsg.fromName || histMsg.fromAddress;
-
-                  return (
-                    <div
-                      key={histMsg.id}
-                      className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden bg-neutral-50/70 dark:bg-neutral-800/40 shadow-2xs"
-                    >
-                      <div
-                        onClick={() => {
-                          setExpandedHistoryIds((prev) =>
-                            prev.includes(histMsg.id) ? prev.filter((id) => id !== histMsg.id) : [...prev, histMsg.id]
-                          );
-                        }}
-                        className="p-3 flex items-center justify-between cursor-pointer hover:bg-neutral-100/70 dark:hover:bg-neutral-800/80 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <BimiAvatar
-                            name={senderName}
-                            email={histMsg.fromAddress}
-                            explicitLogo={histMsg.bimiLogoUrl}
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">
-                                {senderName}
-                              </span>
-                              <span className="text-[11px] text-neutral-400 dark:text-neutral-500 truncate hidden sm:inline">
-                                &lt;{histMsg.fromAddress}&gt;
-                              </span>
-                            </div>
-                            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                              to {formatRecipientsWithYou(histMsg.to, myEmails)}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0 text-xs text-neutral-400">
-                          <span className="text-[11px] font-medium hidden sm:inline">{histDate}</span>
-                          <ChevronDown
-                            className={cn(
-                              'w-3.5 h-3.5 transition-transform duration-250 ease-in-out',
-                              !isExpanded && '-rotate-90'
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Smooth Collapsible Historical Message Body */}
-                      <div
-                        className={cn(
-                          'grid transition-all duration-300 ease-in-out',
-                          isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                        )}
-                      >
-                        <div className="overflow-hidden">
-                          <div className="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1f1f1f]">
-                            <ReadingPaneAttachments
-                              attachments={histMsg.attachments}
-                              folder={histMsg.folderId || email.folderId}
-                              uid={histMsg.uid || histMsg.id}
-                            />
-                            <SandboxedEmailBody
-                              bodyHtml={histMsg.bodyHtml || ''}
-                              bodyText={histMsg.bodyText || histMsg.preview}
-                              allowExternalImages={allowExternalImages}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+        {/* Conversation history: Gmail-style stack with folding, lazy bodies and per-message actions */}
+        {historyMessages.length > 0 && !hideHistory && (
+          <div className="px-4 pb-6">
+            <ConversationMessageStack
+              key={currentKey}
+              messages={historyMessages}
+              myEmails={myEmails}
+              allowExternalImages={effectiveAllowImages}
+            />
           </div>
         )}
       </div>

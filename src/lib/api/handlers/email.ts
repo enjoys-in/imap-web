@@ -2,7 +2,7 @@ import { apiClient } from '../client';
 import { MailFolder, MailMessage, MailMessageMetadata, OutgoingAttachment, ThreadConversation } from '@/types';
 import { buildRawMessage } from '@/lib/mimeBuilder';
 import { getClientConfig } from '@/config/clientConfig';
-import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder } from '@/lib/folders';
+import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
 import { flagBody, folderQuery, mutate, toUids, transferBody, withQuery, type MutationResult } from './messageRequest';
 import {
   getCachedEmailBody,
@@ -98,6 +98,49 @@ export async function getEmailById(messageId: string): Promise<MailMessage | nul
 export async function getThreadMessages(threadId: string): Promise<MailMessage[]> {
   const matches = await getCachedThread(threadId);
   return matches.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
+export interface ServerConversation {
+  /** How the server threaded it: native thread ids, RFC 5256, or headers. */
+  source: string;
+  /** Every message of the conversation (its folder and Sent), oldest first, without bodies. */
+  messages: MailMessageMetadata[];
+}
+
+/**
+ * The whole conversation `email` belongs to, from GET /threads/:uid. Returns
+ * null when the message has no server uid or the server cannot be reached.
+ */
+export async function getServerConversation(
+  email: Pick<MailMessageMetadata, 'id' | 'uid' | 'folderId' | 'accountId'>,
+  includeSent = true
+): Promise<ServerConversation | null> {
+  const uid = Number(email.uid) || Number(String(email.id).replace(/^msg-/, ''));
+  const path = toFolderPath(email.folderId);
+  if (!Number.isInteger(uid) || uid <= 0 || !path) return null;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+  try {
+    type RawThreadMessage = MailMessage & { folder?: string };
+    const data = await apiClient.get<{ result?: { source?: string; messages?: RawThreadMessage[] } }>(
+      `/threads/${uid}?folder=${encodeURIComponent(path)}&includeSent=${includeSent ? 'true' : 'false'}`
+    );
+    const result = data?.result;
+    const raw = Array.isArray(result?.messages) ? result.messages : [];
+    if (raw.length === 0) return null;
+    // Bodies are loaded lazily per message, so the listing keeps metadata only.
+    const messages: MailMessageMetadata[] = raw.map((message) => {
+      const { folder, ...withBody } = message;
+      const meta: MailMessageMetadata = { ...withBody };
+      delete (meta as Partial<MailMessage>).bodyHtml;
+      delete (meta as Partial<MailMessage>).bodyText;
+      const accountId = meta.accountId || email.accountId;
+      const registered = folder ? findRegisteredFolderByPath(String(folder), accountId) : undefined;
+      return { ...meta, accountId, folderId: registered?.id ?? (folder === path ? email.folderId : meta.folderId) };
+    });
+    return { source: String(result?.source ?? 'headers'), messages };
+  } catch {
+    return null;
+  }
 }
 
 /**

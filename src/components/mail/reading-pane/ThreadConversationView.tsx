@@ -2,19 +2,16 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CornerUpLeft, Send, Trash2, ChevronDown } from 'lucide-react';
+import { ArrowLeft, CornerUpLeft, Send, Trash2 } from 'lucide-react';
 import { useMailStore, useComposeStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { emailsApi } from '@/lib/api';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
-import { SandboxedEmailBody } from './SandboxedEmailBody';
-import { ReadingPaneAttachments } from './ReadingPaneAttachments';
-import { format } from 'date-fns';
-import { MailMessage, MailMessageMetadata } from '@/types';
+import { ConversationMessageStack } from './ConversationMessageStack';
+import { conversationMessageKey, useConversationThread } from './useConversationThread';
+import { MailMessage } from '@/types';
 import { findRegisteredSpecialFolder } from '@/lib/folders';
 import { useSession } from '@/components/providers/SessionProvider';
-import { formatRecipientsWithYou, getUserEmails } from '@/lib/recipientUtils';
-import { cn } from '@/lib/utils';
+import { getUserEmails } from '@/lib/recipientUtils';
 
 interface ThreadConversationViewProps {
   mailId: string;
@@ -28,11 +25,8 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
   const openReply = useComposeStore((s) => s.openReply);
   const addOrSelectEmail = useMailStore((s) => s.addOrSelectEmail);
 
-  const [expandedIds, setExpandedIds] = useState<string[]>([mailId]);
   const [quickReplyText, setQuickReplyText] = useState('');
-  const [threadBodies, setThreadBodies] = useState<Record<string, string>>({});
   const [fetchedEmail, setFetchedEmail] = useState<MailMessage | null>(null);
-  const [threadList, setThreadList] = useState<MailMessage[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [backPath, setBackPath] = useState('/mail/u/0#inbox');
 
@@ -45,16 +39,14 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
   }, []);
 
   const targetEmail = localEmails.find((e) => e.id === mailId) || fetchedEmail;
-  const localThreadMessages = localEmails.filter(
-    (e) => e.threadId === targetEmail?.threadId || e.id === targetEmail?.id
-  );
+  // Loaded + cached messages right away, then the server's conversation (folder + Sent).
+  const conversation = useConversationThread(targetEmail);
 
   const messageOrder = useGeneralSettingsStore((s) => s.messageOrder);
   const showDeletedItems = useGeneralSettingsStore((s) => s.showDeletedItems);
 
   const activeThread = useMemo(() => {
-    const list = threadList.length > 0 ? threadList : localThreadMessages;
-    const filtered = list.filter((m) => {
+    const filtered = conversation.messages.filter((m) => {
       const trashId = findRegisteredSpecialFolder('Trash', m.accountId)?.id;
       if (!showDeletedItems && ((trashId && m.folderId === trashId) || (m as { isDeleted?: boolean }).isDeleted)) return false;
       return true;
@@ -64,7 +56,7 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
       const timeB = new Date(b.date).getTime();
       return messageOrder === 'newestOnTop' ? timeB - timeA : timeA - timeB;
     });
-  }, [threadList, localThreadMessages, messageOrder, showDeletedItems]);
+  }, [conversation.messages, messageOrder, showDeletedItems]);
 
   useEffect(() => {
     if (!targetEmail && mailId) {
@@ -78,32 +70,6 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
       });
     }
   }, [targetEmail, mailId, addOrSelectEmail]);
-
-  useEffect(() => {
-    if (!targetEmail?.threadId) return;
-    emailsApi.getThreadMessages(targetEmail.threadId).then((msgs) => {
-      if (msgs.length > 0) {
-        setThreadList(msgs);
-        setExpandedIds((prev) => Array.from(new Set([...prev, ...msgs.map((m) => m.id)])));
-      }
-    });
-  }, [targetEmail?.threadId]);
-
-  const targetEmailId = targetEmail?.id;
-  const targetFolderId = targetEmail?.folderId;
-  useEffect(() => {
-    if (!targetEmailId) return;
-    emailsApi
-      .getEmailBody(targetEmailId, targetFolderId)
-      .then((b) => {
-        if (b.bodyHtml) setThreadBodies((prev) => ({ ...prev, [targetEmailId]: b.bodyHtml || '' }));
-      })
-      .catch(() => {});
-  }, [targetEmailId, targetFolderId]);
-
-  const toggleExpand = (id: string) => {
-    setExpandedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
-  };
 
   const handleQuickSend = () => {
     if (!quickReplyText.trim() || !targetEmail) return;
@@ -141,53 +107,14 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
       </div>
 
       <div className="p-4 space-y-3 max-w-4xl w-full mx-auto">
-        {(activeThread.length > 0 ? activeThread : [targetEmail]).map((msg: MailMessageMetadata | MailMessage) => {
-          const isExpanded = expandedIds.includes(msg.id);
-          const sentDate = format(new Date(msg.date), 'MMM d, h:mm a');
-          const bodyContent = threadBodies[msg.id] || ('bodyHtml' in msg ? msg.bodyHtml : '');
-
-          return (
-            <div key={msg.id} className="border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden bg-neutral-50/40 dark:bg-neutral-800/30 shadow-xs">
-              <div onClick={() => toggleExpand(msg.id)} className="p-3 flex items-center justify-between cursor-pointer hover:bg-neutral-100/50 dark:hover:bg-neutral-800/60 transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <BimiAvatar name={msg.fromName || msg.fromAddress} email={msg.fromAddress} explicitLogo={msg.bimiLogoUrl} size="sm" />
-                  <div>
-                    <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">{msg.fromName || msg.fromAddress}</span>
-                    <span className="text-[11px] text-neutral-500 ml-2">to {formatRecipientsWithYou(msg.to, myEmails)}</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-neutral-400">
-                  <span>{sentDate}</span>
-                  <ChevronDown
-                    className={cn(
-                      'w-4 h-4 transition-transform duration-250 ease-in-out',
-                      isExpanded ? 'rotate-180' : 'rotate-0'
-                    )}
-                  />
-                </div>
-              </div>
-
-              {/* Smooth Collapsible Message Body */}
-              <div
-                className={cn(
-                  'grid transition-all duration-300 ease-in-out',
-                  isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
-                )}
-              >
-                <div className="overflow-hidden">
-                  <div className="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-                    <ReadingPaneAttachments
-                      attachments={msg.attachments}
-                      folder={msg.folderId || 'INBOX'}
-                      uid={msg.uid || msg.id}
-                    />
-                    <SandboxedEmailBody bodyHtml={bodyContent} allowExternalImages={true} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        <ConversationMessageStack
+          key={targetEmail.id}
+          messages={activeThread.length > 0 ? activeThread : [targetEmail]}
+          myEmails={myEmails}
+          allowExternalImages
+          defaultExpandedKeys={[conversationMessageKey(targetEmail)]}
+          title="Messages in conversation"
+        />
 
         <div className="p-3 border border-neutral-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-neutral-900 space-y-2 mt-4 shadow-xs">
           <div className="flex items-center gap-2 text-xs text-neutral-500 font-medium">
