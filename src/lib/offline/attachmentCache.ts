@@ -39,11 +39,33 @@ async function writeCached(url: string, blob: Blob): Promise<void> {
   }
 }
 
+/** Reads a response body, reporting the bytes received so far. */
+async function readBody(res: Response, onProgress?: (received: number) => void): Promise<Blob> {
+  const type = res.headers.get('content-type') || '';
+  if (!onProgress || !res.body) return res.blob();
+  const reader = res.body.getReader();
+  const chunks: BlobPart[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onProgress(received);
+  }
+  return new Blob(chunks, { type });
+}
+
 /**
  * Downloads an attachment. With offline attachments on, the bytes are kept in
  * Cache Storage and served from there when the network is unavailable.
+ * `onProgress` receives the byte count as the body streams in.
  */
-export async function fetchAttachmentBlob(url: string, init?: RequestInit): Promise<Blob> {
+export async function fetchAttachmentBlob(
+  url: string,
+  init?: RequestInit,
+  onProgress?: (received: number) => void
+): Promise<Blob> {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (offline) {
     const cached = await readCached(url);
@@ -52,10 +74,12 @@ export async function fetchAttachmentBlob(url: string, init?: RequestInit): Prom
   try {
     const res = await fetch(url, withApiKeyInit(url, init));
     if (!res.ok) throw new Error(`Attachment download failed (${res.status})`);
-    const blob = await res.blob();
+    const blob = await readBody(res, onProgress);
     void writeCached(url, blob);
     return blob;
   } catch (err) {
+    // A cancelled preview is not a network failure; don't answer it from the cache.
+    if (init?.signal?.aborted) throw err;
     const cached = await readCached(url);
     if (cached) return cached;
     throw err;

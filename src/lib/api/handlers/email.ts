@@ -1,6 +1,5 @@
-import { apiClient, getAuthToken } from '../client';
+import { apiClient } from '../client';
 import { MailFolder, MailMessage, MailMessageMetadata, OutgoingAttachment, ThreadConversation } from '@/types';
-import { getClientConfig } from '@/config/clientConfig';
 import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
 import { flagBody, folderQuery, mutate, toUids, transferBody, withQuery, type MutationResult } from './messageRequest';
 import {
@@ -10,6 +9,7 @@ import {
   getCachedThread,
 } from '@/lib/idb/mailCacheDb';
 import { fetchAttachmentBlob } from '@/lib/offline/attachmentCache';
+import { attachmentRequestInit, attachmentUrl } from '@/lib/attachments/attachmentRequest';
 
 export { getMessageSource, decodeMessageSource } from './messageSource';
 
@@ -425,21 +425,15 @@ export async function fetchHeaders(
 }
 
 /**
- * Download a MIME attachment part as raw binary Blob.
+ * Download a MIME attachment part as raw binary Blob. `onProgress` receives the
+ * bytes received so far; `signal` cancels the request.
  */
 export async function downloadAttachment(
   folder: string,
   uid: string | number,
-  part: string
+  part: string,
+  options: { onProgress?: (received: number) => void; signal?: AbortSignal } = {}
 ): Promise<Blob> {
-  const cleanUid = typeof uid === 'string' && uid.startsWith('msg-') ? uid.replace('msg-', '') : uid;
-  const url = `/download-attachment?folder=${encodeURIComponent(toFolderPath(folder) ?? folder)}&uid=${cleanUid}&part=${encodeURIComponent(part)}`;
-  const { apiUrl } = getClientConfig();
-  const cleanApiUrl = apiUrl.replace(/\/+$/, '');
-  // The active account's token, not imap-api's cookie (that belongs to whichever mailbox signed in last).
-  const token = getAuthToken();
-  return fetchAttachmentBlob(
-    `${cleanApiUrl}${url}`,
-    token ? { credentials: 'omit', headers: { Authorization: `Bearer ${token}` } } : { credentials: 'include' }
-  );
+  const ref = { folder, uid, part };
+  return fetchAttachmentBlob(attachmentUrl(ref), attachmentRequestInit(options.signal), options.onProgress);
 }
