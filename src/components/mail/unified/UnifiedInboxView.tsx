@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Inbox, Loader2, RefreshCw } from '@/components/ui/icons';
 import { useSession } from '@/components/providers/SessionProvider';
 import { useUnifiedInboxStore } from '@/stores/useUnifiedInboxStore';
 import { getActiveSessionEmail } from '@/lib/accounts/sessionVault';
 import { mergeUnifiedInbox, type UnifiedMessage } from '@/lib/accounts/unifiedInbox';
 import { MailListSkeleton } from '../list/MailListSkeleton';
+import { UnifiedInboxContextMenu } from './UnifiedInboxContextMenu';
 import { UnifiedInboxRow } from './UnifiedInboxRow';
 import { UnifiedInboxStatus } from './UnifiedInboxStatus';
 import { useUnifiedUnreadTotal } from './useUnifiedUnreadTotal';
@@ -27,6 +28,7 @@ export function UnifiedInboxView() {
   const reloadAccount = useUnifiedInboxStore((s) => s.reloadAccount);
   const loadOlder = useUnifiedInboxStore((s) => s.loadOlder);
   const unread = useUnifiedUnreadTotal();
+  const [menu, setMenu] = useState<{ message: UnifiedMessage; position: { x: number; y: number } } | null>(null);
 
   useEffect(() => {
     void loadInboxes();
@@ -48,6 +50,12 @@ export function UnifiedInboxView() {
     },
     [switchAccount]
   );
+
+  const openMenu = useCallback((event: React.MouseEvent, message: UnifiedMessage) => {
+    event.preventDefault();
+    setMenu({ message, position: { x: event.clientX, y: event.clientY } });
+  }, []);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   return (
     <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
@@ -84,7 +92,7 @@ export function UnifiedInboxView() {
         ) : (
           <>
             {rows.map((message) => (
-              <UnifiedInboxRow key={message.rowKey} message={message} onOpen={openMessage} />
+              <UnifiedInboxRow key={message.rowKey} message={message} onOpen={openMessage} onContextMenu={openMenu} />
             ))}
             {isLoading && <MailListSkeleton rows={3} />}
           </>
@@ -104,6 +112,8 @@ export function UnifiedInboxView() {
           </div>
         )}
       </div>
+
+      {menu && <UnifiedInboxContextMenu message={menu.message} position={menu.position} onOpen={openMessage} onClose={closeMenu} />}
     </div>
   );
 }
