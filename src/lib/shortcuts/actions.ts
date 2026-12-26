@@ -2,6 +2,7 @@ import { useComposeStore } from '@/stores/useComposeStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
 import { ROUTES } from '@/constants';
+import { findRow, visibleRows } from '@/lib/mailRows';
 import { getShortcutAction } from './registry';
 import type { ShortcutActionId } from './types';
 
@@ -36,11 +37,15 @@ function focusSearch(): boolean {
 
 /** Selects the next (+1) or previous (-1) message in the list, wrapping at the ends. */
 function stepSelection(delta: 1 | -1): boolean {
-  const { localEmails, selectedMailId, setSelectedMail } = useMailStore.getState();
-  if (localEmails.length === 0) return false;
-  const current = localEmails.findIndex((m) => m.id === selectedMailId);
-  const next = current < 0 ? (delta > 0 ? 0 : localEmails.length - 1) : (current + delta + localEmails.length) % localEmails.length;
-  setSelectedMail(localEmails[next].id);
+  const state = useMailStore.getState();
+  const { selectedMailId, selectedMailFolderId, setSelectedMail } = state;
+  const rows = visibleRows(state);
+  if (rows.length === 0) return false;
+  const current = rows.findIndex(
+    (m) => m.id === selectedMailId && (!selectedMailFolderId || m.folderId === selectedMailFolderId)
+  );
+  const next = current < 0 ? (delta > 0 ? 0 : rows.length - 1) : (current + delta + rows.length) % rows.length;
+  setSelectedMail(rows[next].id, rows[next].folderId);
   return true;
 }
 
@@ -51,7 +56,7 @@ function stepSelection(delta: 1 | -1): boolean {
 export function runShortcutAction(id: ShortcutActionId, ctx: ShortcutContext): boolean {
   const mail = useMailStore.getState();
   const compose = useComposeStore.getState();
-  const selected = mail.selectedMailId ? mail.localEmails.find((m) => m.id === mail.selectedMailId) ?? null : null;
+  const selected = findRow(mail, mail.selectedMailId, mail.selectedMailFolderId) ?? null;
   if (getShortcutAction(id).needsMessage && !selected) return false;
 
   const mailAction = MAIL_ACTIONS[id];

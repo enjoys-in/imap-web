@@ -15,7 +15,7 @@ interface MailClientLayoutContentProps {
   activeMailId?: string;
   mailListWidth: number;
   mailListHeight: number;
-  onSelectMail: (mailId: string) => void;
+  onSelectMail: (mailId: string, folderId?: string) => void;
   onBackToList: () => void;
   onMailListResize: (deltaX: number) => void;
   onMailListVerticalResize: (deltaY: number) => void;

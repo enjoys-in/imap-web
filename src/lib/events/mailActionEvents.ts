@@ -13,6 +13,7 @@ export type MailActionType =
   | 'report-phishing'
   | 'report-concern'
   | 'block-sender'
+  | 'block-domain'
   | 'allow-sender'
   | 'mute-conversation'
   | 'snooze'
@@ -39,6 +40,8 @@ export interface MailActionEventDetail {
   /** Optional specific target email or email ID (if omitted, listener falls back to active selection or selectedMailId in store) */
   targetEmailId?: string;
   targetEmail?: MailMessage | MailMessageMetadata | null;
+  targetFolderId?: string;
+  targetEmails?: MailMessageMetadata[];
   /** Additional arguments such as target folder ID and display name */
   folderId?: string;
   folderName?: string;

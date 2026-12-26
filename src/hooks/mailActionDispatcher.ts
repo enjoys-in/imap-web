@@ -1,5 +1,6 @@
 import { useMailStore, useComposeStore, useToastStore } from '@/stores';
 import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
+import { findRow } from '@/lib/mailRows';
 import type { MailMessage } from '@/types';
 import { handleCoreMailAction } from './mailActionCore';
 import { handleAdvancedMailAction } from './mailActionAdvanced';
@@ -16,19 +17,17 @@ export function dispatchMailAction(detail: MailActionEventDetail) {
   const composeStore = useComposeStore.getState();
   const toastStore = useToastStore.getState();
 
-  const { selectedIds, selectedMailId, localEmails, undoLastAction, setSelectedMail, clearSelectedIds } = mailStore;
+  const { selectedIds, selectedMailId, selectedMailFolderId, undoLastAction, setSelectedMail, clearSelectedIds } = mailStore;
 
-  let explicitEmail = detail.targetEmail || null;
-  if (!explicitEmail && detail.targetEmailId) {
-    explicitEmail = localEmails.find((e) => e.id === detail.targetEmailId) || null;
-  }
-  const activeEmail = (explicitEmail || localEmails.find((e) => e.id === selectedMailId) || null) as MailMessage | null;
-  const hasExplicitTarget = Boolean(detail.targetEmailId);
+  const explicitEmail =
+    detail.targetEmail ?? detail.targetEmails?.[0] ?? findRow(mailStore, detail.targetEmailId, detail.targetFolderId) ?? null;
+  const activeEmail = (explicitEmail || findRow(mailStore, selectedMailId, selectedMailFolderId) || null) as MailMessage | null;
+  const hasExplicitTarget = Boolean(detail.targetEmailId || detail.targetEmails?.length);
   const hasBulkSelection = !hasExplicitTarget && selectedIds.length > 0;
   const hasTarget = hasExplicitTarget || hasBulkSelection || Boolean(activeEmail);
 
   // 1. Try Core Actions (delete, archive, move, copy, categorize, snooze, flag, pin, read)
-  const handledCore = handleCoreMailAction(detail, activeEmail, explicitEmail as MailMessage | null, hasTarget, hasExplicitTarget, hasBulkSelection);
+  const handledCore = handleCoreMailAction(detail, activeEmail, hasTarget);
   if (handledCore) return;
 
   // 2. Try Advanced & Security Actions (junk, phishing, concern, block, allow, mute, search, task, contact, eml, source)

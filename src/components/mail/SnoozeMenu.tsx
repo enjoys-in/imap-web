@@ -2,16 +2,17 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Clock } from '@/components/ui/icons';
+import type { MailMessageMetadata } from '@/types';
 import { snoozeMessages } from '@/lib/snoozeActions';
 import { SnoozeOptions } from './snooze/SnoozeOptions';
 
 interface SnoozeMenuProps {
-  emailId: string;
+  email: MailMessageMetadata;
   trigger?: React.ReactNode;
 }
 
 /** Snooze dropdown for one message (reading pane header). */
-export function SnoozeMenu({ emailId, trigger }: SnoozeMenuProps) {
+export function SnoozeMenu({ email, trigger }: SnoozeMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +27,7 @@ export function SnoozeMenu({ emailId, trigger }: SnoozeMenuProps) {
 
   const pick = (until: Date) => {
     setIsOpen(false);
-    void snoozeMessages([emailId], until);
+    void snoozeMessages([email], until);
   };
 
   return (

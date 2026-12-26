@@ -125,7 +125,7 @@ export function ReadingPaneHeader({
 
         <div className="flex flex-col items-end gap-1 shrink-0">
           <div className="flex items-center gap-0.5">
-            <SnoozeMenu emailId={email.id} />
+            <SnoozeMenu email={email} />
             <button onClick={onReply} className={ICON_BUTTON} title="Reply"><CornerUpLeft className="w-4 h-4" /></button>
             <button onClick={onReplyAll} className={`${ICON_BUTTON} hidden sm:inline-flex`} title="Reply all"><ReplyAll className="w-4 h-4" /></button>
             <button onClick={onForward} className={ICON_BUTTON} title="Forward"><CornerUpRight className="w-4 h-4" /></button>

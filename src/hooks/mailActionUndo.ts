@@ -2,6 +2,7 @@ import { useFolderStore, useMailStore, useToastStore } from '@/stores';
 import { apiClient, emailsApi } from '@/lib/api';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { newestFirst } from '@/lib/mailSync';
+import { refKey, refKeys } from '@/lib/mailRows';
 import { messageKey } from '@/lib/messageKey';
 import { getRegisteredFolder, toFolderPath } from '@/lib/folders';
 import type { MailMessageMetadata } from '@/types';
@@ -69,7 +70,13 @@ function restoreLocally({ rows, target }: UndoableMove): void {
     const kept = state.localEmails.filter((m) => !movedKeys.has(messageKey(m.folderId, m.id)));
     const present = new Set(kept.map((m) => messageKey(m.folderId, m.id)));
     const missing = rows.filter((m) => !present.has(messageKey(m.folderId, m.id)));
-    return { localEmails: [...kept, ...missing].sort(newestFirst), lastSnapshot: null };
+    const results = state.serverSearchResults;
+    const shown = refKeys(results ?? []);
+    return {
+      localEmails: [...kept, ...missing].sort(newestFirst),
+      serverSearchResults: results && [...results, ...rows.filter((m) => !shown.has(refKey(m)))].sort(newestFirst),
+      lastSnapshot: null,
+    };
   });
 }
 
