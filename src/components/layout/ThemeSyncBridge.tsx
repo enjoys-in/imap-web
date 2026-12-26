@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useUiStore } from '@/stores/useUiStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
-import { applyAppearanceToDom } from '@/lib/themes';
+import { applyAppearanceToDom, changeThemeSmoothly } from '@/lib/themes/applyTheme';
 import { getTranslationCatalog } from '@/lib/i18n/translations';
 
 export function ThemeSyncBridge() {
   const mode = useUiStore((s) => s.theme);
+  const hasApplied = useRef(false);
   const language = useGeneralSettingsStore((s) => s.language);
   const settings = useGeneralSettingsStore(
     useShallow((s) => ({
@@ -42,7 +43,9 @@ export function ThemeSyncBridge() {
       applyAppearanceToDom({ mode, ...settings });
     };
 
-    sync();
+    if (hasApplied.current) changeThemeSmoothly({ mode, ...settings });
+    else sync();
+    hasApplied.current = true;
 
     const mq =
       typeof window !== 'undefined' && window.matchMedia
@@ -53,6 +56,9 @@ export function ThemeSyncBridge() {
       mq.addEventListener('change', sync);
     }
 
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    motion?.addEventListener('change', sync);
+
     let timer: number | undefined;
     if (mode === 'scheduled') {
       timer = window.setInterval(sync, 60_000);
@@ -60,6 +66,7 @@ export function ThemeSyncBridge() {
     }
 
     return () => {
+      motion?.removeEventListener('change', sync);
       if (mq) mq.removeEventListener('change', sync);
       if (timer) window.clearInterval(timer);
       document.removeEventListener('visibilitychange', sync);
