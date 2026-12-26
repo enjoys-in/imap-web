@@ -61,7 +61,9 @@ export function useComposeSend() {
   }, []);
 
   const sendChecked = useCallback(
-    (archive: boolean) => {
+    async (archive: boolean) => {
+      await useComposeStore.getState().originalLoad;
+      if (!useComposeStore.getState().isOpen) return;
       const { to, subject, body, attachments } = useComposeStore.getState();
       if (!to.trim()) {
         useToastStore.getState().addToast({ title: 'Add a recipient', description: 'The To line is empty.', type: 'warning' });
@@ -92,7 +94,7 @@ export function useComposeSend() {
         });
         if (!ok) return;
       }
-      sendChecked(archive);
+      await sendChecked(archive);
     },
     [sendChecked]
   );

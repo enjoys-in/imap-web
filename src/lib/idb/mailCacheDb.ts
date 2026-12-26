@@ -1,4 +1,4 @@
-import type { MailAttachment, MailMessageMetadata } from '@/types';
+import type { MailMessageMetadata, MessageBody } from '@/types';
 import {
   bodyKey,
   offlineStorageAllowed,
@@ -48,7 +48,7 @@ export async function getCachedThread(threadId: string): Promise<MailMessageMeta
 export async function saveCachedEmailBody(
   folderId: string,
   id: string,
-  body: { bodyHtml?: string; bodyText?: string; attachments?: MailAttachment[] }
+  body: MessageBody
 ): Promise<void> {
   if (!offlineStorageAllowed()) return;
   await withDb(
@@ -63,11 +63,11 @@ export async function saveCachedEmailBody(
 export async function getCachedEmailBody(
   folderId: string,
   id: string
-): Promise<{ bodyHtml?: string; bodyText?: string; attachments?: MailAttachment[] } | null> {
+): Promise<MessageBody | null> {
   return withDb(async (db) => {
     const record = await db.email_bodies.get(bodyKey(folderId, id));
     if (!record) return null;
-    return { bodyHtml: record.bodyHtml, bodyText: record.bodyText, attachments: record.attachments };
+    return { bodyHtml: record.bodyHtml, bodyText: record.bodyText, attachments: record.attachments, headers: record.headers };
   }, null);
 }
 

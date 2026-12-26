@@ -12,7 +12,8 @@ import type { ComposeSnapshot } from '@/stores/useUndoSendStore';
 import type { MailMessage } from '@/types';
 import type { AccountCompositionSettings } from '@/types/perAccountSettings';
 import { buildOutgoingBodies, composeBodyText, previewHtml, type OutgoingBodies } from './composeBody';
-import { bareAddress, getComposeIdentity, splitAddresses } from './composePreferences';
+import { bareAddress, parseAddress, splitAddresses } from './addressList';
+import { getComposeIdentity } from './composePreferences';
 
 /**
  * Delivery of a composed message once the undo-send delay is over:
@@ -89,8 +90,7 @@ export function collectRecipients(snapshot: Pick<ComposeSnapshot, 'to' | 'cc' | 
   for (const entry of [snapshot.to, snapshot.cc, snapshot.bcc].flatMap(splitAddresses)) {
     const email = bareAddress(entry);
     if (!email.includes('@') || known.has(email)) continue;
-    const name = entry.replace(/<[^>]+>/, '').replace(/"/g, '').trim();
-    contacts.addContact({ name: name && name !== entry ? name : email, email, groups: [], source: 'mail' });
+    contacts.addContact({ name: parseAddress(entry).name || email, email, groups: [], source: 'mail' });
     known.add(email);
     added += 1;
   }

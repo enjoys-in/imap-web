@@ -4,6 +4,7 @@ import { useMailStore } from '@/stores/useMailStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useMailMetaStore, type RichSignature } from '@/stores/useMailMetaStore';
 import { cleanSignatureHtml, resolveDefaultSignature, type SignatureUse } from '@/lib/signatures';
+import { splitAddresses, uniqueAddresses } from './addressList';
 import { textToHtml } from './htmlText';
 import type { AccountCompositionSettings } from '@/types/perAccountSettings';
 
@@ -75,27 +76,7 @@ export function getComposeIdentity(): ComposeIdentity {
   return identity;
 }
 
-/** Splits an address list on commas/semicolons and drops blanks. */
-export function splitAddresses(value: string | undefined | null): string[] {
-  return (value ?? '')
-    .split(/[,;]/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
-
-const bareAddress = (entry: string): string => (/<([^>]+)>/.exec(entry)?.[1] ?? entry).trim().toLowerCase();
-
 /** Joins address lists, keeping the first copy of each address. */
 export function mergeAddresses(...lists: (string | undefined | null)[]): string {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const entry of lists.flatMap(splitAddresses)) {
-    const key = bareAddress(entry);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(entry);
-  }
-  return out.join(', ');
+  return uniqueAddresses(lists.flatMap(splitAddresses)).join(', ');
 }
-
-export { bareAddress };

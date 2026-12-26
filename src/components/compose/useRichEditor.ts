@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type React from 'react';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { isBodyEmpty, sanitizeComposeHtml } from '@/lib/compose/composeBody';
-import { registerComposeEditor } from '@/lib/compose/editorBridge';
+import { registerComposeEditor, replaceQuoteIn } from '@/lib/compose/editorBridge';
 import {
   applyLineSpacing,
   defaultCaret,
@@ -145,8 +145,16 @@ export function useRichEditor() {
     [sync, targetRange]
   );
 
+  const replaceQuote = useCallback(
+    (html: string) => {
+      const el = editorRef.current;
+      if (el && replaceQuoteIn(el, sanitizeComposeHtml(html))) sync();
+    },
+    [sync]
+  );
+
   // Signature, template and dictation menus insert through the bridge.
-  useEffect(() => registerComposeEditor({ insertHtml, insertText }), [insertHtml, insertText]);
+  useEffect(() => registerComposeEditor({ insertHtml, insertText, replaceQuote }), [insertHtml, insertText, replaceQuote]);
 
   const openLinkDialog = useCallback(() => {
     const el = editorRef.current;

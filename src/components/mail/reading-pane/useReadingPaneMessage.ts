@@ -1,16 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMailStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
 import { findRow } from '@/lib/mailRows';
 import { messageKey } from '@/lib/messageKey';
-import type { MailMessage, MailMessageMetadata } from '@/types';
-
-export interface MessageBody {
-  bodyHtml?: string;
-  bodyText?: string;
-}
+import type { MailMessage, MailMessageMetadata, MessageBody } from '@/types';
 
 interface BodyState {
   id: string | null;
@@ -68,13 +63,16 @@ export function useReadingPaneMessage(currentId: string | null | undefined) {
   const loaded = bodyState.id === bodyKey ? bodyState : null;
   const body: MessageBody | null = hasInlineBody ? { bodyHtml: inlineHtml, bodyText: inlineText } : loaded?.body ?? null;
 
+  const cc = body?.headers?.cc;
+  const shown = useMemo(() => (email && !email.cc && cc ? { ...email, cc } : email), [email, cc]);
+
   const retryBody = useCallback(() => {
     setBodyState({ id: null, body: null, error: false });
     setReloadToken((n) => n + 1);
   }, []);
 
   return {
-    email,
+    email: shown,
     /** Waiting for a message that isn't in the list yet. */
     isResolving,
     body,

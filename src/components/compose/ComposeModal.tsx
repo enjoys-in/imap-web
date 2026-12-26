@@ -28,6 +28,7 @@ export function ComposeModal() {
   const isMaximized = useComposeStore((s) => s.isMaximized);
   const mode = useComposeStore((s) => s.mode);
   const subject = useComposeStore((s) => s.subject);
+  const isLoadingOriginal = useComposeStore((s) => Boolean(s.originalLoad));
   const addAttachment = useComposeStore((s) => s.addAttachment);
 
   const { user, account } = useSession();
@@ -44,7 +45,7 @@ export function ComposeModal() {
   if (!isOpen) return null;
 
   const isReplyOrForward = mode === 'reply' || mode === 'replyAll' || mode === 'forward';
-  const title = mode === 'new' || mode === 'editDraft' ? TITLES[mode] : `${TITLES[mode]} ${subject}`;
+  const title = mode === 'new' || mode === 'editDraft' ? TITLES[mode] : subject.trim() || TITLES[mode];
 
   const handleFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -54,8 +55,10 @@ export function ComposeModal() {
     dismissMissingAttachment();
   };
 
-  const handleScheduleSend = (scheduledTime: Date) => {
+  const handleScheduleSend = async (scheduledTime: Date) => {
+    await useComposeStore.getState().originalLoad;
     const s = useComposeStore.getState();
+    if (!s.isOpen) return;
     const accountId = useMailStore.getState().selectedAccountId;
     if (s.draftId) {
       useMailStore.getState().deleteEmail(s.draftId, findRegisteredSpecialFolder('Drafts', accountId)?.id);
@@ -100,12 +103,15 @@ export function ComposeModal() {
         <>
           <ComposeToolbar
             onSend={() => void requestSend(false)}
-            onScheduleSend={handleScheduleSend}
+            onScheduleSend={(time) => void handleScheduleSend(time)}
             onSendAndArchive={isReplyOrForward ? () => void requestSend(true) : undefined}
           />
           <ComposeFields />
           <ComposeEditor />
-          <div className="shrink-0 px-3 py-1.5 border-t border-neutral-200 dark:border-neutral-700 flex items-center justify-end">
+          <div className="shrink-0 px-3 py-1.5 border-t border-neutral-200 dark:border-neutral-700 flex items-center justify-between gap-3">
+            <span role="status" className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
+              {isLoadingOriginal && 'Loading the original message…'}
+            </span>
             <ComposeFollowUpToggle />
           </div>
         </>

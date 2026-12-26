@@ -3,6 +3,8 @@
  * Formats "To:" / "Cc:" strings to show "You" or "You, other emails" when the current user is a recipient.
  */
 
+import { splitAddresses } from '@/lib/compose/addressList';
+
 export function extractBareEmail(recipient: string): string {
   if (!recipient) return '';
   const match = recipient.match(/<([^>]+)>/);
@@ -44,10 +46,7 @@ export function formatRecipientsWithYou(
     .filter((e): e is string => Boolean(e && e.trim()))
     .map((e) => extractBareEmail(e));
 
-  const parts = cleanRaw
-    .split(/[,;]+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const parts = splitAddresses(cleanRaw);
 
   if (parts.length === 0) return cleanRaw;
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
+import { formatAddress, parseAddress, splitAddresses } from '@/lib/compose/addressList';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { EditableRecipientChip } from './EditableRecipientChip';
 import { useRecipientSuggestions } from './useRecipientSuggestions';
@@ -13,15 +14,10 @@ export interface Recipient {
 
 export function parseRecipientText(raw: string): Recipient[] {
   if (!raw || !raw.trim()) return [];
-  const parts = raw.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
-  return parts.map((part, index) => {
-    const match = part.match(/^(.*?)\s*<([^>]+)>$/);
-    if (match) {
-      return {
-        id: `rec-${index}-${match[2]}`,
-        name: match[1].replace(/['"]/g, '').trim() || match[2].trim(),
-        email: match[2].trim(),
-      };
+  return splitAddresses(raw).map((part, index) => {
+    if (/<[^<>]+>$/.test(part)) {
+      const { name, email } = parseAddress(part);
+      return { id: `rec-${index}-${email}`, name: name || email, email };
     }
     const emailMatch = part.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
     return {
@@ -33,7 +29,7 @@ export function parseRecipientText(raw: string): Recipient[] {
 }
 
 export function serializeRecipients(recipients: Recipient[]): string {
-  return recipients.map((r) => (r.name && r.name !== r.email ? `${r.name} <${r.email}>` : r.email)).join(', ');
+  return recipients.map((r) => formatAddress(r.name, r.email)).join(', ');
 }
 
 interface RecipientChipInputProps {

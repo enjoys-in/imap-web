@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { ComposeMode, buildComposeSeed } from '@/lib/replyBuilder';
 import { seedWithPreferences } from '@/lib/compose/composeSeed';
+import { replaceQuoteInCompose } from '@/lib/compose/editorBridge';
+import { loadOriginal, needsOriginal } from '@/lib/compose/originalMessage';
+import { downloadMessageAttachments } from '@/lib/attachmentFiles';
+import { quotedPart } from '@/lib/replyBuilder';
+import { useToastStore } from '@/stores/useToastStore';
 import { MailMessage, MailMessageMetadata } from '@/types';
 
 export type DraftSyncStatus = 'idle' | 'countdown' | 'saving' | 'saved';
@@ -38,8 +43,9 @@ export interface ComposeState {
   draftCountdown: number;
   lastSavedTime?: string;
   isAttaching: boolean;
+  originalLoad?: Promise<void>;
   openNew: () => void;
-  openReply: (msg: MailMessageMetadata | MailMessage, replyAll?: boolean) => void;
+  openReply: (msg: MailMessageMetadata | MailMessage, replyAll?: boolean, text?: string) => void;
   openForward: (msg: MailMessageMetadata | MailMessage) => void;
   openDraft: (msg: MailMessageMetadata | MailMessage, body: string, attachments: File[]) => void;
   close: () => void;
@@ -66,11 +72,74 @@ const SESSION_RESET = {
   draftCountdown: 3,
   lastSavedTime: undefined,
   isAttaching: false,
+  originalLoad: undefined as Promise<void> | undefined,
 };
 
 const OPENED = { isOpen: true, isMinimized: false, attachments: [] as File[], ...SESSION_RESET };
 
-export const useComposeStore = create<ComposeState>((set) => ({
+const ATTACHMENTS_FAILED = {
+  title: 'Attachments not added',
+  description: 'The original attachments could not be loaded. Attach them again before sending.',
+  type: 'error',
+} as const;
+
+function warnIfIncomplete(mode: ComposeMode, hasBody: boolean, hasRecipients: boolean): void {
+  const { addToast } = useToastStore.getState();
+  if (!hasBody) {
+    addToast({
+      title: 'Original message not loaded',
+      description:
+        mode === 'replyAll'
+          ? 'The quoted text is missing and some people may be left out. Check the recipients before sending.'
+          : 'The quoted text is missing. Close this and try again if you need it.',
+      type: 'warning',
+    });
+  } else if (mode === 'replyAll' && !hasRecipients) {
+    addToast({
+      title: 'Check the recipients',
+      description: 'The server did not say who was on Cc, so they may be missing from this reply.',
+      type: 'warning',
+    });
+  }
+}
+
+type SeededMode = 'reply' | 'replyAll' | 'forward';
+
+function fillFromOriginal(
+  mode: SeededMode,
+  msg: MailMessageMetadata | MailMessage,
+  seed: ReturnType<typeof seedWithPreferences>,
+  get: () => ComposeState,
+  set: (partial: Partial<ComposeState>) => void
+): void {
+  if (!needsOriginal(msg)) return;
+  const isCurrent = () => get().isOpen && get().originalLoad === load;
+
+  const fill = async (): Promise<void> => {
+    const [original, attachments] = await Promise.all([
+      loadOriginal(msg),
+      mode === 'forward' ? downloadMessageAttachments(msg).catch(() => null) : [],
+    ]);
+    if (!isCurrent()) return;
+    const full = seedWithPreferences(mode, original.message);
+    const quote = quotedPart(full.body);
+    if (quote) replaceQuoteInCompose(quote);
+    const now = get();
+    set({
+      to: now.to === seed.to ? full.to : now.to,
+      cc: now.cc === seed.cc ? full.cc : now.cc,
+      attachments: attachments?.length ? [...attachments, ...now.attachments] : now.attachments,
+      originalLoad: undefined,
+    });
+    warnIfIncomplete(mode, original.hasBody, original.hasRecipients);
+    if (!attachments) useToastStore.getState().addToast(ATTACHMENTS_FAILED);
+  };
+
+  const load: Promise<void> = fill();
+  set({ originalLoad: load });
+}
+
+export const useComposeStore = create<ComposeState>((set, get) => ({
   isOpen: false,
   isMinimized: false,
   isMaximized: false,
@@ -88,9 +157,9 @@ export const useComposeStore = create<ComposeState>((set) => ({
     set({ ...OPENED, mode: 'new', to: '', cc: seed.cc, bcc: seed.bcc, subject: '', body: seed.body });
   },
 
-  openReply: (msg, replyAll = false) => {
+  openReply: (msg, replyAll = false, text) => {
     const mode = replyAll ? 'replyAll' : 'reply';
-    const seed = seedWithPreferences(mode, msg);
+    const seed = seedWithPreferences(mode, msg, text);
     set({
       ...OPENED,
       mode,
@@ -105,6 +174,7 @@ export const useComposeStore = create<ComposeState>((set) => ({
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
     });
+    fillFromOriginal(mode, msg, seed, get, set);
   },
 
   openForward: (msg) => {
@@ -122,6 +192,7 @@ export const useComposeStore = create<ComposeState>((set) => ({
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
     });
+    fillFromOriginal('forward', msg, seed, get, set);
   },
 
   openDraft: (msg, body, attachments) => {

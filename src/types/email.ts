@@ -36,6 +36,20 @@ export interface MailAttachment {
   part?: string;
 }
 
+export interface MessageHeaders {
+  from: string;
+  to: string;
+  cc: string;
+  replyTo: string;
+}
+
+export interface MessageBody {
+  bodyHtml?: string;
+  bodyText?: string;
+  attachments?: MailAttachment[];
+  headers?: MessageHeaders;
+}
+
 export interface OutgoingAttachment {
   filename: string;
   content: string;

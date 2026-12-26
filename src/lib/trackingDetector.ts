@@ -6,6 +6,19 @@ export interface TrackerScanResult {
   domains: string[];
 }
 
+const sourceOf = (tag: string): string | undefined => tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+
+export function isTrackingPixel(tag: string): boolean {
+  const src = sourceOf(tag);
+  if (!src) return false;
+  return (
+    /\b(width|height)=["']?[01](px)?(?=["'\s/>])/i.test(tag) ||
+    /display\s*:\s*none/i.test(tag) ||
+    /opacity\s*:\s*0\b(?!\.)/i.test(tag) ||
+    TRACKER_URL_RE.test(src)
+  );
+}
+
 export function scanTrackingPixels(html?: string): TrackerScanResult {
   if (!html) return { count: 0, domains: [] };
   const imgTags = html.match(/<img\b[^>]*>/gi) || [];
@@ -13,16 +26,8 @@ export function scanTrackingPixels(html?: string): TrackerScanResult {
   let count = 0;
 
   for (const tag of imgTags) {
-    const srcMatch = tag.match(/\bsrc=["']([^"']+)["']/i);
-    if (!srcMatch) continue;
-    const src = srcMatch[1];
-    const isTiny =
-      /\b(width|height)=["']?[01](px)?["']?/i.test(tag) ||
-      /display\s*:\s*none/i.test(tag) ||
-      /opacity\s*:\s*0\b/i.test(tag);
-    const isTrackerUrl = TRACKER_URL_RE.test(src);
-
-    if (isTiny || isTrackerUrl) {
+    const src = sourceOf(tag);
+    if (src && isTrackingPixel(tag)) {
       count += 1;
       try {
         if (/^https?:\/\//i.test(src)) {

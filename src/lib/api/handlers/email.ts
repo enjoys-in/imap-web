@@ -1,5 +1,5 @@
 import { apiClient } from '../client';
-import { MailFolder, MailMessage, MailMessageMetadata, OutgoingAttachment, ThreadConversation } from '@/types';
+import { MailFolder, MailMessage, MailMessageMetadata, MessageBody, OutgoingAttachment, ThreadConversation } from '@/types';
 import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
 import { flagBody, folderQuery, mutate, toUids, transferBody, withQuery, type MutationResult } from './messageRequest';
 import {
@@ -36,6 +36,8 @@ export interface SendEmailPayload {
 }
 
 export interface DraftPayload {
+  replyToMessageId?: string;
+  references?: string;
   id?: string;
   to?: string;
   cc?: string;
@@ -196,24 +198,30 @@ export async function getEmailConversation(
 
 export async function getEmailBody(
   messageId: string,
-  folderId?: string
-): Promise<{ bodyHtml?: string; bodyText?: string; attachments?: any[] }> {
+  folderId?: string,
+  options: { withHeaders?: boolean } = {}
+): Promise<MessageBody> {
   const cacheFolder = folderId ?? '';
   const cached = await getCachedEmailBody(cacheFolder, messageId);
-  if (cached && (cached.bodyHtml || cached.bodyText)) {
-    return cached;
-  }
+  const usable = cached && (cached.bodyHtml || cached.bodyText) ? cached : null;
+  if (usable && (usable.headers || !options.withHeaders)) return usable;
 
   const uid = messageId.startsWith('msg-') ? messageId.replace('msg-', '') : messageId;
   const path = toFolderPath(folderId);
   const folderParam = path ? `&folder=${encodeURIComponent(path)}` : '';
-  const data = await apiClient.get<any>(`/fetch-email-body?uid=${uid}${folderParam}`);
+  const data = await apiClient
+    .get<MessageBody & { result?: MessageBody }>(`/fetch-email-body?uid=${uid}${folderParam}`)
+    .catch((error: unknown) => {
+      if (usable) return usable as MessageBody & { result?: MessageBody };
+      throw error;
+    });
   const body = data?.result || data;
 
-  const result = {
+  const result: MessageBody = {
     bodyHtml: body?.bodyHtml || '',
     bodyText: body?.bodyText || '',
     attachments: body?.attachments || [],
+    headers: body?.headers,
   };
 
   saveCachedEmailBody(cacheFolder, messageId, result);
@@ -277,6 +285,8 @@ export async function saveDraft(payload: DraftPayload): Promise<{ id: string }> 
     bodyText: payload.bodyText,
     bodyHtml: payload.bodyHtml,
     attachments: payload.attachments,
+    replyToMessageId: payload.replyToMessageId,
+    references: payload.references,
   };
   const previous = serverUidOf(payload.id);
   try {

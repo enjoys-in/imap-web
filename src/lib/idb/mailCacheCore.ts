@@ -1,6 +1,6 @@
 import { IDB, type TableSchema } from '@enjoys/react-api/idb';
 import type { Table } from 'dexie';
-import type { Account, MailAttachment, MailFolder, MailMessageMetadata } from '@/types';
+import type { Account, MailAttachment, MailFolder, MailMessageMetadata, MessageHeaders } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 
 export interface CachedEmailMetadata extends MailMessageMetadata {
@@ -14,6 +14,7 @@ export interface CachedEmailBody {
   bodyHtml?: string;
   bodyText?: string;
   attachments?: MailAttachment[];
+  headers?: MessageHeaders;
   cachedAt: number;
 }
 

@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { Hourglass, CornerUpLeft, X, Send } from '@/components/ui/icons';
 import { detectAwaitingReply, FollowUpStatus } from '@/lib/followUpDetector';
 import { MailMessage, MailMessageMetadata } from '@/types';
+import { parseAddress, splitAddresses } from '@/lib/compose/addressList';
 import { useComposeStore } from '@/stores';
 
 interface ReadingPaneFollowUpBannerProps {
@@ -22,14 +23,14 @@ export function ReadingPaneFollowUpBanner({ email, myEmails }: ReadingPaneFollow
   if (!status || isDismissed) return null;
 
   const handleSendFollowUp = () => {
-    openReply(email, false);
-    setTimeout(() => {
-      const currentBody = useComposeStore.getState().body;
-      const followUpText = `Hi ${email.to?.split('@')[0] || 'there'},\n\nJust following up on my previous note below to see if you had a chance to review. Looking forward to hearing from you!\n\nThanks,\n`;
-      useComposeStore.setState({
-        body: `${followUpText}\n--- Original Message ---\n${currentBody}`,
-      });
-    }, 50);
+    const [recipient = ''] = splitAddresses(email.to);
+    const { name, email: address } = parseAddress(recipient);
+    const greeting = name || address.split('@')[0] || 'there';
+    openReply(
+      email,
+      false,
+      `Hi ${greeting},\n\nJust following up on my previous note below to see if you had a chance to review. Looking forward to hearing from you!\n\nThanks,`
+    );
   };
 
   return (

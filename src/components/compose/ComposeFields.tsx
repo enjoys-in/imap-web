@@ -20,8 +20,10 @@ export function ComposeFields() {
   const updateFields = useComposeStore((s) => s.updateFields);
   const removeAttachment = useComposeStore((s) => s.removeAttachment);
 
-  const [showCc, setShowCc] = useState(Boolean(cc));
-  const [showBcc, setShowBcc] = useState(Boolean(bcc));
+  const [ccOpened, setShowCc] = useState(false);
+  const [bccOpened, setShowBcc] = useState(false);
+  const showCc = ccOpened || Boolean(cc);
+  const showBcc = bccOpened || Boolean(bcc);
 
   const handleToggleBcc = () => setShowBcc(true);
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Calendar, CalendarClock, Check, Clock, Loader2, Plus } from '@/components/ui/icons';
-import { useComposeStore } from '@/stores';
+import { insertTextIntoCompose } from '@/lib/compose/editorBridge';
 import { useToastStore } from '@/stores/useToastStore';
 import { useSession } from '@/components/providers/SessionProvider';
 import { findFreeSlots, formatSlotsForEmail, type MeetingSlot } from '@/lib/compose/meetingSlots';
@@ -19,7 +19,6 @@ export function ComposeSuggestTimesMenu() {
   const [loaded, setLoaded] = useState<LoadedSlots | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const menuRef = useRef<HTMLDivElement>(null);
-  const updateFields = useComposeStore((s) => s.updateFields);
   const addToast = useToastStore((s) => s.addToast);
   const { account } = useSession();
 
@@ -56,9 +55,7 @@ export function ComposeSuggestTimesMenu() {
   const insert = () => {
     const chosen = loaded?.slots.filter((s) => selected.has(s.id)) ?? [];
     if (chosen.length === 0) return;
-    const body = useComposeStore.getState().body;
-    const block = formatSlotsForEmail(chosen);
-    updateFields({ body: body ? `${body.trimEnd()}\n\n${block}` : block });
+    insertTextIntoCompose(formatSlotsForEmail(chosen));
     addToast({ title: 'Times inserted', description: `Added ${chosen.length} free slots.`, type: 'success' });
     setIsOpen(false);
   };

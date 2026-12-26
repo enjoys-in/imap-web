@@ -73,7 +73,7 @@ export function ThreadConversationView({ mailId }: ThreadConversationViewProps) 
 
   const handleQuickSend = () => {
     if (!quickReplyText.trim() || !targetEmail) return;
-    openReply(targetEmail, false);
+    openReply(targetEmail, false, quickReplyText.trim());
     setQuickReplyText('');
   };
 

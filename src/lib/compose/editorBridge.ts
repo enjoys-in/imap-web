@@ -12,6 +12,7 @@ export interface ComposeEditorHandle {
   /** Inserts HTML at the caret, or the last caret position in the editor. */
   insertHtml: (html: string) => void;
   insertText: (text: string) => void;
+  replaceQuote: (html: string) => void;
 }
 
 let active: ComposeEditorHandle | null = null;
@@ -31,6 +32,24 @@ export function insertBeforeQuote(body: string, html: string): string {
   const current = toEditorHtml(body);
   const at = current.search(QUOTE_START);
   return at < 0 ? current + html : current.slice(0, at) + html + current.slice(at);
+}
+
+export function replaceQuoteIn(root: ParentNode, html: string): boolean {
+  const quote = root.querySelector('.airsend-quoted');
+  if (!quote) return false;
+  quote.outerHTML = html;
+  return true;
+}
+
+export function replaceQuoteInCompose(html: string): void {
+  if (active) {
+    active.replaceQuote(html);
+    return;
+  }
+  const { body, updateFields } = useComposeStore.getState();
+  const template = document.createElement('template');
+  template.innerHTML = toEditorHtml(body);
+  if (replaceQuoteIn(template.content, html)) updateFields({ body: template.innerHTML });
 }
 
 export function insertHtmlIntoCompose(html: string): void {
