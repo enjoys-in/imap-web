@@ -42,13 +42,15 @@ export function SignaturesSettingsView() {
   const forReplies = defaultReplyMap[activeAccountId] || 'none';
   const accountAliases = aliases.filter((a) => a.accountId === activeAccountId);
 
+  const activeSigIdResolved = activeSig?.id;
+  const activeSigHtml = activeSig?.html;
   useEffect(() => {
-    if (editorRef.current && activeSig) {
-      if (editorRef.current.innerHTML !== activeSig.html) {
-        editorRef.current.innerHTML = activeSig.html;
+    if (editorRef.current && activeSigIdResolved && activeSigHtml !== undefined) {
+      if (editorRef.current.innerHTML !== activeSigHtml) {
+        editorRef.current.innerHTML = activeSigHtml;
       }
     }
-  }, [activeSig?.id]);
+  }, [activeSigIdResolved, activeSigHtml]);
 
   const execFormat = (cmd: string, value?: string) => {
     editorRef.current?.focus();

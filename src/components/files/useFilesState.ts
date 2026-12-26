@@ -98,7 +98,7 @@ export function useFilesState() {
         for (const msg of combined) {
           if (!msg.attachments?.length) continue;
           msg.attachments.forEach((att, idx) => {
-            const name = att.filename || `attachment-${idx + 1}`;
+            const name = att.fileName || `attachment-${idx + 1}`;
             const id = `att-${msg.id}-${idx}-${name}`;
             if (map.has(id)) return;
             const sizeBytes = Number(att.size) || 0;
