@@ -1,5 +1,5 @@
 import { getClientConfig } from '@/config/clientConfig';
-import { withApiKey } from './apiKey';
+import { targetsImapApi, withApiKey } from './apiKey';
 import { getAuthToken, getTokenForAccount } from './tokenStorage';
 import { readSessions } from '@/lib/accounts/sessionVault';
 import { reportUnauthorized } from '@/lib/accounts/sessionExpiry';
@@ -135,7 +135,7 @@ async function performRequest<T>(
     const json = await res.json().catch(() => null);
 
     if (!res.ok) {
-      if (res.status === 401) reportUnauthorized(sentToken);
+      if (res.status === 401 && targetsImapApi(url)) reportUnauthorized(sentToken);
       let errorMsg = `HTTP ${res.status}: ${res.statusText}`;
       if (json && typeof json === 'object') {
         errorMsg = json.message || json.error || errorMsg;
@@ -148,7 +148,7 @@ async function performRequest<T>(
   }
 
   if (!res.ok) {
-    if (res.status === 401) reportUnauthorized(sentToken);
+    if (res.status === 401 && targetsImapApi(url)) reportUnauthorized(sentToken);
     const errorText = await res.text().catch(() => '');
     throw new Error(errorText || `HTTP ${res.status}: ${res.statusText}`);
   }
