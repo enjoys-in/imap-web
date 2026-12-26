@@ -1,3 +1,10 @@
+import {
+  CORNER_PRESETS,
+  CUSTOM_CSS_MAX_LENGTH,
+  CUSTOM_CSS_STYLE_ID,
+  FONT_STACKS,
+} from './customization';
+
 /**
  * Pre-paint inline bootstrap script executed in <head> before hydration
  * to prevent any flash of wrong theme, look/style, or font scale.
@@ -32,7 +39,31 @@ export const THEME_BOOTSTRAP_SCRIPT = `try{
   root.dataset.style = gs.designStyle || 'default';
   root.dataset.surface = gs.surfaceEffect || 'solid';
   root.dataset.fontSize = gs.fontSize || 'medium';
-  root.dataset.fontFamily = gs.fontFamily || 'system';
+  var ff = (!gs.fontFamily || gs.fontFamily === 'system') ? 'auto' : String(gs.fontFamily);
+  root.dataset.fontFamily = ff;
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var stacks = ${JSON.stringify(FONT_STACKS)};
+  var font = null;
+  if (ff === 'custom') {
+    var cf = String(gs.customFontFamily || '').replace(/[^\\p{L}\\p{N} ,'"_-]/gu, '').trim().slice(0, 200);
+    if ((cf.split('"').length % 2) === 0) cf = cf.split('"').join('');
+    if ((cf.split("'").length % 2) === 0) cf = cf.split("'").join('');
+    if (cf) font = cf + ', ' + stacks.native;
+  } else if (own(stacks, ff)) font = stacks[ff];
+  if (font) root.style.setProperty('--font-user', font);
+  var cp = ${JSON.stringify(CORNER_PRESETS)};
+  var corners = own(cp, gs.cornerStyle) ? cp[gs.cornerStyle] : null;
+  root.dataset.corners = corners ? gs.cornerStyle : 'auto';
+  if (corners) for (var k in corners) root.style.setProperty(k, corners[k]);
+  root.dataset.selection = gs.selectionStyle || 'auto';
+  root.dataset.listLayout = gs.listLayout || 'auto';
+  root.dataset.lineHeight = gs.lineHeight || 'normal';
+  if (typeof gs.customCss === 'string' && gs.customCss.trim()) {
+    var st = document.createElement('style');
+    st.id = '${CUSTOM_CSS_STYLE_ID}';
+    st.textContent = gs.customCss.slice(0, ${CUSTOM_CSS_MAX_LENGTH});
+    document.head.appendChild(st);
+  }
   root.dataset.density = gs.density || 'comfortable';
   root.dataset.reduceMotion = gs.reduceMotion ? 'true' : 'false';
   root.dataset.highContrast = gs.highContrast ? 'true' : 'false';

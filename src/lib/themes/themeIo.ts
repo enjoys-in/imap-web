@@ -1,6 +1,17 @@
 import { ColorThemeId, THEME_PRESETS, isValidHexColor } from './themeCatalog';
 import { DESIGN_STYLE_PRESETS, DesignStyle, SurfaceEffect } from './stylePresets';
 import type { ThemeMode } from './applyTheme';
+import {
+  type CornerStyle,
+  type FontChoice,
+  type LineHeightChoice,
+  type ListLayout,
+  type SelectionStyle,
+  FONT_OPTIONS,
+  normalizeFontChoice,
+  sanitizeCustomCss,
+  sanitizeFontFamily,
+} from './customization';
 
 export interface ExportedThemeConfig {
   schemaVersion: 1;
@@ -13,7 +24,14 @@ export interface ExportedThemeConfig {
   headerTheme: 'classic' | 'sunset' | 'ocean' | 'circuit' | 'aurora';
   density: 'comfortable' | 'compact';
   fontSize: 'small' | 'medium' | 'large';
-  fontFamily: 'system' | 'serif' | 'mono';
+  fontFamily: FontChoice;
+  customFontFamily?: string;
+  lineHeight?: LineHeightChoice;
+  cornerStyle?: CornerStyle;
+  selectionStyle?: SelectionStyle;
+  listLayout?: ListLayout;
+  /** Only applied on import when the user opts in. */
+  customCss?: string;
   sidebarMode: 'expanded' | 'compact';
   folderBadgeStyle: 'unread' | 'total' | 'hidden';
   previewLines: 0 | 1 | 2 | 3;
@@ -31,6 +49,11 @@ const VALID_THEMES = new Set(THEME_PRESETS.map((t) => t.id));
 const VALID_STYLES = new Set(DESIGN_STYLE_PRESETS.map((s) => s.id));
 const VALID_SURFACES = new Set(['solid', 'mica', 'glass']);
 const VALID_HEADERS = new Set(['classic', 'sunset', 'ocean', 'circuit', 'aurora']);
+const VALID_FONTS = new Set<string>([...FONT_OPTIONS.map((o) => o.value), 'system']);
+const VALID_LINE_HEIGHTS = new Set(['tight', 'normal', 'relaxed']);
+const VALID_CORNERS = new Set(['auto', 'sharp', 'standard', 'rounded', 'pill']);
+const VALID_SELECTIONS = new Set(['auto', 'filled', 'soft', 'stripe', 'outline']);
+const VALID_LIST_LAYOUTS = new Set(['auto', 'flat', 'cards']);
 
 export function downloadThemeJson(config: ExportedThemeConfig, filename = 'airsend-theme.json') {
   const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
@@ -57,7 +80,13 @@ export function validateImportedTheme(raw: unknown): Partial<ExportedThemeConfig
   if (typeof data.headerTheme === 'string' && VALID_HEADERS.has(data.headerTheme)) out.headerTheme = data.headerTheme as ExportedThemeConfig['headerTheme'];
   if (data.density === 'comfortable' || data.density === 'compact') out.density = data.density;
   if (data.fontSize === 'small' || data.fontSize === 'medium' || data.fontSize === 'large') out.fontSize = data.fontSize;
-  if (data.fontFamily === 'system' || data.fontFamily === 'serif' || data.fontFamily === 'mono') out.fontFamily = data.fontFamily;
+  if (typeof data.fontFamily === 'string' && VALID_FONTS.has(data.fontFamily)) out.fontFamily = normalizeFontChoice(data.fontFamily);
+  if (typeof data.customFontFamily === 'string') out.customFontFamily = sanitizeFontFamily(data.customFontFamily);
+  if (typeof data.lineHeight === 'string' && VALID_LINE_HEIGHTS.has(data.lineHeight)) out.lineHeight = data.lineHeight as LineHeightChoice;
+  if (typeof data.cornerStyle === 'string' && VALID_CORNERS.has(data.cornerStyle)) out.cornerStyle = data.cornerStyle as CornerStyle;
+  if (typeof data.selectionStyle === 'string' && VALID_SELECTIONS.has(data.selectionStyle)) out.selectionStyle = data.selectionStyle as SelectionStyle;
+  if (typeof data.listLayout === 'string' && VALID_LIST_LAYOUTS.has(data.listLayout)) out.listLayout = data.listLayout as ListLayout;
+  if (typeof data.customCss === 'string' && data.customCss.trim()) out.customCss = sanitizeCustomCss(data.customCss);
   if (data.sidebarMode === 'expanded' || data.sidebarMode === 'compact') out.sidebarMode = data.sidebarMode;
   if (data.folderBadgeStyle === 'unread' || data.folderBadgeStyle === 'total' || data.folderBadgeStyle === 'hidden') out.folderBadgeStyle = data.folderBadgeStyle;
   if (data.previewLines === 0 || data.previewLines === 1 || data.previewLines === 2 || data.previewLines === 3) out.previewLines = data.previewLines;

@@ -2,7 +2,18 @@
 
 import { create } from 'zustand';
 import { NotificationActionType } from '@/constants';
-import type { ColorThemeId, DesignStyle, SurfaceEffect, ExportedThemeConfig } from '@/lib/themes';
+import type {
+  ColorThemeId,
+  DesignStyle,
+  SurfaceEffect,
+  ExportedThemeConfig,
+  FontChoice,
+  LineHeightChoice,
+  CornerStyle,
+  SelectionStyle,
+  ListLayout,
+} from '@/lib/themes';
+import { normalizeFontChoice, sanitizeCustomCss } from '@/lib/themes/customization';
 
 const STORAGE_KEY = 'airsend_general_settings';
 
@@ -16,7 +27,7 @@ export type TimeFormat = '12h' | '24h';
 export type DisplayDensity = 'comfortable' | 'compact';
 export type PreviewLines = 0 | 1 | 2 | 3;
 export type FontSize = 'small' | 'medium' | 'large';
-export type FontFamily = 'system' | 'serif' | 'mono';
+export type FontFamily = FontChoice;
 export type HeaderTheme = 'classic' | 'sunset' | 'ocean' | 'circuit' | 'aurora';
 export type SidebarMode = 'expanded' | 'compact';
 export type FolderBadgeStyle = 'unread' | 'total' | 'hidden';
@@ -60,6 +71,12 @@ export interface GeneralSettingsState {
   showAvatars: boolean;
   fontSize: FontSize;
   fontFamily: FontFamily;
+  customFontFamily: string;
+  lineHeight: LineHeightChoice;
+  cornerStyle: CornerStyle;
+  selectionStyle: SelectionStyle;
+  listLayout: ListLayout;
+  customCss: string;
   headerTheme: HeaderTheme;
   sidebarMode: SidebarMode;
   folderBadgeStyle: FolderBadgeStyle;
@@ -120,7 +137,13 @@ export const DEFAULT_APPEARANCE_SETTINGS = {
   previewLines: 1 as PreviewLines,
   showAvatars: true,
   fontSize: 'medium' as FontSize,
-  fontFamily: 'system' as FontFamily,
+  fontFamily: 'auto' as FontFamily,
+  customFontFamily: '',
+  lineHeight: 'normal' as LineHeightChoice,
+  cornerStyle: 'auto' as CornerStyle,
+  selectionStyle: 'auto' as SelectionStyle,
+  listLayout: 'auto' as ListLayout,
+  customCss: '',
   headerTheme: 'classic' as HeaderTheme,
   sidebarMode: 'expanded' as SidebarMode,
   folderBadgeStyle: 'unread' as FolderBadgeStyle,
@@ -183,7 +206,11 @@ function loadSettings() {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    if (!raw) return DEFAULT_SETTINGS;
+    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    merged.fontFamily = normalizeFontChoice(merged.fontFamily);
+    merged.customCss = sanitizeCustomCss(merged.customCss);
+    return merged;
   } catch {
     return DEFAULT_SETTINGS;
   }

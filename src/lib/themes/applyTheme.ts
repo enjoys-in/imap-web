@@ -7,17 +7,19 @@ import {
   isValidHexColor,
 } from './themeCatalog';
 import type { DesignStyle, SurfaceEffect } from './stylePresets';
+import { applyOverridesToDom, type AppearanceOverrides } from './customization';
 
 export type ThemeMode = 'light' | 'dark' | 'system' | 'scheduled';
 
-export interface AppearanceRuntimeInput {
+export interface AppearanceRuntimeInput extends Omit<AppearanceOverrides, 'fontFamily'> {
   mode: ThemeMode;
   colorTheme: ColorThemeId;
   designStyle: DesignStyle;
   surfaceEffect: SurfaceEffect;
   accentColor: string;
   fontSize: 'small' | 'medium' | 'large';
-  fontFamily: 'system' | 'serif' | 'mono';
+  /** A FontChoice; legacy `system` is read as `auto`. */
+  fontFamily: string;
   density: 'comfortable' | 'compact';
   reduceMotion: boolean;
   highContrast: boolean;
@@ -88,7 +90,6 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
   root.dataset.surface = input.surfaceEffect || 'solid';
   root.dataset.density = input.density || 'comfortable';
   root.dataset.fontSize = input.fontSize || 'medium';
-  root.dataset.fontFamily = input.fontFamily || 'system';
   root.dataset.reduceMotion = input.reduceMotion ? 'true' : 'false';
   root.dataset.highContrast = input.highContrast ? 'true' : 'false';
 
@@ -126,6 +127,16 @@ export function applyAppearanceToDom(input: AppearanceRuntimeInput): ThemePreset
   for (const [key, value] of Object.entries(vars)) {
     root.style.setProperty(key, value);
   }
+
+  applyOverridesToDom({
+    fontFamily: input.fontFamily as AppearanceOverrides['fontFamily'],
+    customFontFamily: input.customFontFamily,
+    lineHeight: input.lineHeight,
+    cornerStyle: input.cornerStyle,
+    selectionStyle: input.selectionStyle,
+    listLayout: input.listLayout,
+    customCss: input.customCss,
+  });
 
   dispatchAppEvent(APP_EVENTS.THEME_CHANGED, { theme: preset.id });
   return preset;
