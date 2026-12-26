@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { RefreshCw, Mail, CheckCircle2, AlertTriangle } from '@/components/ui/icons';
+import { CalendarSyncFrequency } from './CalendarSyncFrequency';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 import type { CalendarsStatus } from '@/stores/useCalendarsStore';
 
@@ -12,7 +13,8 @@ interface CalendarListCardProps {
   status: CalendarsStatus;
   error: string | null;
   isUserNotFound: boolean;
-  onRefresh: () => void;
+  isSyncing: boolean;
+  onSync: () => void;
   onOnboard: () => void;
   onboardingLoading: boolean;
   onConfigureSmtp?: (calendar: UserCalendar) => void;
@@ -24,7 +26,8 @@ export function CalendarListCard({
   status,
   error,
   isUserNotFound,
-  onRefresh,
+  isSyncing,
+  onSync,
   onOnboard,
   onboardingLoading,
   onConfigureSmtp,
@@ -46,12 +49,12 @@ export function CalendarListCard({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={onRefresh}
-            disabled={status === 'loading'}
+            onClick={onSync}
+            disabled={isSyncing}
             className="flex items-center gap-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 disabled:opacity-60 cursor-pointer text-xs"
           >
-            <RefreshCw className={`w-3 h-3 ${status === 'loading' ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} />
+            <span>{isSyncing ? 'Syncing…' : 'Sync now'}</span>
           </button>
           <Link href="/calendar" className="text-accent-fg hover:underline font-medium text-xs">
             Open calendar
@@ -84,7 +87,8 @@ export function CalendarListCard({
             ) : (
               <button
                 type="button"
-                onClick={onRefresh}
+                onClick={onSync}
+                disabled={isSyncing}
                 className="px-2.5 h-6 rounded-md font-semibold bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/60 dark:hover:bg-amber-900 transition-colors cursor-pointer"
               >
                 Retry
@@ -167,6 +171,8 @@ export function CalendarListCard({
           ))}
         </ul>
       )}
+
+      <CalendarSyncFrequency />
     </section>
   );
 }

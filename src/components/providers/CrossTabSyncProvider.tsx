@@ -11,6 +11,7 @@ import {
 } from '@/lib/broadcast/crossTabChannel';
 import { clearAuthToken } from '@/lib/api/tokenStorage';
 import { useSession } from './sessionContext';
+import { useCalendarSyncStore } from '@/stores/useCalendarSyncStore';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -146,6 +147,11 @@ export function CrossTabSyncProvider({ children }: CrossTabSyncProviderProps) {
               useMailStore.getState().applyMessageFlags(folderId, emailId, patch);
             }
           }
+          break;
+        }
+
+        case CROSSTAB_EVENTS.CALENDAR_SYNCED: {
+          void useCalendarSyncStore.getState().adoptFromTab(message.payload);
           break;
         }
 

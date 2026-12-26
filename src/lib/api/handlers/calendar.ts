@@ -598,7 +598,7 @@ export async function getAppointments(
   calendarId?: string,
   windowStart?: Date,
   windowEnd?: Date,
-  options?: { force?: boolean }
+  options?: { force?: boolean; strict?: boolean }
 ): Promise<Appointment[]> {
   const isDefaultQuery = !calendarId;
 
@@ -618,7 +618,7 @@ export async function getAppointments(
     }
   }
 
-  if (isDefaultQuery && pendingAppointmentsPromise) {
+  if (isDefaultQuery && !options?.strict && pendingAppointmentsPromise) {
     return pendingAppointmentsPromise;
   }
 
@@ -686,6 +686,7 @@ export async function getAppointments(
       return appointments;
     } catch (err) {
       console.warn('[CalDev] getAppointments failed:', err);
+      if (options?.strict) throw toCalendarServiceError(err);
       if (cachedAppointmentsMemory && cachedAppointmentsMemory.length > 0) {
         return cachedAppointmentsMemory;
       }
@@ -693,7 +694,7 @@ export async function getAppointments(
     }
   })();
 
-  if (isDefaultQuery) {
+  if (isDefaultQuery && !options?.strict) {
     pendingAppointmentsPromise = fetchPromise.finally(() => {
       pendingAppointmentsPromise = null;
     });
@@ -701,6 +702,12 @@ export async function getAppointments(
   }
 
   return fetchPromise;
+}
+
+export async function adoptCachedAppointments(): Promise<Appointment[]> {
+  const appointments = await getCachedAppointments();
+  cachedAppointmentsMemory = appointments;
+  return appointments;
 }
 
 export interface CreateAppointmentInput {

@@ -18,6 +18,7 @@ import {
   CalendarClock,
   Mail,
   AlertTriangle,
+  RefreshCw,
 } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { useTeamAvailabilityStore } from '@/stores/useTeamAvailabilityStore';
@@ -45,6 +46,8 @@ interface CalendarSidebarProps {
   onOpenReleaseNotes: () => void;
   onShareAvailability?: () => void;
   onConfigureSmtp?: (calendarId: string) => void;
+  onSyncCalendar?: (calendarId: string) => void;
+  syncingCalendarId?: string | null;
 }
 
 const ESSENTIALS = [
@@ -69,6 +72,8 @@ export function CalendarSidebar({
   onOpenReleaseNotes,
   onShareAvailability,
   onConfigureSmtp,
+  onSyncCalendar,
+  syncingCalendarId = null,
 }: CalendarSidebarProps) {
   const sharedWithMe = useTeamAvailabilityStore((s) => s.sharedWithMe);
   const sharedCalendars = useTeamAvailabilityStore((s) => s.sharedCalendars);
@@ -203,6 +208,7 @@ export function CalendarSidebar({
             <nav className="space-y-0.5">
               {projects.map((proj) => {
                 const isSelected = selectedProject === proj.name;
+                const isSyncing = syncingCalendarId === proj.id;
                 return (
                   <div
                     key={proj.id}
@@ -225,6 +231,24 @@ export function CalendarSidebar({
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0 ml-1">
+                      {onSyncCalendar && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSyncCalendar(proj.id);
+                          }}
+                          disabled={syncingCalendarId !== null}
+                          title={isSyncing ? 'Syncing…' : 'Sync calendar'}
+                          aria-label={isSyncing ? `Syncing ${proj.name}` : `Sync ${proj.name}`}
+                          className={cn(
+                            'p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded hover:bg-neutral-300/50 dark:hover:bg-neutral-700 transition-opacity cursor-pointer disabled:cursor-default',
+                            isSyncing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                          )}
+                        >
+                          <RefreshCw className={cn('w-3.5 h-3.5', isSyncing && 'animate-spin text-accent-fg')} />
+                        </button>
+                      )}
                       {proj.hasByoSmtp ? (
                         <span
                           title={`BYO SMTP configured (${proj.byoSmtpFrom || 'Active'})`}

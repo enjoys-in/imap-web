@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Bell, Plus, UserPlus, X, PanelLeftClose, ChevronDown } from '@/components/ui/icons';
+import { Plus, UserPlus, X, PanelLeftClose, ChevronDown } from '@/components/ui/icons';
 import { WorkspaceTab } from './types';
 import { cn } from '@/lib/utils';
 
@@ -14,8 +14,6 @@ interface CalendarWorkspaceTabsProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
   onOpenWorkspaceMenu: () => void;
-  onOpenNotifications: () => void;
-  unreadNotifications: boolean;
   onOpenInvite: () => void;
   userName?: string;
   activeEmail?: string;
@@ -30,8 +28,6 @@ export function CalendarWorkspaceTabs({
   sidebarOpen,
   onToggleSidebar,
   onOpenWorkspaceMenu,
-  onOpenNotifications,
-  unreadNotifications,
   onOpenInvite,
   userName,
   activeEmail,
@@ -106,19 +102,8 @@ export function CalendarWorkspaceTabs({
         </button>
       </div>
 
-      {/* Right Actions: Notifications & Invite */}
+      {/* Right Actions: Invite */}
       <div className="flex items-center gap-2 pl-3">
-        <button
-          onClick={onOpenNotifications}
-          title="Notifications"
-          className="relative w-8 h-8 flex items-center justify-center rounded-lg text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-hover transition-colors cursor-pointer"
-        >
-          <Bell className="w-4 h-4" />
-          {unreadNotifications && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 border border-white dark:border-neutral-900" />
-          )}
-        </button>
-
         <button
           onClick={onOpenInvite}
           className="h-8 px-2 sm:px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-750 flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"

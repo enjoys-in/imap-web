@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarWorkspaceTabs } from './CalendarWorkspaceTabs';
 import { CalendarWorkspaceMenu } from './CalendarWorkspaceMenu';
-import { CalendarNotificationsPopover } from './CalendarNotificationsPopover';
 import { CalendarMissingBanner } from './CalendarMissingBanner';
 import { CalendarSmtpBanner } from './CalendarSmtpBanner';
 import { CalendarSidebar } from './CalendarSidebar';
@@ -16,12 +15,15 @@ import { CalendarModals } from './CalendarModals';
 import { CalendarBookingModal } from './CalendarBookingModal';
 import { useCalendarState } from './useCalendarState';
 import { useCalendarActionHandlers } from './useCalendarActionHandlers';
+import { APP_EVENTS, dispatchAppEvent } from '@/constants';
 import { useAlertStore } from '@/stores';
+import { useCalendarSyncStore } from '@/stores/useCalendarSyncStore';
 
 export function CalendarView() {
   const s = useCalendarState();
   const router = useRouter();
   const showAlert = useAlertStore((st) => st.showAlert);
+  const syncingId = useCalendarSyncStore((st) => st.syncingId);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   const {
@@ -86,8 +88,6 @@ export function CalendarView() {
         sidebarOpen={s.sidebarOpen}
         onToggleSidebar={() => s.setSidebarOpen((p) => !p)}
         onOpenWorkspaceMenu={() => s.setWorkspaceMenuOpen((p) => !p)}
-        onOpenNotifications={() => s.setNotificationsOpen((p) => !p)}
-        unreadNotifications={s.notifications.some((n) => !n.read)}
         onOpenInvite={() => s.setInviteModalOpen(true)}
         userName={s.userName}
         activeEmail={s.activeEmail}
@@ -99,14 +99,6 @@ export function CalendarView() {
         workspaces={s.workspaces}
         onSelect={(id) => s.setWorkspaces((prev) => prev.map((w) => ({ ...w, active: w.id === id })))}
         onNewWorkspace={() => s.setAddProjectModalOpen(true)}
-      />
-
-      <CalendarNotificationsPopover
-        open={s.notificationsOpen}
-        onClose={() => s.setNotificationsOpen(false)}
-        notifications={s.notifications}
-        onMarkAllRead={s.handleMarkAllReadNotifications}
-        onDismiss={s.handleDismissNotification}
       />
 
       {/* Calendar Missing Banner: Shows if calendar is missing for account; if added then doesn't show */}
@@ -142,6 +134,8 @@ export function CalendarView() {
           onAddProject={handleAddProjectClick}
           onShareAvailability={() => s.setInviteModalOpen(true)}
           onConfigureSmtp={s.handleOpenSmtpModal}
+          onSyncCalendar={s.calendarsLoaded ? (id) => dispatchAppEvent(APP_EVENTS.CALENDAR_SYNC, { calendarId: id }) : undefined}
+          syncingCalendarId={syncingId}
           onOpenSettings={() => router.push('/settings/calendar')}
           onOpenReleaseNotes={() =>
             showAlert({

@@ -1,3 +1,5 @@
+import type { Appointment } from '@/types';
+
 /**
  * Application-wide Route Paths
  */
@@ -72,6 +74,8 @@ export const APP_EVENTS = {
   SESSION_EXPIRED: 'airsend:session:expired',
   SESSION_RESTORED: 'airsend:session:restored',
   THEME_CHANGED: 'airsend:theme:changed',
+  CALENDAR_SYNC: 'airsend:calendar:sync',
+  CALENDAR_SYNCED: 'airsend:calendar:synced',
 } as const;
 
 export type AppEvent = (typeof APP_EVENTS)[keyof typeof APP_EVENTS];
@@ -84,6 +88,8 @@ export interface AppEventMap {
   [APP_EVENTS.SESSION_EXPIRED]: { reason?: string } | undefined;
   [APP_EVENTS.SESSION_RESTORED]: undefined;
   [APP_EVENTS.THEME_CHANGED]: { theme: string } | undefined;
+  [APP_EVENTS.CALENDAR_SYNC]: { calendarId?: string; background?: boolean } | undefined;
+  [APP_EVENTS.CALENDAR_SYNCED]: { appointments: Appointment[] } | undefined;
 }
 
 /**

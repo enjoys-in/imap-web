@@ -34,6 +34,7 @@ export type SidebarMode = 'expanded' | 'compact';
 export type FolderBadgeStyle = 'unread' | 'total' | 'hidden';
 export type SenderProminence = 'senderFirst' | 'subjectFirst';
 export type DateDisplayFormat = 'relative' | 'absolute';
+export type CalendarSyncMinutes = 0 | 1 | 5 | 15 | 30;
 export type UnreadIndicatorStyle = 'dot' | 'border' | 'bold';
 
 export interface SavedThemePreset {
@@ -100,6 +101,7 @@ export interface GeneralSettingsState {
   pushIncludePreview: boolean;
   badgeCountEnabled: boolean;
   calendarRemindersEnabled: boolean;
+  calendarSyncMinutes: CalendarSyncMinutes;
   /** Addresses for the 'vip' audience and for letting VIPs through quiet hours. */
   vipSenders: string[];
   quietHoursEnabled: boolean;
@@ -192,6 +194,7 @@ const DEFAULT_SETTINGS = {
   pushIncludePreview: true,
   badgeCountEnabled: true,
   calendarRemindersEnabled: true,
+  calendarSyncMinutes: 5 as CalendarSyncMinutes,
   vipSenders: [] as string[],
   quietHoursEnabled: false,
   quietHoursStart: '22:00',

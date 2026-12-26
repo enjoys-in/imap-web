@@ -15,6 +15,7 @@ import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { GlobalAlertDialog } from '@/components/ui/AlertDialog';
 import { LiveEmailSyncBridge } from '@/components/layout/LiveEmailSyncBridge';
 import { AppBadgeBridge } from '@/components/layout/AppBadgeBridge';
+import { CalendarSyncBridge } from '@/components/layout/CalendarSyncBridge';
 import { OfflineSyncBridge } from '@/components/layout/OfflineSyncBridge';
 import { ThemeSyncBridge } from '@/components/layout/ThemeSyncBridge';
 import { StartupBridge } from '@/components/layout/StartupBridge';
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <LiveEmailSyncBridge />
       <AppBadgeBridge />
       <OfflineSyncBridge />
+      <CalendarSyncBridge />
       <StartupBridge />
       <TopHeader />
       <OfflineBanner />

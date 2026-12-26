@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { APP_EVENTS, dispatchAppEvent } from '@/constants';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';
+import { useCalendarSyncStore } from '@/stores/useCalendarSyncStore';
 import { useAccounts } from '@/hooks/useEmailsQuery';
 import { getSignedInEmail, type UserCalendar } from '@/lib/api/handlers/calendar';
 import { CalendarSmtpModal } from '@/components/calendar/CalendarSmtpModal';
@@ -30,6 +32,7 @@ export function CalendarSettingsView() {
   const isCalendarAddedForAccount = useCalendarsStore((s) => s.isCalendarAddedForAccount);
   const onboard = useCalendarsStore((s) => s.onboard);
 
+  const syncingId = useCalendarSyncStore((s) => s.syncingId);
   const [selectedEmail, setSelectedEmail] = useState('');
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const [smtpModalCal, setSmtpModalCal] = useState<UserCalendar | null>(null);
@@ -74,7 +77,8 @@ export function CalendarSettingsView() {
         status={status}
         error={error}
         isUserNotFound={isUserNotFound}
-        onRefresh={() => void load({ force: true })}
+        isSyncing={syncingId !== null}
+        onSync={() => dispatchAppEvent(APP_EVENTS.CALENDAR_SYNC)}
         onOnboard={() => void handleOnboard()}
         onboardingLoading={onboardingLoading}
         onConfigureSmtp={setSmtpModalCal}

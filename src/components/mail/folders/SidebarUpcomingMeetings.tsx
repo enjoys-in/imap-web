@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useEventListener } from '@enjoys/react-api/events';
+import { APP_EVENTS, type AppEventMap } from '@/constants';
 import { Calendar, ChevronDown, Video } from '@/components/ui/icons';
 import { getCachedAppointments } from '@/lib/idb/calendarCacheDb';
 import { getAppointments, subscribeCalendarEvents } from '@/lib/api/handlers/calendar';
@@ -82,6 +84,10 @@ export function SidebarUpcomingMeetings() {
 
     setMeetings(todayMeetings);
   };
+
+  useEventListener<AppEventMap, typeof APP_EVENTS.CALENDAR_SYNCED>(APP_EVENTS.CALENDAR_SYNCED, (synced) => {
+    if (synced) filterAndSet(synced.appointments);
+  });
 
   const loadUpcoming = async () => {
     try {

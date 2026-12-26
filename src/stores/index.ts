@@ -10,5 +10,6 @@ export * from './useRightAppsStore';
 export * from './useAlertStore';
 export * from './useSyncStore';
 export * from './useCalendarsStore';
+export * from './useCalendarSyncStore';
 export * from './useNotificationCenterStore';
 export * from './useTeamAvailabilityStore';

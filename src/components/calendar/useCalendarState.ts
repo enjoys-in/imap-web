@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useEventListener } from '@enjoys/react-api/events';
+import { APP_EVENTS, type AppEventMap } from '@/constants';
 import { CalendarEvent, CalendarViewMode, WorkspaceTab, CalendarColor } from './types';
 import { WorkspaceItem } from './CalendarWorkspaceMenu';
-import { CalendarNotificationItem } from './CalendarNotificationsPopover';
 import { ProjectItem } from './CalendarSidebar';
 import {
   getAppointments,
@@ -17,7 +18,6 @@ import {
 } from '@/lib/api/handlers/calendar';
 import { DEFAULT_CALENDAR_COLOR } from '@/lib/calendarColors';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';
-import { useCalendarNotificationStore } from '@/stores/useCalendarNotificationStore';
 import { useTeamAvailabilityStore } from '@/stores/useTeamAvailabilityStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { useCalendarHealthPoll } from '@/hooks/useCalendarHealthPoll';
@@ -236,20 +236,6 @@ export function useCalendarState() {
   const [workspaces, setWorkspaces] = useState<WorkspaceItem[]>([
     { id: 'w-1', name: 'AirSend Workspace', role: 'Owner', active: true },
   ]);
-  const reminders = useCalendarNotificationStore((s) => s.reminders);
-  const dismissReminder = useCalendarNotificationStore((s) => s.dismissReminder);
-  const markAllReadReminders = useCalendarNotificationStore((s) => s.markAllRead);
-
-  const notifications = useMemo<CalendarNotificationItem[]>(
-    () =>
-      reminders.map((r) => ({
-        id: r.id,
-        title: r.title,
-        time: r.timeStr,
-        read: r.isRead,
-      })),
-    [reminders]
-  );
 
   const loadEvents = async (options?: { force?: boolean }) => {
     try {
@@ -259,6 +245,10 @@ export function useCalendarState() {
       }
     } catch {}
   };
+
+  useEventListener<AppEventMap, typeof APP_EVENTS.CALENDAR_SYNCED>(APP_EVENTS.CALENDAR_SYNCED, (synced) => {
+    if (synced) setEvents(synced.appointments.map(appointmentToCalendarEvent));
+  });
 
   const hasLoadedRef = useRef(false);
 
@@ -337,7 +327,6 @@ export function useCalendarState() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [addProjectModalOpen, setAddProjectModalOpen] = useState(false);
   const [smtpModalOpen, setSmtpModalOpen] = useState(false);
@@ -620,20 +609,16 @@ export function useCalendarState() {
     onboardingLoading,
     handleOnboardUser,
     reloadCalendars: () => loadCalendars({ force: true }),
+    calendarsLoaded: calendars.length > 0,
     handleAddProject,
     workspaces,
     setWorkspaces,
-    notifications,
-    handleDismissNotification: dismissReminder,
-    handleMarkAllReadNotifications: markAllReadReminders,
     createModalOpen,
     setCreateModalOpen,
     detailModalOpen,
     setDetailModalOpen,
     workspaceMenuOpen,
     setWorkspaceMenuOpen,
-    notificationsOpen,
-    setNotificationsOpen,
     inviteModalOpen,
     setInviteModalOpen,
     addProjectModalOpen,
