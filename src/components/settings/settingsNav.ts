@@ -59,6 +59,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     subcategories: [
       { id: 'compose', label: 'Compose and reply', href: '/settings/mail/compose' },
       { id: 'customize-actions', label: 'Customize actions', href: '/settings/mail/customize-actions' },
+      { id: 'inbox-tabs', label: 'Inbox tabs', href: '/settings/mail/inbox-tabs' },
       { id: 'rules', label: 'Rules & filters', href: '/settings/mail/rules' },
       { id: 'junk', label: 'Spam & Junk filter', href: '/settings/mail/junk' },
     ],

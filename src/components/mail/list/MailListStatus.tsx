@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { AlertTriangle, Inbox, Loader2, RefreshCw, SearchX } from '@/components/ui/icons';
+import { useMailStore } from '@/stores';
+import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
 import { cn } from '@/lib/utils';
 import { MailListSkeleton } from './MailListSkeleton';
 
@@ -18,11 +20,39 @@ export function MailListProgressBar({ active }: { active: boolean }) {
 
 interface EmptyStateProps {
   /** Why the list is empty, which picks the wording. */
-  reason: 'folder' | 'search' | 'filter';
+  reason: 'folder' | 'search' | 'filter' | 'tab';
   onClear?: () => void;
 }
 
+function MailTabEmptyState() {
+  const hasMore = useMailStore((s) => s.hasMoreEmails);
+  const isLoadingMore = useMailStore((s) => s.isLoadingMore);
+  const loadMoreEmails = useMailStore((s) => s.loadMoreEmails);
+  const setSplitTab = useInboxWorkflowStore((s) => s.setSplitTab);
+  const buttonClass = 'text-[0.6875rem] font-semibold text-[#0078d4] hover:underline cursor-pointer disabled:opacity-60';
+  return (
+    <div className="h-56 flex flex-col items-center justify-center gap-2 text-center px-6 text-neutral-500 dark:text-neutral-400">
+      <Inbox className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
+      <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">No messages in this tab</p>
+      <p className="text-[0.6875rem]">
+        {hasMore ? 'None of the messages loaded so far belong here.' : 'Choose which senders go here in Settings > Mail > Inbox tabs.'}
+      </p>
+      <div className="mt-1 flex items-center gap-3">
+        {hasMore && (
+          <button type="button" onClick={() => void loadMoreEmails()} disabled={isLoadingMore} className={buttonClass}>
+            {isLoadingMore ? 'Loading…' : 'Load older messages'}
+          </button>
+        )}
+        <button type="button" onClick={() => setSplitTab('all')} className={buttonClass}>
+          Show all mail
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function MailListEmptyState({ reason, onClear }: EmptyStateProps) {
+  if (reason === 'tab') return <MailTabEmptyState />;
   const Icon = reason === 'folder' ? Inbox : SearchX;
   const title =
     reason === 'search' ? 'No messages match your search' : reason === 'filter' ? 'Nothing matches this filter' : 'This folder is empty';

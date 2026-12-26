@@ -1,6 +1,7 @@
 import type { MailMessageMetadata } from '@/types';
 import { emailsApi } from '@/lib/api';
-import { classifyEmail, type InboxCategory } from '@/lib/mailClassifier';
+import type { SenderTabRules } from '@/lib/inboxTabs';
+import { classifyEmail } from '@/lib/mailClassifier';
 import { detectUnsubscribe, type DetectedUnsubscribe } from '@/lib/unsubscribeParser';
 
 export interface NewsletterSender {
@@ -21,7 +22,7 @@ const WEEK_MS = 7 * 86_400_000;
 /** Groups newsletter / mailing-list mail by sender, busiest first. */
 export function groupNewsletterSenders(
   messages: readonly MailMessageMetadata[],
-  overrides: Record<string, InboxCategory> = {}
+  overrides: SenderTabRules = {}
 ): NewsletterSender[] {
   const bySender = new Map<string, MailMessageMetadata[]>();
   for (const m of messages) {
