@@ -53,7 +53,7 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
 
   return (
     <div
-      className="absolute right-2 top-2 hidden group-hover:flex items-center gap-1 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded px-1.5 py-0.5 shadow-md z-10 text-neutral-600 dark:text-neutral-300 transition-colors"
+      className="absolute right-2 top-0.5 hidden group-hover:flex items-center gap-1 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded px-1.5 py-0.5 shadow-md z-10 text-neutral-600 dark:text-neutral-300 transition-colors"
       onClick={(e) => e.stopPropagation()}
     >
       {/* 1. Move to a folder */}
