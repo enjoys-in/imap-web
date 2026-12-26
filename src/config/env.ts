@@ -14,6 +14,8 @@ export interface AppConfig {
   nodeEnv: string;
   defaultTheme: 'dark' | 'light';
   enableWebPush: boolean;
+  /** Sent as the `api_key` header to imap-api (required when it runs in production). Public: it ships in config.js. */
+  apiKey?: string;
 }
 
 export const env: AppConfig = {
@@ -27,6 +29,7 @@ export const env: AppConfig = {
   nodeEnv: process.env.NODE_ENV || 'development',
   defaultTheme: 'dark',
   enableWebPush: process.env.ENABLE_WEBPUSH !== 'false',
+  apiKey: process.env.API_KEY || '',
 };
 
 // Safe server-to-client initial hydration configuration
@@ -42,5 +45,6 @@ export function getClientSafeConfig(): AppConfig {
     nodeEnv: env.nodeEnv,
     defaultTheme: env.defaultTheme,
     enableWebPush: env.enableWebPush,
+    apiKey: env.apiKey,
   };
 }

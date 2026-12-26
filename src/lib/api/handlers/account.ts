@@ -1,4 +1,5 @@
 import { apiClient, clearAuthToken, setAuthToken, getAuthToken } from '../client';
+import { withApiKey } from '../apiKey';
 import { Account } from '@/types';
 import { clearCachedEmails, getCachedAccounts, replaceCachedAccounts } from '@/lib/idb/mailCacheDb';
 import { getClientConfig } from '@/config/clientConfig';
@@ -99,10 +100,13 @@ export async function setupAccountStream(
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-      },
+      headers: withApiKey(
+        {
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream',
+        },
+        url
+      ),
       credentials: 'include',
       signal: options.signal,
       body: JSON.stringify(config),

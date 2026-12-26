@@ -1,4 +1,5 @@
 import { attachmentCachingAllowed, retentionCutoff } from './offlinePolicy';
+import { withApiKeyInit } from '@/lib/api/apiKey';
 
 export const ATTACHMENT_CACHE = 'airsend-attachments-v1';
 const CACHED_AT_HEADER = 'x-airsend-cached-at';
@@ -49,7 +50,7 @@ export async function fetchAttachmentBlob(url: string, init?: RequestInit): Prom
     if (cached) return cached;
   }
   try {
-    const res = await fetch(url, init);
+    const res = await fetch(url, withApiKeyInit(url, init));
     if (!res.ok) throw new Error(`Attachment download failed (${res.status})`);
     const blob = await res.blob();
     void writeCached(url, blob);

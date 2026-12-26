@@ -1,4 +1,5 @@
 import { getClientConfig } from '@/config/clientConfig';
+import { withApiKeyInit } from '../apiKey';
 
 export type MailOAuthProvider = 'google' | 'microsoft';
 
@@ -14,7 +15,8 @@ const serverBase = () => (getClientConfig().baseUrl ?? '').replace(/\/+$/, '');
 /** Which "Sign in with …" buttons this server supports (credentials configured). */
 export async function getMailOAuthProviders(): Promise<MailOAuthProviders> {
   try {
-    const res = await fetch(`${serverBase()}/oauth/mail/providers`, { credentials: 'include' });
+    const url = `${serverBase()}/oauth/mail/providers`;
+    const res = await fetch(url, withApiKeyInit(url, { credentials: 'include' }));
     if (!res.ok) return NONE;
     const body = (await res.json()) as { result?: Partial<MailOAuthProviders> };
     return { google: Boolean(body.result?.google), microsoft: Boolean(body.result?.microsoft) };

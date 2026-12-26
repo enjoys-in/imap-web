@@ -1,4 +1,5 @@
 import { getClientConfig } from '@/config/clientConfig';
+import { withApiKey } from './apiKey';
 import { getAuthToken, getTokenForAccount } from './tokenStorage';
 import { readSessions } from '@/lib/accounts/sessionVault';
 import { reportUnauthorized } from '@/lib/accounts/sessionExpiry';
@@ -121,6 +122,7 @@ async function performRequest<T>(
   delete init.accountId;
   delete init.skipAuth;
   const omitCookie = Boolean(sentToken) || (!options.skipAuth && !isBaseRoute && readSessions().length > 0);
+  withApiKey(headers, url);
   const res = await fetch(url, {
     ...init,
     credentials: omitCookie ? 'omit' : 'include',

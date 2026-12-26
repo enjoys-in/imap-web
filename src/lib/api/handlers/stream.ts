@@ -1,4 +1,5 @@
 import { getClientConfig } from '@/config/clientConfig';
+import { withApiKeyQuery } from '../apiKey';
 import { getAuthToken } from '../client';
 import type { StorageQuotaInfo } from './folderQuota';
 
@@ -133,9 +134,10 @@ export function subscribeToEmailStream(handlers: EmailStreamHandlers): () => voi
   const { apiUrl } = getClientConfig();
   const cleanApiUrl = apiUrl.replace(/\/+$/, '');
   const token = getAuthToken();
-  const streamUrl = token
-    ? `${cleanApiUrl}/stream?${new URLSearchParams({ token }).toString()}`
-    : `${cleanApiUrl}/stream`;
+  // EventSource can't send headers, so the token and api_key travel in the query.
+  const streamUrl = withApiKeyQuery(
+    token ? `${cleanApiUrl}/stream?${new URLSearchParams({ token }).toString()}` : `${cleanApiUrl}/stream`
+  );
 
   // With a token the shared cookie is left out: it belongs to whichever mailbox signed in last.
   const eventSource = new EventSource(streamUrl, { withCredentials: !token });
