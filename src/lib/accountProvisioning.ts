@@ -47,6 +47,8 @@ export function formFromAccount(account: Account): AccountFormData {
     smtpHost: account.smtpHost || '',
     smtpPort: account.smtpPort || 587,
     smtpSecurity: account.smtpSecurity || 'StartTls',
+    useSameAuth: account.smtpSharesLogin ?? true,
+    smtpUsername: account.smtpSharesLogin === false ? account.smtpUserName || '' : '',
   };
 }
 

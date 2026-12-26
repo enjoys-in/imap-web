@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { BellRing, Check, Database, Layout, PenTool, Server, X } from '@/components/ui/icons';
+import { BellRing, Check, Database, Layout, KeyRound, PenTool, X } from '@/components/ui/icons';
 import type { Account } from '@/types';
 import type { PerAccountSettings } from '@/types/perAccountSettings';
 import { useAccountSettingsStore } from '@/stores/useAccountSettingsStore';
@@ -12,9 +11,10 @@ import { AccountIncomingMailTab } from './account-tabs/AccountIncomingMailTab';
 import { AccountAppearanceTab } from './account-tabs/AccountAppearanceTab';
 import { AccountCompositionTab } from './account-tabs/AccountCompositionTab';
 import { AccountSyncQuotaTab } from './account-tabs/AccountSyncQuotaTab';
+import { RepairAccountPanel } from './RepairAccountPanel';
 import { SmtpSetupBanner } from './SmtpSetupBanner';
 
-type TabId = 'incoming' | 'appearance' | 'composition' | 'sync';
+type TabId = 'incoming' | 'appearance' | 'composition' | 'sync' | 'repair';
 type Category = Exclude<keyof PerAccountSettings, 'accountId'>;
 
 const TABS = [
@@ -34,7 +34,7 @@ interface ConfigureAccountModalProps {
 export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModalProps) {
   const addToast = useToastStore((s) => s.addToast);
   const saveFullSettings = useAccountSettingsStore((s) => s.saveFullSettings);
-  const [activeTab, setActiveTab] = useState<TabId>('incoming');
+  const [activeTab, setActiveTab] = useState<TabId>(account.requiresSignIn ? 'repair' : 'incoming');
   const [draft, setDraft] = useState<PerAccountSettings>(() =>
     useAccountSettingsStore.getState().getSettings(account.id)
   );
@@ -90,18 +90,25 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
                 <span>{label}</span>
               </button>
             ))}
-            <Link
-              href="/settings/accounts/general"
-              onClick={onClose}
-              className="flex items-center gap-2 px-3 py-2 rounded-md font-medium whitespace-nowrap text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover sm:mt-auto"
+            <button
+              type="button"
+              onClick={() => setActiveTab('repair')}
+              aria-current={activeTab === 'repair' ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-2 px-3 py-2 rounded-md font-semibold whitespace-nowrap border cursor-pointer sm:mt-auto',
+                activeTab === 'repair'
+                  ? 'border-accent bg-accent-soft text-accent-fg'
+                  : 'border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-hover'
+              )}
             >
-              <Server className="w-3.5 h-3.5 text-neutral-400" />
-              <span>Server & sign-in…</span>
-            </Link>
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Repair account</span>
+            </button>
           </nav>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-            <SmtpSetupBanner account={account} onNavigate={onClose} />
+            {activeTab !== 'repair' && <SmtpSetupBanner account={account} onNavigate={onClose} />}
+            {activeTab === 'repair' && <RepairAccountPanel account={account} onDone={onClose} />}
             {activeTab === 'incoming' && <AccountIncomingMailTab settings={draft.incoming} onChange={patch('incoming')} />}
             {activeTab === 'appearance' && <AccountAppearanceTab settings={draft.appearance} onChange={patch('appearance')} />}
             {activeTab === 'composition' && (
@@ -115,10 +122,10 @@ export function ConfigureAccountModal({ account, onClose }: ConfigureAccountModa
           <button type="button" onClick={onClose} className="h-8 px-3.5 rounded text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200 font-medium cursor-pointer">
             Cancel
           </button>
-          <button type="button" onClick={handleSave} className="h-8 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs">
+          {activeTab !== 'repair' && <button type="button" onClick={handleSave} className="h-8 px-4 bg-accent hover:bg-accent-hover text-white font-semibold rounded flex items-center gap-1.5 cursor-pointer shadow-xs">
             <Check className="w-3.5 h-3.5" />
             <span>Save preferences</span>
-          </button>
+          </button>}
         </footer>
       </div>
     </div>

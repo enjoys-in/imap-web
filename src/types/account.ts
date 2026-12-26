@@ -21,6 +21,8 @@ export interface Account {
    * verified). Undefined when the server does not report it.
    */
   smtpConfigured?: boolean;
+  smtpUserName?: string;
+  smtpSharesLogin?: boolean;
 }
 
 export interface AccountFormData {

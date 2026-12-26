@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Eye, EyeOff, Send } from '@/components/ui/icons';
 import { AccountFormData, TransportSecurity } from '@/types';
+
+const SMTP_PORTS = [587, 2587, 465];
 
 interface SmtpServerFieldsProps {
   form: AccountFormData;
@@ -11,6 +13,7 @@ interface SmtpServerFieldsProps {
 
 export function SmtpServerFields({ form, onChange }: SmtpServerFieldsProps) {
   const [showPass, setShowPass] = useState(false);
+  const portsId = useId();
   const inputClass =
     'w-full h-8 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-xs focus:outline-none focus:border-accent transition-colors';
 
@@ -50,9 +53,15 @@ export function SmtpServerFields({ form, onChange }: SmtpServerFieldsProps) {
           <input
             type="number"
             value={form.smtpPort}
+            list={portsId}
             onChange={(e) => onChange({ smtpPort: Number(e.target.value) })}
             className={inputClass}
           />
+          <datalist id={portsId}>
+            {SMTP_PORTS.map((port) => (
+              <option key={port} value={port} />
+            ))}
+          </datalist>
         </div>
       </div>
 
@@ -64,7 +73,7 @@ export function SmtpServerFields({ form, onChange }: SmtpServerFieldsProps) {
             onChange={(e) => onChange({ smtpSecurity: e.target.value as TransportSecurity })}
             className={inputClass}
           >
-            <option value="StartTls">STARTTLS (Port 587)</option>
+            <option value="StartTls">STARTTLS (Port 587 or 2587)</option>
             <option value="SslOnConnect">SSL/TLS (Port 465)</option>
             <option value="None">None (Unencrypted)</option>
           </select>

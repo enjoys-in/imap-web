@@ -8,6 +8,13 @@ export interface SmtpSettingsInput {
   smtpSecurity: TransportSecurity;
   smtpUsername?: string;
   smtpPassword?: string;
+  sharesLogin?: boolean;
+}
+
+export interface ImapServerInput {
+  imapHost: string;
+  imapPort: number;
+  imapSecurity: TransportSecurity;
 }
 
 export interface ServerCheck {
@@ -25,6 +32,7 @@ export interface ConnectionTestResult {
 
 export interface AccountUpdate {
   displayName?: string;
+  imap?: ImapServerInput;
   smtp?: SmtpSettingsInput;
   /** A new IMAP password; checked against the IMAP server before it is stored. */
   imapPassword?: string;
@@ -49,6 +57,7 @@ function smtpBody(smtp: SmtpSettingsInput): Record<string, unknown> {
     smtp_secure: smtp.smtpSecurity === 'SslOnConnect',
     ...(smtp.smtpUsername?.trim() ? { smtp_username: smtp.smtpUsername.trim() } : {}),
     ...(smtp.smtpPassword ? { smtp_password: smtp.smtpPassword } : {}),
+    ...(smtp.sharesLogin ? { smtp_shares_login: true } : {}),
   };
 }
 
@@ -74,6 +83,13 @@ export async function testSmtpSettings(smtp: SmtpSettingsInput): Promise<Connect
 export async function updateAccount(accountId: string, update: AccountUpdate): Promise<UpdatedAccount> {
   const body: Record<string, unknown> = {
     ...(update.displayName !== undefined ? { display_name: update.displayName.trim() } : {}),
+    ...(update.imap
+      ? {
+          imap_host: update.imap.imapHost.trim(),
+          imap_port: update.imap.imapPort,
+          imap_secure: update.imap.imapSecurity === 'SslOnConnect',
+        }
+      : {}),
     ...(update.smtp ? smtpBody(update.smtp) : {}),
     ...(update.imapPassword ? { imap_password: update.imapPassword } : {}),
   };

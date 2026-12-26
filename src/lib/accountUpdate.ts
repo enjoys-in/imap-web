@@ -16,10 +16,13 @@ export function smtpFromForm(form: AccountFormData): SmtpSettingsInput {
     smtpHost: form.smtpHost,
     smtpPort: Number(form.smtpPort),
     smtpSecurity: form.smtpSecurity,
+    sharesLogin: form.useSameAuth,
     smtpUsername: form.useSameAuth ? (sharedLogin ? form.imapUsername : undefined) : form.smtpUsername,
     smtpPassword: form.useSameAuth ? (sharedLogin ? form.imapPassword : undefined) : form.smtpPassword,
   };
 }
+
+const IMAP_SERVER_KEYS: (keyof AccountFormData)[] = ['imapHost', 'imapPort', 'imapSecurity'];
 
 /** Why the SMTP part of the form cannot be checked or saved, or null. */
 export function validateSmtpForm(form: AccountFormData): string | null {
@@ -33,8 +36,8 @@ export function smtpFieldsChanged(form: AccountFormData, initial: AccountFormDat
 }
 
 /**
- * The PATCH /accounts/:id body for what changed in the server form. The IMAP
- * server and username are fixed for an account, so only its password is sent.
+ * The PATCH /accounts/:id body for what changed in the server form. The
+ * username is the account itself, so it is never sent.
  * A new IMAP password also updates SMTP when both share credentials.
  */
 export function buildAccountUpdate(
@@ -45,6 +48,10 @@ export function buildAccountUpdate(
   const update: AccountUpdate = {};
   if (form.displayName.trim() !== initial.displayName.trim()) update.displayName = form.displayName;
   if (form.imapPassword) update.imapPassword = form.imapPassword;
+  if (IMAP_SERVER_KEYS.some((key) => form[key] !== initial[key])) {
+    if (!form.imapHost.trim() || !Number(form.imapPort)) return { update: null, error: 'Enter the IMAP server and port.' };
+    update.imap = { imapHost: form.imapHost, imapPort: Number(form.imapPort), imapSecurity: form.imapSecurity };
+  }
 
   const sharedPasswordChange = Boolean(form.imapPassword) && form.useSameAuth && account.smtpConfigured !== false;
   if (smtpFieldsChanged(form, initial) || sharedPasswordChange) {

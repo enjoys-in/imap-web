@@ -52,6 +52,11 @@ export function useSmtpTest() {
  */
 export function useAccountUpdate() {
   const queryClient = useQueryClient();
+
+  const reload = useCallback(async () => {
+    await accountsApi.getAccounts({ refresh: true });
+    await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+  }, [queryClient]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,8 +66,7 @@ export function useAccountUpdate() {
       setError(null);
       try {
         const saved = await accountsApi.updateAccount(accountId, update);
-        await accountsApi.getAccounts({ refresh: true });
-        await queryClient.invalidateQueries({ queryKey: ['accounts'] });
+        await reload();
         return saved;
       } catch (err) {
         setError(errorText(err, 'The account could not be updated.'));
@@ -71,8 +75,8 @@ export function useAccountUpdate() {
         setSaving(false);
       }
     },
-    [queryClient]
+    [reload]
   );
 
-  return { saving, error, setError, save };
+  return { saving, error, setError, save, reload };
 }
