@@ -43,6 +43,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
       { id: 'notifications', label: 'Notifications', href: '/settings/general/notifications' },
       { id: 'accessibility', label: 'Accessibility', href: '/settings/general/accessibility' },
       { id: 'privacy', label: 'Privacy and data', href: '/settings/general/privacy' },
+      { id: 'mcp', label: 'AI assistants', href: '/settings/general/mcp' },
       { id: 'search', label: 'Search', href: '/settings/general/search' },
       { id: 'offline', label: 'Offline', href: '/settings/general/offline' },
       { id: 'startup', label: 'Start up', href: '/settings/general/startup' },
