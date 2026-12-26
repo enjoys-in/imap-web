@@ -64,9 +64,10 @@ async function rebuildMessage(message: ExportableMessage, signal?: AbortSignal):
 }
 
 /**
- * The message as an .eml for export: the original source from the server
- * (exact bytes, attachments included), or, when that fails, a message rebuilt
- * from the body and the attachments downloaded through the attachment API.
+ * The message as an .eml for export: always the original source from the
+ * server (exact bytes, attachments included; the endpoint streams messages of
+ * any size). Only when that request fails is a message rebuilt from the body
+ * and the attachments downloaded through the attachment API.
  * Throws ExportCancelledError when `signal` aborts.
  */
 export async function fetchMessageForExport(message: ExportableMessage, signal?: AbortSignal): Promise<ExportedMessage> {

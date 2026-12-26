@@ -50,15 +50,24 @@ function binaryToBytes(binary: string): Uint8Array {
   return bytes;
 }
 
+/** One message as mbox bytes: separator line plus the escaped message. */
+export function mboxEntry(message: MboxMessage): Uint8Array {
+  if (typeof message.eml === 'string') {
+    const body = escapeMboxrd(message.eml).replace(/\n*$/, '\n');
+    return new TextEncoder().encode(`${separator(message)}\n${body}\n`);
+  }
+  // Raw source: escape on the byte level and keep the bytes as they are.
+  const head = new TextEncoder().encode(`${separator(message)}\n`);
+  const body = binaryToBytes(`${escapeMboxrd(bytesToBinary(message.eml)).replace(/\n*$/, '\n')}\n`);
+  const out = new Uint8Array(head.length + body.length);
+  out.set(head);
+  out.set(body, head.length);
+  return out;
+}
+
 export function buildMbox(messages: MboxMessage[]): Blob {
-  const chunks: BlobPart[] = messages.flatMap((message): BlobPart[] => {
-    if (typeof message.eml === 'string') {
-      const body = escapeMboxrd(message.eml).replace(/\n*$/, '\n');
-      return [`${separator(message)}\n${body}\n`];
-    }
-    // Raw source: escape on the byte level and keep the bytes as they are.
-    const body = escapeMboxrd(bytesToBinary(message.eml)).replace(/\n*$/, '\n');
-    return [`${separator(message)}\n`, binaryToBytes(`${body}\n`) as BlobPart];
-  });
-  return new Blob(chunks, { type: 'application/mbox' });
+  return new Blob(
+    messages.map((message) => mboxEntry(message) as Uint8Array<ArrayBuffer>),
+    { type: 'application/mbox' }
+  );
 }
