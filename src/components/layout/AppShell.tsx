@@ -23,11 +23,11 @@ import { QueueDispatcherBridge } from '@/hooks/useQueueDispatcher';
 import { MailQueuesModal } from '@/components/mail/MailQueuesModal';
 import { MailToolsHost } from '@/components/mail/tools/MailToolsHost';
 import { MailActionController } from '@/components/mail/MailActionController';
-import { ROUTES } from '@/constants';
+import { ROUTES, isLoginPath } from '@/constants';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isLoginPage = pathname === ROUTES.LOGIN;
+  const isLoginPage = isLoginPath(pathname);
   const { isHelpOpen, setIsHelpOpen } = useGlobalKeyboardShortcuts();
 
   if (isLoginPage) {

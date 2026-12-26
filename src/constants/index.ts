@@ -14,6 +14,10 @@ export const ROUTES = {
 
 export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES];
 
+/** The sign-in page and its sub-pages (e.g. the Google / Microsoft return page). */
+export const isLoginPath = (pathname: string | null | undefined): boolean =>
+  pathname === ROUTES.LOGIN || Boolean(pathname?.startsWith(`${ROUTES.LOGIN}/`));
+
 /**
  * Storage Keys (localStorage & sessionStorage)
  */

@@ -14,7 +14,7 @@ import { useSession } from './sessionContext';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useToastStore } from '@/stores/useToastStore';
-import { ROUTES, STORAGE_KEYS } from '@/constants';
+import { ROUTES, STORAGE_KEYS, isLoginPath } from '@/constants';
 
 interface CrossTabSyncProviderProps {
   children: React.ReactNode;
@@ -33,7 +33,7 @@ export function CrossTabSyncProvider({ children }: CrossTabSyncProviderProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { clearSession, refreshSession, isAuthenticated } = useSession();
-  const isLoginPage = pathname === ROUTES.LOGIN;
+  const isLoginPage = isLoginPath(pathname);
 
   const handleCrossTabLogout = useCallback(
     (reason = 'Signed out in another tab') => {

@@ -12,7 +12,7 @@ import { emptyTrashBeforeLogout } from '@/lib/logoutCleanup';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { Account } from '@/types';
-import { ROUTES, STORAGE_KEYS, APP_EVENTS, type AppEventMap } from '@/constants';
+import { ROUTES, STORAGE_KEYS, APP_EVENTS, type AppEventMap, isLoginPath } from '@/constants';
 import { broadcastCrossTab, CROSSTAB_EVENTS } from '@/lib/broadcast/crossTabChannel';
 import { SessionContext, SessionContextType, useSession } from './sessionContext';
 
@@ -22,7 +22,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const isLoginPage = pathname === ROUTES.LOGIN;
+  const isLoginPage = isLoginPath(pathname);
 
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);

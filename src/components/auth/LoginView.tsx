@@ -1,5 +1,6 @@
 'use client';
 
+import { OAuthSignInButtons } from '@/components/auth/OAuthSignInButtons';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -522,6 +523,8 @@ export function LoginView() {
                   <div className="flex-1 leading-relaxed">{infoMessage}</div>
                 </div>
               )}
+
+              <OAuthSignInButtons disabled={isSubmitting} />
 
               {/* Sign In Form with Reusable FluentInput & FluentButton */}
               <form onSubmit={handleLoginSubmit} className="space-y-4">
