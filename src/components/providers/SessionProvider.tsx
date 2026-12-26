@@ -9,12 +9,13 @@ import { accountsApi, clearAuthToken, getAuthToken } from '@/lib/api';
 import { accountsQuery } from '@/hooks/useEmailsQuery';
 import { ingestSessionPayload } from '@/lib/ingestSession';
 import { emptyTrashBeforeLogout } from '@/lib/logoutCleanup';
-import { useFolderStore } from '@/stores/useFolderStore';
-import { useMailStore } from '@/stores/useMailStore';
 import { Account } from '@/types';
-import { ROUTES, STORAGE_KEYS, APP_EVENTS, type AppEventMap, isLoginPath } from '@/constants';
+import { ROUTES, APP_EVENTS, type AppEventMap, isLoginPath } from '@/constants';
 import { broadcastCrossTab, CROSSTAB_EVENTS } from '@/lib/broadcast/crossTabChannel';
+import { recoverFromExpiredSession } from '@/lib/accounts/switchAccount';
 import { SessionContext, SessionContextType, useSession } from './sessionContext';
+import { useAccountSessions } from './useAccountSessions';
+import { activeIndexIn, resetLocalSessionState, setSignedOut, wasSignedOut } from './sessionHelpers';
 
 export { useSession };
 
@@ -46,7 +47,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           accountsApi.getAccounts({ refresh: options.force, forEmail: profile.email }),
         staleTime: options.force ? 0 : accountsQuery.staleTime,
       });
-      await ingestSessionPayload(profile, { queryClient, accountId: list[0]?.id });
+      await ingestSessionPayload(profile, { queryClient, accountId: list[activeIndexIn(list)]?.id });
       return { profile, list };
     },
     [queryClient]
@@ -56,7 +57,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     sessionLoadedRef.current = true;
     setUser(profile.user || profile);
     setAccounts(list);
-    setAccount(list[0] || null);
+    setAccount(list[activeIndexIn(list)] || null);
     setIsAuthenticated(true);
   }, []);
 
@@ -70,9 +71,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(STORAGE_KEYS.LOGGED_OUT);
-      }
+      setSignedOut(false);
       setStatusText('Validating connection...');
       const { profile, list } = await loadSession({ force: true });
       applySession(profile, list);
@@ -126,24 +125,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
       // If user is on the login page: check if they are already logged in
       if (isLoginPage) {
-        const token = getAuthToken();
-        const isExplicitlyLoggedOut =
-          typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_KEYS.LOGGED_OUT) === 'true';
-
         // Only skip if explicitly logged out and no token exists in cookies or localStorage
-        if (isExplicitlyLoggedOut && !token) {
+        if (wasSignedOut() && !getAuthToken()) {
           setIsLoading(false);
           setIsAuthenticated(false);
           return;
         }
 
-        // Validate session via /me while splash screen is rendered
         try {
           setIsLoading(true);
           setStatusText('Verifying session...');
-          if (typeof window !== 'undefined') {
-            sessionStorage.removeItem(STORAGE_KEYS.LOGGED_OUT);
-          }
+          setSignedOut(false);
           const { profile, list } = await loadSession({ force: true });
           if (isMounted) {
             applySession(profile, list);
@@ -173,6 +165,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           applySession(profile, list);
         }
       } catch {
+        // This account's session failed: open another signed-in account if one still works.
+        if (isMounted && recoverFromExpiredSession()) return;
         // Not authenticated: clear token and redirect to login
         if (isMounted) {
           clearAuthToken();
@@ -200,30 +194,29 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     } finally {
       broadcastCrossTab(CROSSTAB_EVENTS.LOGOUT);
       clearAuthToken();
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem(STORAGE_KEYS.LOGGED_OUT, 'true');
-      }
-      queryClient.clear();
-      useFolderStore.getState().reset();
-      useMailStore.setState({
-        localEmails: [],
-        selectedAccountId: '',
-        selectedFolderId: '',
-        selectedMailId: null,
-        selectedIds: [],
-        searchQuery: '',
-        serverSearchResults: null,
-        lastSnapshot: null,
-      });
+      setSignedOut(true);
+      resetLocalSessionState(queryClient);
       clearSession();
       router.replace(ROUTES.LOGIN);
     }
   }, [router, queryClient, clearSession]);
 
+  const { switchAccount, signOutAccount } = useAccountSessions({
+    isAuthenticated,
+    setAccounts: useCallback((list: Account[]) => {
+      setAccounts(list);
+      setAccount(list[activeIndexIn(list)] || null);
+    }, []),
+    logout,
+  });
+
   const value = useMemo<SessionContextType>(
     () => ({
       account,
       accounts,
+      activeAccountIndex: Math.max(0, accounts.findIndex((a) => a.id === account?.id)),
+      switchAccount,
+      signOutAccount,
       user,
       isAuthenticated,
       isLoading,
@@ -232,34 +225,24 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       logout,
       clearSession,
     }),
-    [account, accounts, user, isAuthenticated, isLoading, statusText, refreshSession, logout, clearSession]
+    [account, accounts, user, isAuthenticated, isLoading, statusText, refreshSession, logout, clearSession,
+      switchAccount, signOutAccount]
   );
+
+  const overlay = isLoading
+    ? statusText
+    : isAuthenticated && isLoginPage
+      ? 'Redirecting to your mailbox...'
+      : !isAuthenticated && !isLoginPage
+        ? 'Redirecting to sign in...'
+        : null;
 
   return (
     <SessionContext.Provider value={value}>
       {children}
-      {/* If authenticated user navigates to /login: show redirecting overlay */}
-      {isAuthenticated && isLoginPage && (
+      {overlay !== null && (
         <div className="fixed inset-0 z-50">
-          <AirSendSplashScreen statusMessage="Redirecting to your mailbox..." />
-        </div>
-      )}
-      {/* If verifying session on /login */}
-      {isLoading && isLoginPage && (
-        <div className="fixed inset-0 z-50">
-          <AirSendSplashScreen statusMessage={statusText} />
-        </div>
-      )}
-      {/* Protected route loading */}
-      {isLoading && !isLoginPage && (
-        <div className="fixed inset-0 z-50">
-          <AirSendSplashScreen statusMessage={statusText} />
-        </div>
-      )}
-      {/* Protected route fallback when unauthenticated */}
-      {!isLoading && !isAuthenticated && !isLoginPage && (
-        <div className="fixed inset-0 z-50">
-          <AirSendSplashScreen statusMessage="Redirecting to sign in..." />
+          <AirSendSplashScreen statusMessage={overlay} />
         </div>
       )}
     </SessionContext.Provider>

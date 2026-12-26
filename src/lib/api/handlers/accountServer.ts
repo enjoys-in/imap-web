@@ -79,6 +79,8 @@ export async function updateAccount(accountId: string, update: AccountUpdate): P
   const data = await apiRequest<{ result: UpdatedAccount }>(`/accounts/${encodeURIComponent(accountId)}`, {
     method: 'PATCH',
     body: JSON.stringify(body),
+    // The server only lets an account change itself, so send that account's session.
+    accountId,
   });
   return data.result;
 }

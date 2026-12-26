@@ -6,6 +6,7 @@ import { findFolderBySlug, findSpecialFolder, folderSlug as toFolderSlug } from 
 import { emailsApi } from '@/lib/api';
 import { saveOpenMailSession } from '@/lib/storage/mailSessionStorage';
 import type { MailFolder } from '@/types';
+import { isUnifiedInboxHash } from '@/lib/accounts/unifiedInbox';
 
 export function parseMailHash(rawHash: string) {
   const clean = rawHash.replace(/^#\/?/, '').trim();
@@ -31,6 +32,9 @@ export function useMailClientHashSync(parsedUserIndex: number, folders: MailFold
   const syncFromHash = useCallback(async () => {
     const list = foldersRef.current;
     if (typeof window === 'undefined' || !list?.length) return;
+
+    // All Inboxes is drawn by MailClientView; leave its hash alone.
+    if (isUnifiedInboxHash(window.location.hash)) return;
 
     const inbox = findSpecialFolder(list, 'Inbox') ?? list[0];
     const clean = window.location.hash.replace(/^#\/?/, '').trim();

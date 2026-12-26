@@ -1,4 +1,12 @@
 import { STORAGE_KEYS } from '@/constants';
+import {
+  clearSessions,
+  findSession,
+  getActiveSession,
+  getActiveSessionEmail,
+  readSessions,
+  upsertSession,
+} from '@/lib/accounts/sessionVault';
 
 let inMemoryToken: string | null = null;
 
@@ -76,80 +84,92 @@ export function clearCookie(name: string): void {
 }
 
 /**
- * Checks whether an auth token exists in memory, localStorage, or cookies.
+ * Checks whether this tab has an auth token (its account session, or a legacy token).
  */
 export function hasAuthToken(): boolean {
   return Boolean(getAuthToken());
 }
 
+function findLegacyToken(): string | null {
+  try {
+    for (const key of TOKEN_STORAGE_KEYS) {
+      const stored = localStorage.getItem(key);
+      if (stored) return stored;
+    }
+  } catch {}
+  for (const name of TOKEN_COOKIE_NAMES) {
+    const cookieVal = getCookie(name);
+    if (cookieVal) return cookieVal;
+  }
+  return null;
+}
+
+function clearLegacyToken(): void {
+  try {
+    for (const key of TOKEN_STORAGE_KEYS) localStorage.removeItem(key);
+  } catch {}
+  for (const name of TOKEN_COOKIE_NAMES) clearCookie(name);
+}
+
 /**
- * Retrieves the authentication token from localStorage, cookies, or in-memory cache.
- * Automatically synchronizes discovered cookie tokens to localStorage for subsequent fast reads.
+ * The token of the account this tab works in (see `sessionVault`). A token
+ * left by an older version (single localStorage key or cookie) is moved into
+ * the session vault the first time it is read.
  */
 export function getAuthToken(): string | null {
-  if (typeof window !== 'undefined') {
-    try {
-      // 1. Primary localStorage key
-      const stored = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-      if (stored) {
-        inMemoryToken = stored;
-        return stored;
-      }
+  if (typeof window === 'undefined') return inMemoryToken;
+  if (readSessions().length > 0) return getActiveSession()?.token ?? null;
 
-      // 2. Alternate localStorage keys
-      for (const key of TOKEN_STORAGE_KEYS) {
-        const altStored = localStorage.getItem(key);
-        if (altStored) {
-          inMemoryToken = altStored;
-          try {
-            localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, altStored);
-          } catch {}
-          return altStored;
-        }
-      }
-
-      // 3. Check cookies (e.g. accesstoken, access_token)
-      for (const name of TOKEN_COOKIE_NAMES) {
-        const cookieVal = getCookie(name);
-        if (cookieVal) {
-          inMemoryToken = cookieVal;
-          try {
-            localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, cookieVal);
-          } catch {}
-          return cookieVal;
-        }
-      }
-    } catch {}
+  const legacy = findLegacyToken();
+  if (legacy && upsertSession(legacy)) {
+    clearLegacyToken();
+    inMemoryToken = null;
+    return legacy;
   }
+  if (legacy) inMemoryToken = legacy;
   return inMemoryToken;
 }
 
-/**
- * Persists the authentication token to memory, localStorage, and browser cookies.
- */
-export function setAuthToken(token: string): void {
-  inMemoryToken = token;
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
-      setCookie('accesstoken', token);
-    } catch {}
-  }
+/** Address of the account this tab works in (moving a legacy token into the vault first). */
+export function currentSessionEmail(): string | null {
+  getAuthToken();
+  return getActiveSessionEmail();
+}
+
+/** The token of a signed-in account other than (or equal to) the active one. */
+export function getTokenForAccount(ref: { email?: string | null; accountId?: string | null }): string | null {
+  return findSession(ref)?.token ?? null;
 }
 
 /**
- * Clears the authentication token from memory, localStorage keys, and all browser cookies.
+ * Stores the token of a mailbox that just signed in. It is added next to the
+ * sessions already held (adding an account no longer replaces the session)
+ * and becomes the account this tab works in.
+ */
+export function setAuthToken(token: string): void {
+  if (typeof window === 'undefined') {
+    inMemoryToken = token;
+    return;
+  }
+  // Keep a session left by an older version: it is one of the signed-in accounts too.
+  if (readSessions().length === 0) getAuthToken();
+  if (upsertSession(token)) {
+    inMemoryToken = null;
+    return;
+  }
+  // A token without a mailbox address cannot be keyed; keep it the old way.
+  inMemoryToken = token;
+  try {
+    localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+  } catch {}
+}
+
+/**
+ * Signs every account out locally: all sessions, legacy keys and cookies.
  */
 export function clearAuthToken(): void {
   inMemoryToken = null;
-  if (typeof window !== 'undefined') {
-    try {
-      for (const key of TOKEN_STORAGE_KEYS) {
-        localStorage.removeItem(key);
-      }
-    } catch {}
-    for (const name of TOKEN_COOKIE_NAMES) {
-      clearCookie(name);
-    }
-  }
+  if (typeof window === 'undefined') return;
+  clearSessions();
+  clearLegacyToken();
 }

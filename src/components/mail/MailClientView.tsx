@@ -16,6 +16,9 @@ import { RightAppsPanel } from '@/components/right-apps/RightAppsPanel';
 import { PopoutReadingModal } from './reading-pane/PopoutReadingModal';
 import { ResizeHandle } from '@/components/ui/ResizeHandle';
 import { useMailClientHashSync } from './useMailClientHashSync';
+import { useActiveAccountRoute } from './useActiveAccountRoute';
+import { UnifiedInboxView } from './unified/UnifiedInboxView';
+import { useUnifiedInboxHash } from './unified/useUnifiedInboxHash';
 import { MailClientLayoutContent } from './layout/MailClientLayoutContent';
 import { cn } from '@/lib/utils';
 
@@ -30,9 +33,11 @@ export function MailClientView({
   currentFolderId,
   currentMailId,
 }: MailClientViewProps) {
-  const parsedUserIndex = typeof userIndex === 'string' ? parseInt(userIndex, 10) || 0 : userIndex;
-  const { accounts } = useSession();
-  const activeAccount = getAccountByUserIndex(accounts, parsedUserIndex);
+  const routeIndex = typeof userIndex === 'string' ? parseInt(userIndex, 10) || 0 : userIndex;
+  const { accounts, account: sessionAccount, activeAccountIndex } = useSession();
+  // Data always follows the account whose token this tab sends; the URL is corrected to match it.
+  const activeAccount = sessionAccount ?? getAccountByUserIndex(accounts, routeIndex);
+  const parsedUserIndex = sessionAccount ? activeAccountIndex : routeIndex;
   const activeAccountId = activeAccount?.id ?? '';
 
   const selectedFolderId = useMailStore((s) => s.selectedFolderId);
@@ -77,6 +82,9 @@ export function MailClientView({
   }, [activeAccountId, parsedUserIndex, fetchEmails, setSelectedAccount, setSelectedAccountIndex, setSelectedFolder, activeFolderId]);
 
   useMailClientHashSync(parsedUserIndex, folders);
+  // /mail/u/N must be the account whose session this tab uses.
+  useActiveAccountRoute(routeIndex, accounts);
+  const isUnifiedInbox = useUnifiedInboxHash();
 
   useEffect(() => {
     const handleOpenPopout = (e: CustomEvent<{ mailId: string }>) => {
@@ -115,12 +123,12 @@ export function MailClientView({
           'fixed inset-y-0 left-0 z-40 md:static md:z-auto transition-transform duration-200 ease-in-out md:translate-x-0 shrink-0',
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}>
-          <FolderSidebar activeFolderId={activeFolderId} accountIndex={parsedUserIndex} onSelectFolder={handleFolderChange} width={sidebarWidth} />
+          <FolderSidebar activeFolderId={isUnifiedInbox ? '' : activeFolderId} accountIndex={parsedUserIndex} onSelectFolder={handleFolderChange} width={sidebarWidth} />
         </div>
 
         <ResizeHandle orientation="vertical" onResize={handleSidebarResize} onDoubleClick={resetSidebar} className="hidden md:block" />
 
-        <MailClientLayoutContent
+        {isUnifiedInbox ? <UnifiedInboxView /> : <MailClientLayoutContent
           readingPaneLayout={readingPaneLayout}
           hasSelectedMail={hasSelectedMail}
           activeFolderId={activeFolderId}
@@ -133,7 +141,7 @@ export function MailClientView({
           onMailListVerticalResize={handleMailListVerticalResize}
           onResetMailList={resetMailList}
           onResetMailListHeight={resetMailListHeight}
-        />
+        />}
 
         <RightAppsRail />
         <RightAppsPanel />

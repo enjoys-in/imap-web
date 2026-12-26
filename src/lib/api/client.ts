@@ -1,11 +1,13 @@
 import { getClientConfig } from '@/config/clientConfig';
-import { getAuthToken } from './tokenStorage';
+import { getAuthToken, getTokenForAccount } from './tokenStorage';
+import { readSessions } from '@/lib/accounts/sessionVault';
+import { reportUnauthorized } from '@/lib/accounts/sessionExpiry';
 import { moldApiResponse } from './moldResponse';
 import { resolveEndpointUrl, isDirectBaseUrlRoute } from './directBaseRoutes';
-import { APP_EVENTS, dispatchAppEvent } from '@/constants';
 
 export {
   getAuthToken,
+  getTokenForAccount,
   setAuthToken,
   clearAuthToken,
   hasAuthToken,
@@ -19,6 +21,18 @@ export { DIRECT_BASE_URL_ROUTES, isDirectBaseUrlRoute, resolveEndpointUrl } from
 
 export interface ApiRequestOptions extends RequestInit {
   skipAuth?: boolean;
+  /** Send this session token instead of the active account's. */
+  token?: string;
+  /** Send the token of this signed-in account (`acc-<id>`) instead of the active account's. */
+  accountId?: string;
+}
+
+/** The token a request authenticates with: explicit, by account, else the tab's active account. */
+function requestToken(options: ApiRequestOptions): string | null {
+  if (options.skipAuth) return null;
+  if (options.token) return options.token;
+  if (options.accountId) return getTokenForAccount({ accountId: options.accountId });
+  return getAuthToken();
 }
 
 const inflightGets = new Map<string, Promise<unknown>>();
@@ -39,7 +53,7 @@ export async function apiRequest<T>(
     return performRequest<T>(endpoint, options);
   }
 
-  const key = `${getAuthToken() || ''}|${resolveEndpointUrl(endpoint, getClientConfig())}`;
+  const key = `${requestToken(options) || ''}|${resolveEndpointUrl(endpoint, getClientConfig())}`;
   const pending = inflightGets.get(key);
   if (pending) {
     return (pending as Promise<T>).then((value) =>
@@ -59,7 +73,7 @@ async function performRequest<T>(
   options: ApiRequestOptions
 ): Promise<T> {
   const config = getClientConfig();
-  const token = getAuthToken();
+  const token = requestToken(options);
 
   const url = resolveEndpointUrl(endpoint, config);
   const isBaseRoute = isDirectBaseUrlRoute(endpoint);
@@ -71,8 +85,9 @@ async function performRequest<T>(
   }
 
   // Set Authorization header unless skipped or targeting public direct base routes
-  if (token && !options.skipAuth && !isBaseRoute) {
-    headers['Authorization'] = `Bearer ${token}`;
+  const sentToken = token && !isBaseRoute ? token : null;
+  if (sentToken) {
+    headers['Authorization'] = `Bearer ${sentToken}`;
   }
 
   // Set App identification headers
@@ -97,9 +112,18 @@ async function performRequest<T>(
     }
   }
 
+  // imap-api reads its httpOnly session cookie before the Authorization
+  // header, and that cookie belongs to whichever mailbox signed in last. With
+  // per-account tokens the cookie must not be sent, or every request would
+  // act as that mailbox.
+  const init: ApiRequestOptions = { ...options };
+  delete init.token;
+  delete init.accountId;
+  delete init.skipAuth;
+  const omitCookie = Boolean(sentToken) || (!options.skipAuth && !isBaseRoute && readSessions().length > 0);
   const res = await fetch(url, {
-    ...options,
-    credentials: 'include',
+    ...init,
+    credentials: omitCookie ? 'omit' : 'include',
     headers,
   });
 
@@ -109,9 +133,7 @@ async function performRequest<T>(
     const json = await res.json().catch(() => null);
 
     if (!res.ok) {
-      if (res.status === 401) {
-        dispatchAppEvent(APP_EVENTS.UNAUTHORIZED, { status: 401 });
-      }
+      if (res.status === 401) reportUnauthorized(sentToken);
       let errorMsg = `HTTP ${res.status}: ${res.statusText}`;
       if (json && typeof json === 'object') {
         errorMsg = json.message || json.error || errorMsg;
@@ -124,9 +146,7 @@ async function performRequest<T>(
   }
 
   if (!res.ok) {
-    if (res.status === 401) {
-      dispatchAppEvent(APP_EVENTS.UNAUTHORIZED, { status: 401 });
-    }
+    if (res.status === 401) reportUnauthorized(sentToken);
     const errorText = await res.text().catch(() => '');
     throw new Error(errorText || `HTTP ${res.status}: ${res.statusText}`);
   }
@@ -140,7 +160,7 @@ export const apiClient = {
     return apiRequest<T>(endpoint, { ...options, method: 'GET' });
   },
 
-  post<T>(endpoint: string, body?: any, options?: ApiRequestOptions): Promise<T> {
+  post<T>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<T> {
     return apiRequest<T>(
       endpoint,
       {
@@ -151,7 +171,7 @@ export const apiClient = {
     );
   },
 
-  put<T>(endpoint: string, body?: any, options?: ApiRequestOptions): Promise<T> {
+  put<T>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<T> {
     return apiRequest<T>(
       endpoint,
       {
@@ -162,7 +182,7 @@ export const apiClient = {
     );
   },
 
-  patch<T>(endpoint: string, body?: any, options?: ApiRequestOptions): Promise<T> {
+  patch<T>(endpoint: string, body?: unknown, options?: ApiRequestOptions): Promise<T> {
     return apiRequest<T>(
       endpoint,
       {
@@ -178,7 +198,7 @@ export const apiClient = {
   },
 
   async unwrap<T>(endpoint: string, options?: ApiRequestOptions): Promise<T> {
-    const res = await apiRequest<any>(endpoint, options);
+    const res = await apiRequest<{ result?: T } | null>(endpoint, options);
     return (res?.result !== undefined ? res.result : res) as T;
   },
 };

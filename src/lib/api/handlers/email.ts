@@ -1,4 +1,4 @@
-import { apiClient } from '../client';
+import { apiClient, getAuthToken } from '../client';
 import { MailFolder, MailMessage, MailMessageMetadata, OutgoingAttachment, ThreadConversation } from '@/types';
 import { getClientConfig } from '@/config/clientConfig';
 import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
@@ -436,5 +436,10 @@ export async function downloadAttachment(
   const url = `/download-attachment?folder=${encodeURIComponent(toFolderPath(folder) ?? folder)}&uid=${cleanUid}&part=${encodeURIComponent(part)}`;
   const { apiUrl } = getClientConfig();
   const cleanApiUrl = apiUrl.replace(/\/+$/, '');
-  return fetchAttachmentBlob(`${cleanApiUrl}${url}`, { credentials: 'include' });
+  // The active account's token, not imap-api's cookie (that belongs to whichever mailbox signed in last).
+  const token = getAuthToken();
+  return fetchAttachmentBlob(
+    `${cleanApiUrl}${url}`,
+    token ? { credentials: 'omit', headers: { Authorization: `Bearer ${token}` } } : { credentials: 'include' }
+  );
 }

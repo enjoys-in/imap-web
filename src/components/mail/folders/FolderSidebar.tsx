@@ -11,6 +11,8 @@ import { FolderContextMenu } from './FolderContextMenu';
 import { SidebarQuota } from './SidebarQuota';
 import { SidebarUpcomingMeetings } from './SidebarUpcomingMeetings';
 import { SidebarAccountsList } from './SidebarAccountsList';
+import { SidebarAllInboxes } from './SidebarAllInboxes';
+import { useUnifiedInboxHash } from '../unified/useUnifiedInboxHash';
 import { SidebarFolderActions } from './SidebarFolderActions';
 import { SidebarSmartFolders } from './SidebarSmartFolders';
 import { MailFolder } from '@/types';
@@ -44,7 +46,8 @@ export function FolderSidebar({
   const [isFavOpen, setIsFavOpen] = useState(true);
   const [isPrimaryOpen, setIsPrimaryOpen] = useState(true);
 
-  const currentFolder = activeFolderId || storeFolderId;
+  const isUnifiedInbox = useUnifiedInboxHash();
+  const currentFolder = isUnifiedInbox ? '' : activeFolderId || storeFolderId;
   const handleSelect = onSelectFolder || setStoreFolder;
   const { data: accounts } = useAccounts();
 
@@ -78,6 +81,7 @@ export function FolderSidebar({
       className={`${isCompactRail ? 'w-14' : 'w-64'} bg-[#f8f8f8] dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full shrink-0 transition-all`}
     >
       <div className={`flex-1 overflow-y-auto ${isCompactRail ? 'px-1.5 py-2 space-y-2' : 'px-2 py-3 space-y-4'}`}>
+        <SidebarAllInboxes compact={isCompactRail} />
         {/* Favorites Section */}
         {!isCompactRail && (
           <div>

@@ -4,6 +4,9 @@ import { clearCachedEmails, getCachedAccounts, replaceCachedAccounts } from '@/l
 import { getClientConfig } from '@/config/clientConfig';
 import { disablePush } from '@/lib/webPush';
 import { STORAGE_KEYS } from '@/constants';
+import { readSessions } from '@/lib/accounts/sessionVault';
+import { loadSignedInAccounts } from '@/lib/accounts/signedInAccounts';
+import { signOutAllSessions } from '@/lib/accounts/signOut';
 
 export { autodiscover, type AutodiscoverResult } from './autodiscover';
 export * from './accountServer';
@@ -28,10 +31,12 @@ export interface ConnectionStatusResponse {
  * Authenticates user with IMAP credentials and stores JWT token.
  */
 export async function login(username: string, password?: string): Promise<AuthLoginResponse> {
-  const data = await apiClient.post<any>('/authenticate', {
-    imap_username: username,
-    imap_password: password,
-  });
+  // Public route: no session token, so a wrong password cannot mark a signed-in account expired.
+  const data = await apiClient.post<any>(
+    '/authenticate',
+    { imap_username: username, imap_password: password },
+    { skipAuth: true }
+  );
 
   const result = data?.result || data;
   const token = result?.token || data?.token;
@@ -273,7 +278,8 @@ export async function reLogin(): Promise<any> {
 export async function logout(): Promise<{ success: boolean }> {
   try {
     await disablePush().catch(() => undefined);
-    await apiClient.post('/logout');
+    // Every signed-in account, not only the active one.
+    await signOutAllSessions();
   } finally {
     clearAuthToken();
     await clearCachedEmails();
@@ -339,6 +345,9 @@ function accountFromProfile(profile: any): Account {
 }
 
 export async function getAccounts(options: { refresh?: boolean; forEmail?: string } = {}): Promise<Account[]> {
+  // One GET /accounts per signed-in session, in /mail/u/N order.
+  if (readSessions().length > 0) return loadSignedInAccounts(options);
+
   if (!options.refresh) {
     const stored = await getCachedAccounts();
     const usable = options.forEmail ? stored.some((a) => a.email === options.forEmail) : stored.length > 0;

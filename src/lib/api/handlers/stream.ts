@@ -137,7 +137,8 @@ export function subscribeToEmailStream(handlers: EmailStreamHandlers): () => voi
     ? `${cleanApiUrl}/stream?${new URLSearchParams({ token }).toString()}`
     : `${cleanApiUrl}/stream`;
 
-  const eventSource = new EventSource(streamUrl, { withCredentials: true });
+  // With a token the shared cookie is left out: it belongs to whichever mailbox signed in last.
+  const eventSource = new EventSource(streamUrl, { withCredentials: !token });
 
   const parseData = (e: MessageEvent) => {
     try {
