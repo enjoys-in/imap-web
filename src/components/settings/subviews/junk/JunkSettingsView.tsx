@@ -11,6 +11,7 @@ import {
   SettingsToggle,
 } from '@/components/settings/ui';
 import { useRunFiltersNow } from '@/hooks/settings/useRunFiltersNow';
+import { useFilterRunsWhere } from '@/hooks/useFilterRunsWhere';
 import { useJunkFilterStore } from '@/stores/useJunkFilterStore';
 import { ScreenerCard } from './ScreenerCard';
 import { SenderListCard } from './SenderListCard';
@@ -27,11 +28,12 @@ export function JunkSettingsView() {
   const junk = useJunkFilterStore();
   const { run, isRunning } = useRunFiltersNow(JUNK_STEPS, 'Junk filter');
   const canRun = junk.blockedSenders.length > 0 || junk.safeSendersOnly;
+  const runsWhere = useFilterRunsWhere();
 
   return (
     <SettingsPage
       title="Spam and junk"
-      description="Your mail server filters spam first. These lists let you block or trust senders yourself; they apply to new Inbox mail while AirSend is open."
+      description={`Your mail server filters spam first. These lists let you block or trust senders yourself; they apply to new Inbox mail ${runsWhere}.`}
       actions={
         <button type="button" onClick={() => void run()} disabled={isRunning || !canRun} className={SETTINGS_BUTTON_CLASS}>
           <Play className="w-3.5 h-3.5" />

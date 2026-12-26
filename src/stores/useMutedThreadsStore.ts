@@ -45,6 +45,8 @@ interface MutedThreadsState {
   /** Mute the conversation these messages belong to. */
   mute: (messages: ThreadHeaders[]) => void;
   unmute: (id: string) => void;
+  /** Replaces the list (the copy saved on the server). */
+  replaceThreads: (threads: MutedThread[]) => void;
 }
 
 export const useMutedThreadsStore = create<MutedThreadsState>((set) => ({
@@ -69,6 +71,10 @@ export const useMutedThreadsStore = create<MutedThreadsState>((set) => ({
       writePersisted(STORAGE_KEY, threads);
       return { threads };
     }),
+  replaceThreads: (threads) => {
+    writePersisted(STORAGE_KEY, threads);
+    set({ threads });
+  },
 }));
 
 /** True when the message replies into (or belongs to) a muted conversation. Usable outside React. */

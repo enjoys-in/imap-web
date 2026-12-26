@@ -5,11 +5,19 @@ import Link from 'next/link';
 import { Ban, Inbox, Newspaper, UserRoundSearch } from '@/components/ui/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { useSenderScreener } from '@/hooks/useSenderScreener';
+import { useFilterRunsWhere } from '@/hooks/useFilterRunsWhere';
+import { refreshScreenerFromServer } from '@/lib/mailFilters/serverSync';
 import { ToolsEmptyState, ToolsRow, TOOL_BUTTON, TOOL_BUTTON_PRIMARY } from './ToolsPrimitives';
 
 /** First-time senders held for a decision: Primary, Newsletters, or Block. */
 export function ScreenerView() {
   const { enabled, setEnabled, queue, allow, routeToNewsletters, block } = useSenderScreener();
+  const runsWhere = useFilterRunsWhere();
+
+  // Senders the server held since the queue was last loaded.
+  React.useEffect(() => {
+    void refreshScreenerFromServer();
+  }, []);
 
   if (!enabled) {
     return (
@@ -33,7 +41,7 @@ export function ScreenerView() {
   return (
     <div className="space-y-2">
       <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-        Screener runs while AirSend is open. Manage it in{' '}
+        Screener runs {runsWhere}. Manage it in{' '}
         <Link href="/settings/mail/junk" className="text-[#0078d4] hover:underline">
           Settings → Junk
         </Link>

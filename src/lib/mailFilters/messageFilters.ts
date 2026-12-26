@@ -9,7 +9,7 @@ import type { MailMessageMetadata } from '@/types';
 import { junkVerdict, type JunkCheckInput } from './junkMatcher';
 import { actionsFor } from './ruleMatcher';
 import { runFilterActions } from './filterActions';
-import type { MailRule, RuleAction } from './ruleTypes';
+import { REMOVING_ACTIONS, type MailRule, type RuleAction } from './ruleTypes';
 
 /**
  * What happens to one new Inbox message, in order: muted conversation →
@@ -80,24 +80,27 @@ async function outcomeOf(message: MailMessageMetadata, actions: RuleAction[]): P
   return (await runFilterActions(message, actions)) ? 'removed' : 'kept';
 }
 
+/** `act: false` only predicts the outcome (the server filters; used to skip new-mail alerts). */
 export async function filterMessage(
   message: MailMessageMetadata,
   ctx: FilterContext,
-  steps: FilterSteps = ALL_STEPS
+  steps: FilterSteps = ALL_STEPS,
+  act = true
 ): Promise<FilterOutcome> {
   const sender = (message.fromAddress || '').toLowerCase();
 
   if (steps.muted && isMessageMuted(message)) {
-    await runFilterActions(message, [{ type: 'markRead' }, { type: 'archive' }]);
+    if (act) await runFilterActions(message, [{ type: 'markRead' }, { type: 'archive' }]);
     return 'silenced';
   }
 
   const verdict = steps.junk || steps.screener ? junkVerdict(sender, ctx.junk) : 'none';
   if (steps.junk && (verdict === 'blocked' || verdict === 'notSafeListed')) {
-    return outcomeOf(message, junkAction(ctx));
+    return act ? outcomeOf(message, junkAction(ctx)) : 'removed';
   }
 
   if (steps.screener && ctx.screenerEnabled && verdict !== 'safe' && sender && !ctx.knownSenders.has(sender)) {
+    if (!act) return 'silenced';
     useSenderScreenerStore.getState().enqueue(
       { address: sender, name: message.fromName },
       { id: message.id, folderId: message.folderId, accountId: message.accountId, subject: message.subject, date: message.date }
@@ -108,6 +111,7 @@ export async function filterMessage(
   if (steps.rules) {
     const matched = actionsFor(ctx.rules, message);
     if (matched.length) {
+      if (!act) return matched.some((m) => m.actions.some((a) => REMOVING_ACTIONS.has(a.type))) ? 'removed' : 'changed';
       return (await runFilterActions(message, matched.flatMap((m) => m.actions))) ? 'removed' : 'changed';
     }
   }

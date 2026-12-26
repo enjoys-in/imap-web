@@ -16,6 +16,8 @@ interface MailRulesState {
   toggleRule: (id: string) => void;
   /** Moves a rule up (-1) or down (+1) in the run order. */
   moveRule: (id: string, direction: -1 | 1) => void;
+  /** Replaces every rule (the copy saved on the server). */
+  replaceRules: (rules: MailRule[]) => void;
 }
 
 function initialRules(): MailRule[] {
@@ -60,5 +62,7 @@ export const useMailRulesStore = create<MailRulesState>((set) => {
         [rules[index], rules[target]] = [rules[target], rules[index]];
         return commit(rules);
       }),
+
+    replaceRules: (rules) => set(commit(rules)),
   };
 });

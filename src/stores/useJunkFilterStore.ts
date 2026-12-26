@@ -28,6 +28,8 @@ interface JunkFilterState extends JunkFilterSettings {
   addSafe: (entry: string) => boolean;
   removeSafe: (entry: string) => void;
   update: (patch: Partial<Pick<JunkFilterSettings, 'trustContacts' | 'safeSendersOnly' | 'blockedAction'>>) => void;
+  /** Replaces every setting (the copy saved on the server). */
+  replaceAll: (settings: JunkFilterSettings) => void;
 }
 
 const DEFAULTS: JunkFilterSettings = {
@@ -48,7 +50,7 @@ function load(): JunkFilterSettings {
   };
 }
 
-const settingsOf = (s: JunkFilterSettings): JunkFilterSettings => ({
+export const settingsOf = (s: JunkFilterSettings): JunkFilterSettings => ({
   blockedSenders: s.blockedSenders,
   safeSenders: s.safeSenders,
   trustContacts: s.trustContacts,
@@ -83,5 +85,6 @@ export const useJunkFilterStore = create<JunkFilterState>((set, get) => {
     addSafe: (entry) => addTo('safeSenders', entry),
     removeSafe: (entry) => commit({ safeSenders: get().safeSenders.filter((e) => e !== entry) }),
     update: (patch) => commit(patch),
+    replaceAll: (settings) => commit(settingsOf({ ...DEFAULTS, ...settings })),
   };
 });

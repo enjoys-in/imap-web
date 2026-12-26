@@ -5,6 +5,7 @@ import { ListFilter, Play, Plus } from '@/components/ui/icons';
 import { SETTINGS_BUTTON_CLASS, SettingsCard, SettingsPage } from '@/components/settings/ui';
 import { newRuleDraft, type RuleDraft } from '@/hooks/settings/useRuleDraft';
 import { useRunFiltersNow } from '@/hooks/settings/useRunFiltersNow';
+import { useFilterRunsWhere } from '@/hooks/useFilterRunsWhere';
 import { useFolders } from '@/hooks/useEmailsQuery';
 import { useMailRulesStore } from '@/stores/useMailRulesStore';
 import { useMailStore } from '@/stores/useMailStore';
@@ -21,6 +22,7 @@ export function RulesSettingsView() {
   const { addRule, updateRule, deleteRule, toggleRule, moveRule } = useMailRulesStore.getState();
   const addToast = useToastStore((s) => s.addToast);
   const { run, isRunning } = useRunFiltersNow(RULE_STEPS, 'Rules');
+  const runsWhere = useFilterRunsWhere();
   /** 'new', a rule id being edited, or null. */
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export function RulesSettingsView() {
   return (
     <SettingsPage
       title="Rules"
-      description="Sort new Inbox mail automatically: move, archive, delete, mark as read or flag. Rules run in order while AirSend is open."
+      description={`Sort new Inbox mail automatically: move, archive, delete, mark as read or flag. Rules run in order ${runsWhere}.`}
       actions={
         <>
           <button type="button" onClick={() => void run()} disabled={isRunning || !rules.some((r) => r.enabled)} className={SETTINGS_BUTTON_CLASS}>

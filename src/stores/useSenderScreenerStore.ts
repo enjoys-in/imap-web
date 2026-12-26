@@ -23,7 +23,7 @@ export interface ScreenedSender {
   messages: ScreenedMessage[];
 }
 
-interface ScreenerPersisted {
+export interface ScreenerPersisted {
   enabled: boolean;
   queue: ScreenedSender[];
   /** Senders already decided on (allowed or routed); never screened again. */
@@ -38,6 +38,8 @@ interface SenderScreenerState extends ScreenerPersisted {
   resolve: (address: string) => ScreenedSender | undefined;
   /** Removes a single message (e.g. it was deleted elsewhere). */
   dropMessage: (messageId: string) => void;
+  /** Replaces the whole screener state (the copy saved on the server). */
+  replaceAll: (state: ScreenerPersisted) => void;
 }
 
 function load(): ScreenerPersisted {
@@ -90,5 +92,7 @@ export const useSenderScreenerStore = create<SenderScreenerState>((set, get) => 
           .queue.map((s) => ({ ...s, messages: s.messages.filter((m) => m.id !== messageId) }))
           .filter((s) => s.messages.length > 0),
       }),
+
+    replaceAll: ({ enabled, queue, decided }) => commit({ enabled, queue, decided }),
   };
 });

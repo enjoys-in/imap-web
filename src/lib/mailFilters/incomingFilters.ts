@@ -10,7 +10,8 @@ import { buildFilterContext, filterMessage, hasActiveFilters, type FilterSteps }
 
 /**
  * Applies rules, junk lists, the sender screener and muted threads to new
- * Inbox mail as the live stream reports it. A per-folder UID watermark makes
+ * Inbox mail as the live stream reports it, when the server does not
+ * (see serverSync.ts; imap-api filters even with no tab open). A per-folder UID watermark makes
  * sure each message is filtered once, even across reloads.
  */
 
@@ -45,7 +46,7 @@ function pickNew(page: MailMessageMetadata[], folder: MailFolder, event: Mailbox
   return fresh;
 }
 
-async function filterIncoming(event: MailboxChangeEventPayload): Promise<IncomingFilterResult> {
+async function filterIncoming(event: MailboxChangeEventPayload, act: boolean): Promise<IncomingFilterResult> {
   if (newMessageCount(event) === 0) return NONE;
   const { selectedAccountId } = useMailStore.getState();
   const folder = findRegisteredFolderByPath(event.path, selectedAccountId);
@@ -60,18 +61,29 @@ async function filterIncoming(event: MailboxChangeEventPayload): Promise<Incomin
 
   let handled = 0;
   for (const message of fresh.reverse()) {
-    const outcome = await filterMessage({ ...message, accountId: message.accountId || selectedAccountId }, ctx);
+    const outcome = await filterMessage({ ...message, accountId: message.accountId || selectedAccountId }, ctx, undefined, act);
     if (outcome === 'removed' || outcome === 'silenced') handled += 1;
     // A sender seen once is no longer "first time" for the rest of this batch.
     if (message.fromAddress) ctx.knownSenders.add(message.fromAddress.toLowerCase());
   }
-  if (handled) refreshCountsAfterFiltering();
+  if (handled && act) refreshCountsAfterFiltering();
   return { allHandled: handled === fresh.length };
 }
 
 /** Runs for each mailbox-change event, one at a time. Never throws. */
 export function applyIncomingFilters(event: MailboxChangeEventPayload): Promise<IncomingFilterResult> {
-  const run = queue.then(() => filterIncoming(event)).catch(() => NONE);
+  const run = queue.then(() => filterIncoming(event, true)).catch(() => NONE);
+  queue = run;
+  return run;
+}
+
+/**
+ * When the server filters new mail: predicts, without acting, whether the
+ * filters will move or silence every new message, so no alert is shown for
+ * mail the server is about to junk, archive or hold. Never throws.
+ */
+export function predictIncomingFilters(event: MailboxChangeEventPayload): Promise<IncomingFilterResult> {
+  const run = queue.then(() => filterIncoming(event, false)).catch(() => NONE);
   queue = run;
   return run;
 }
