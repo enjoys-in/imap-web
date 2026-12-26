@@ -11,6 +11,7 @@ import { MailListItemHoverActions } from './MailListItemHoverActions';
 import { MailListItemWideRow } from './MailListItemWideRow';
 import { MailRowSwipe } from './MailRowSwipe';
 import { MailCategoryChips } from './MailCategoryChips';
+import { MailQuickActionChips } from './MailQuickActionChips';
 
 interface MailListItemProps {
   email: MailMessageMetadata | MailMessage;
@@ -80,17 +81,17 @@ export const MailListItem = React.memo(function MailListItem({
           'group relative flex items-start gap-2 cursor-pointer border-b transition-colors text-xs border-neutral-200 dark:border-neutral-800/80',
           isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2',
           isChecked
-            ? 'bg-[#c7e0f4]/80 text-neutral-900 border-l-2 border-[#0078d4] dark:bg-[#003865] dark:text-white dark:border-l-2 dark:border-[#0078d4] shadow-xs'
+            ? 'bg-accent-soft text-neutral-900 border-l-2 border-accent dark:bg-accent-soft-strong dark:text-white dark:border-l-2 dark:border-accent shadow-xs'
             : isSelected
-            ? 'bg-[#c7e0f4]/50 text-neutral-900 border-l-2 border-[#0078d4] dark:bg-[#333333] dark:text-white dark:border-l-0 shadow-xs'
-            : 'bg-white hover:bg-neutral-100/90 text-neutral-700 dark:bg-[#1f1f1f] dark:hover:bg-[#282828] dark:text-neutral-300',
+            ? 'bg-accent-soft text-neutral-900 border-l-2 border-accent dark:bg-active dark:text-white dark:border-l-0 shadow-xs'
+            : 'bg-white hover:bg-neutral-100/90 text-neutral-700 dark:bg-canvas dark:hover:bg-hover dark:text-neutral-300',
           unreadBorder && 'border-l-2 border-l-[#0078d4]',
-          email.isPinned && !isSelected && !isChecked && 'bg-neutral-50 dark:bg-[#222222]'
+          email.isPinned && !isSelected && !isChecked && 'bg-neutral-50 dark:bg-elevated'
         )}
       >
         <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
           {!email.isRead && unreadIndicatorStyle === 'dot' && !isSelected && !isChecked && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0078d4] shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
           )}
           {hasThread && (
             <button
@@ -102,18 +103,18 @@ export const MailListItem = React.memo(function MailListItem({
               className="p-0.5 -ml-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors cursor-pointer rounded"
               title={isThreadExpanded ? 'Collapse conversation' : 'Expand conversation'}
             >
-              <ChevronRight className={cn('w-3.5 h-3.5 transition-transform duration-250 ease-in-out', isThreadExpanded && 'rotate-90 text-[#0078d4]')} />
+              <ChevronRight className={cn('w-3.5 h-3.5 transition-transform duration-250 ease-in-out', isThreadExpanded && 'rotate-90 text-accent-fg')} />
             </button>
           )}
 
           {(showAvatars || isChecked || hasAnySelection) && (
             <div onClick={(e) => { e.stopPropagation(); onToggleCheck(email.id); }} className="cursor-pointer">
               {isChecked ? (
-                <div className="w-5 h-5 rounded bg-[#0078d4] flex items-center justify-center text-white shadow-xs">
+                <div className="w-5 h-5 rounded bg-accent flex items-center justify-center text-white shadow-xs">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                 </div>
               ) : hasAnySelection ? (
-                <div className="w-5 h-5 rounded border-2 border-neutral-400 dark:border-neutral-500 hover:border-[#0078d4] flex items-center justify-center" />
+                <div className="w-5 h-5 rounded border-2 border-neutral-400 dark:border-neutral-500 hover:border-accent flex items-center justify-center" />
               ) : (
                 <div className="relative group/check">
                   <BimiAvatar name={email.fromName || email.fromAddress} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size={isCompact ? 'sm' : 'md'} />
@@ -142,12 +143,12 @@ export const MailListItem = React.memo(function MailListItem({
                     {senderProminence === 'senderFirst' ? senderText : (email.subject || '(No subject)')}
                   </span>
                   {hasThread && email.threadCount && email.threadCount > 1 && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">
+                    <span className="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">
                       {email.threadCount}
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 shrink-0 font-medium">{dateFormatted}</span>
+                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 shrink-0 font-medium">{dateFormatted}</span>
               </div>
 
               <div className="flex items-center gap-1.5 mb-0.5">
@@ -160,11 +161,12 @@ export const MailListItem = React.memo(function MailListItem({
                   {senderProminence === 'senderFirst' ? email.subject : senderText}
                 </span>
                 <MailCategoryChips email={email} />
+                <MailQuickActionChips email={email} />
               </div>
 
               {effectivePreviewLines > 0 && (
                 <p className={cn(
-                  'text-[11px] text-neutral-500 dark:text-neutral-400',
+                  'text-[0.6875rem] text-neutral-500 dark:text-neutral-400',
                   effectivePreviewLines === 1 && 'line-clamp-1',
                   effectivePreviewLines === 2 && 'line-clamp-2',
                   effectivePreviewLines === 3 && 'line-clamp-3'
@@ -174,9 +176,9 @@ export const MailListItem = React.memo(function MailListItem({
 
             <div className="flex flex-col items-end justify-between self-stretch shrink-0 pt-0.5 pl-1">
               <div className="flex items-center gap-1 text-neutral-400">
-                {email.isPinned && <Pin className="w-3.5 h-3.5 fill-[#0078d4] text-[#0078d4] dark:fill-white dark:text-white rotate-45" />}
+                {email.isPinned && <Pin className="w-3.5 h-3.5 fill-accent text-accent-fg dark:fill-white dark:text-white rotate-45" />}
                 {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400" />}
-                {email.isAnswered && <CornerUpLeft className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />}
+                {email.isAnswered && <CornerUpLeft className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
               </div>
             </div>
           </>

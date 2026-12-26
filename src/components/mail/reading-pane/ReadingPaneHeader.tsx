@@ -12,7 +12,6 @@ import { MailMessage, MailMessageMetadata } from '@/types';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { getRegisteredFolder, folderSlug } from '@/lib/folders';
 import { ProfileCardModal, ProfileContactData } from '@/components/profile/ProfileCardModal';
-import { CreateScheduleModal } from '@/components/calendar/CreateScheduleModal';
 import { useToastStore } from '@/stores/useToastStore';
 import { useRightAppsStore } from '@/stores/useRightAppsStore';
 import { useContactsStore } from '@/stores/useContactsStore';
@@ -25,7 +24,7 @@ import { useEmailToEvent } from './useEmailToEvent';
 import { useMessageFollowUp } from './useMessageFollowUp';
 import { SnoozeMenu } from '../SnoozeMenu';
 
-const ICON_BUTTON = 'p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors cursor-pointer';
+const ICON_BUTTON = 'p-1.5 hover:bg-neutral-100 dark:hover:bg-hover rounded transition-colors cursor-pointer';
 
 interface ReadingPaneHeaderProps {
   email: MailMessage | MailMessageMetadata;
@@ -93,11 +92,11 @@ export function ReadingPaneHeader({
   ];
 
   return (
-    <div className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 transition-colors p-3 md:p-4">
+    <div className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface text-neutral-800 dark:text-neutral-200 transition-colors p-3 md:p-4">
       <div className="flex items-center gap-2 mb-3 flex-wrap">
         <h1 className="text-base md:text-xl font-bold text-neutral-900 dark:text-white tracking-tight truncate">{email.subject || '(No subject)'}</h1>
         {((email.threadCount && email.threadCount > 1) || email.isThread) && (
-          <span className="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0078d4]/10 text-[#0078d4] border border-[#0078d4]/30">
+          <span className="shrink-0 text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-accent/10 text-accent-fg border border-accent/30">
             {email.threadCount ? `${email.threadCount} messages` : 'Conversation'}
           </span>
         )}
@@ -108,7 +107,7 @@ export function ReadingPaneHeader({
           <BimiAvatar name={senderName} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size="lg" className="w-10 h-10 shrink-0 font-bold" />
           <div className="min-w-0 flex flex-col">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <button type="button" onClick={() => openProfile(senderName, email.fromAddress)} className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 hover:text-[#0078d4] hover:underline transition-colors truncate text-left cursor-pointer">
+              <button type="button" onClick={() => openProfile(senderName, email.fromAddress)} className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 hover:text-accent-fg hover:underline transition-colors truncate text-left cursor-pointer">
                 {senderName}
               </button>
               <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate hidden sm:inline">&lt;{email.fromAddress}&gt;</span>
@@ -140,32 +139,12 @@ export function ReadingPaneHeader({
             {onToggleCanvas && <button onClick={onToggleCanvas} className={ICON_BUTTON} title="Toggle email canvas (light / dark)"><Sun className="w-4 h-4" /></button>}
             <ReadingPaneMoreMenu items={menuItems} />
           </div>
-          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium whitespace-nowrap">{formattedDate}</span>
+          <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 font-medium whitespace-nowrap">{formattedDate}</span>
         </div>
       </div>
 
       {isHeaderExpanded && <ReadingPaneHeaderDetails email={email} formattedDate={formattedDate} myEmails={myEmails} />}
       <ProfileCardModal contact={profileContact} isOpen={Boolean(profileContact)} onClose={() => setProfileContact(null)} />
-
-      {toEvent.isOpen && (
-        <CreateScheduleModal
-          open
-          onClose={toEvent.close}
-          onSave={toEvent.save}
-          initialEvent={{
-            id: `convert-${email.id}`,
-            title: email.subject || 'Meeting',
-            dayIndex: (new Date().getDay() + 6) % 7,
-            startTime: '10:00 AM',
-            endTime: '11:00 AM',
-            startHour: 10,
-            durationHours: 1,
-            color: 'blue',
-            participants: [{ id: 'p-orig', name: senderName, avatar: senderName?.[0] || 'U' }],
-            description: `Email conversation: "${email.subject}"\nFrom: ${email.fromName} <${email.fromAddress}>\n\n${email.preview || ''}`,
-          }}
-        />
-      )}
     </div>
   );
 }
