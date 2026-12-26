@@ -32,9 +32,9 @@ export function AddAccountModal({ onClose }: AddAccountModalProps) {
       imapHost: preset.imapHost,
       imapPort: preset.imapPort,
       imapSecurity: preset.imapSecurity,
-      smtpHost: preset.smtpHost,
-      smtpPort: preset.smtpPort,
-      smtpSecurity: preset.smtpSecurity,
+      ...(form.smtpHost.trim()
+        ? {}
+        : { smtpHost: preset.smtpHost, smtpPort: preset.smtpPort, smtpSecurity: preset.smtpSecurity }),
       imapUsername: form.imapUsername || form.email,
     });
   };

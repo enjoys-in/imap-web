@@ -36,7 +36,10 @@ export function EnableSendingForm({ account }: EnableSendingFormProps) {
       setError(invalid);
       return;
     }
-    if (await save(account.id, { smtp: smtpFromForm(form) })) {
+    const saved = await save(account.id, { smtp: smtpFromForm(form) });
+    if (saved?.smtpWarning) {
+      addToast({ title: 'Saved, but sending is off', description: saved.smtpWarning, type: 'warning' });
+    } else if (saved) {
       addToast({ title: 'Sending is on', description: `You can now send mail from ${account.email}.`, type: 'success' });
     }
   };

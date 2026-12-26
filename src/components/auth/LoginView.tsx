@@ -137,6 +137,8 @@ export function LoginView() {
   const AUTODISCOVER_DELAY_MS = 2000;
   const lastDiscoveredEmailRef = useRef('');
   const hostsAutoFilledRef = useRef(false);
+  const imapEditedRef = useRef(false);
+  const smtpEditedRef = useRef(false);
 
   const triggerAutodiscovery = useCallback(async (targetEmail: string) => {
     const clean = targetEmail.trim();
@@ -153,13 +155,16 @@ export function LoginView() {
       if (res) {
         hostsAutoFilledRef.current = true;
         setDiscoveryResult(res);
-        setImapHost(res.imap.host);
-        setImapPort(res.imap.port);
-        setImapSecure(res.imap.secure);
-
-        setSmtpHost(res.smtp.host);
-        setSmtpPort(res.smtp.port);
-        setSmtpSecure(res.smtp.secure);
+        if (!imapEditedRef.current) {
+          setImapHost(res.imap.host);
+          setImapPort(res.imap.port);
+          setImapSecure(res.imap.secure);
+        }
+        if (!smtpEditedRef.current) {
+          setSmtpHost(res.smtp.host);
+          setSmtpPort(res.smtp.port);
+          setSmtpSecure(res.smtp.secure);
+        }
 
         if (res.displayName && !displayName) {
           setDisplayName(res.displayName);
@@ -168,12 +173,16 @@ export function LoginView() {
         setDiscoveryResult(null);
         if (hostsAutoFilledRef.current) {
           hostsAutoFilledRef.current = false;
-          setImapHost('');
-          setImapPort(993);
-          setImapSecure(true);
-          setSmtpHost('');
-          setSmtpPort(587);
-          setSmtpSecure(false);
+          if (!imapEditedRef.current) {
+            setImapHost('');
+            setImapPort(993);
+            setImapSecure(true);
+          }
+          if (!smtpEditedRef.current) {
+            setSmtpHost('');
+            setSmtpPort(587);
+            setSmtpSecure(false);
+          }
         }
       }
     } catch {
@@ -304,7 +313,7 @@ export function LoginView() {
         imap_username: email.trim(),
         imap_password: password,
         display_name: displayName.trim() || email.split('@')[0],
-        ...(useSmtp
+        ...(useSmtp || (smtpEditedRef.current && smtpHost.trim())
           ? {
               smtp_host: smtpHost.trim(),
               smtp_port: Number(smtpPort),
@@ -1158,7 +1167,10 @@ export function LoginView() {
                               <input
                                 type="text"
                                 value={imapHost}
-                                onChange={(e) => setImapHost(e.target.value)}
+                                onChange={(e) => {
+                                  imapEditedRef.current = Boolean(e.target.value.trim());
+                                  setImapHost(e.target.value);
+                                }}
                                 placeholder="imap.domain.com"
                                 className="w-full px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs outline-none focus:border-[#0078d4]"
                               />
@@ -1167,7 +1179,10 @@ export function LoginView() {
                               <input
                                 type="number"
                                 value={imapPort}
-                                onChange={(e) => setImapPort(Number(e.target.value))}
+                                onChange={(e) => {
+                                imapEditedRef.current = true;
+                                setImapPort(Number(e.target.value));
+                              }}
                                 className="w-full px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs outline-none focus:border-[#0078d4]"
                               />
                             </div>
@@ -1176,7 +1191,10 @@ export function LoginView() {
                             <input
                               type="checkbox"
                               checked={imapSecure}
-                              onChange={(e) => setImapSecure(e.target.checked)}
+                              onChange={(e) => {
+                                imapEditedRef.current = true;
+                                setImapSecure(e.target.checked);
+                              }}
                               className="rounded text-[#0078d4] focus:ring-[#0078d4]"
                             />
                             <span className="text-neutral-600 dark:text-neutral-400 text-[11px]">Use SSL/TLS</span>
@@ -1195,7 +1213,10 @@ export function LoginView() {
                               <input
                                 type="text"
                                 value={smtpHost}
-                                onChange={(e) => setSmtpHost(e.target.value)}
+                                onChange={(e) => {
+                                  smtpEditedRef.current = Boolean(e.target.value.trim());
+                                  setSmtpHost(e.target.value);
+                                }}
                                 placeholder="smtp.domain.com"
                                 className="w-full px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs outline-none focus:border-[#0078d4]"
                               />
@@ -1204,7 +1225,10 @@ export function LoginView() {
                               <input
                                 type="number"
                                 value={smtpPort}
-                                onChange={(e) => setSmtpPort(Number(e.target.value))}
+                                onChange={(e) => {
+                                smtpEditedRef.current = true;
+                                setSmtpPort(Number(e.target.value));
+                              }}
                                 className="w-full px-2.5 py-1.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs outline-none focus:border-[#0078d4]"
                               />
                             </div>
@@ -1213,7 +1237,10 @@ export function LoginView() {
                             <input
                               type="checkbox"
                               checked={smtpSecure}
-                              onChange={(e) => setSmtpSecure(e.target.checked)}
+                              onChange={(e) => {
+                                smtpEditedRef.current = true;
+                                setSmtpSecure(e.target.checked);
+                              }}
                               className="rounded text-[#0078d4] focus:ring-[#0078d4]"
                             />
                             <span className="text-neutral-600 dark:text-neutral-400 text-[11px]">Use SSL (Port 465)</span>

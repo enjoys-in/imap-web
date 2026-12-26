@@ -38,6 +38,7 @@ export interface UpdatedAccount {
   smtpPort: number;
   smtpSecurity: TransportSecurity;
   smtpConfigured: boolean;
+  smtpWarning?: string | null;
 }
 
 function smtpBody(smtp: SmtpSettingsInput): Record<string, unknown> {

@@ -34,7 +34,7 @@ export const PRESETS: Record<string, EmailServerPreset> = {
     imapHost: "mail.enjoys.in",
     imapPort: 993,
     imapSecurity: "SslOnConnect",
-    smtpHost: "mail.airsend.in",
+    smtpHost: "mail.enjoys.in",
     smtpPort: 587,
     smtpSecurity: "StartTls",
   },

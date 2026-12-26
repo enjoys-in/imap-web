@@ -46,8 +46,13 @@ export function AccountServerForm({ account, accountPicker }: AccountServerFormP
     const { update, error: invalid } = buildAccountUpdate(account, initial, form);
     if (invalid) return setError(invalid);
     if (!update) return;
-    if (await save(account.id, update)) {
+    const saved = await save(account.id, update);
+    if (saved) {
       setForm((prev) => ({ ...prev, imapPassword: '', smtpPassword: '' }));
+      if (saved.smtpWarning) {
+        addToast({ title: 'Saved, but sending is off', description: saved.smtpWarning, type: 'warning' });
+        return;
+      }
       addToast({ title: 'Account updated', description: `Settings saved for ${account.email}.`, type: 'success' });
     }
   };
@@ -55,8 +60,13 @@ export function AccountServerForm({ account, accountPicker }: AccountServerFormP
   const enableSending = async () => {
     const invalid = validateSmtpForm(form);
     if (invalid) return setError(invalid);
-    if (await save(account.id, { smtp: smtpFromForm(form) })) {
+    const saved = await save(account.id, { smtp: smtpFromForm(form) });
+    if (saved) {
       setForm((prev) => ({ ...prev, smtpPassword: '' }));
+      if (saved.smtpWarning) {
+        addToast({ title: 'Saved, but sending is off', description: saved.smtpWarning, type: 'warning' });
+        return;
+      }
       addToast({ title: 'Sending is on', description: `You can now send mail from ${account.email}.`, type: 'success' });
     }
   };
