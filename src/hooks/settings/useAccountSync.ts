@@ -14,8 +14,8 @@ export function useAccountSync(accountId: string) {
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   const { data: connection, isLoading: isCheckingConnection, isError: isConnectionUnknown, refetch: refetchConnection } = useQuery({
-    queryKey: ['connectionStatus'],
-    queryFn: () => accountsApi.getConnectionStatus(),
+    queryKey: ['connectionStatus', accountId],
+    queryFn: () => accountsApi.getConnectionStatus(accountId),
     refetchInterval: 30000,
   });
 

@@ -24,6 +24,8 @@ export interface AuthLoginResponse {
 export interface ConnectionStatusResponse {
   connected: boolean;
   idling?: boolean;
+  inboxEverySeconds?: number | null;
+  foldersEverySeconds?: number | null;
   currentMailbox?: string | null;
   stats?: any;
 }
@@ -399,7 +401,7 @@ export async function getAccountById(id: string): Promise<Account | null> {
 export async function syncAccount(id: string): Promise<{ synced: boolean; timestamp: string }> {
   try {
     // "Sync now" is a manual, full check (flags on older messages too).
-    await apiClient.get('/sync-all?deep=true');
+    await apiClient.get('/sync-all?deep=true', { accountId: id });
     return { synced: true, timestamp: new Date().toISOString() };
   } catch {
     return { synced: false, timestamp: new Date().toISOString() };
@@ -409,8 +411,8 @@ export async function syncAccount(id: string): Promise<{ synced: boolean; timest
 /**
  * Check whether the active IMAP connection is healthy and idling.
  */
-export async function getConnectionStatus(): Promise<ConnectionStatusResponse> {
-  const data = await apiClient.get<{ result?: ConnectionStatusResponse | null; message?: string }>('/connection-status');
+export async function getConnectionStatus(accountId?: string): Promise<ConnectionStatusResponse> {
+  const data = await apiClient.get<{ result?: ConnectionStatusResponse | null; message?: string }>('/connection-status', { accountId });
   if (typeof data?.result?.connected !== 'boolean') {
     throw new Error(data?.message || 'The connection status could not be read.');
   }

@@ -6,6 +6,7 @@ import { SETTINGS_BUTTON_CLASS, SettingsCard } from '@/components/settings/ui';
 import { useConnectionStatus, useJobList, useServerCapabilities } from '@/hooks/useEmailsQuery';
 import { capabilitiesApi } from '@/lib/api';
 import { buildDiagnosticsReport, capabilityNames, hasCapability } from '@/lib/diagnosticsReport';
+import { isLive, liveUpdatesLabel } from '@/lib/liveUpdates';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/useToastStore';
 
@@ -80,8 +81,8 @@ export function AboutSettingsDiagnosticsCard() {
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Tile label="Connection" dot={connectionDot}>{connectionText}</Tile>
-        <Tile label="Live updates" dot={conn?.idling ? 'bg-accent' : 'bg-neutral-400'}>
-          {conn ? (conn.idling ? 'IMAP IDLE active' : 'Not idling (periodic sync)') : '—'}
+        <Tile label="Live updates" dot={isLive(conn) ? 'bg-emerald-500' : 'bg-neutral-400'}>
+          <span title={conn ? liveUpdatesLabel(conn) : undefined}>{conn ? liveUpdatesLabel(conn) : '—'}</span>
         </Tile>
         <Tile label="Selected mailbox" dot="bg-neutral-400">
           <span className="font-mono">{conn?.currentMailbox || '—'}</span>

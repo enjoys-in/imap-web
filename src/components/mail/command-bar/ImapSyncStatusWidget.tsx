@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { RefreshCw, Server } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useConnectionStatus } from '@/hooks/useEmailsQuery';
+import { isLive, liveUpdatesLabel } from '@/lib/liveUpdates';
 import { cn } from '@/lib/utils';
 import { useSyncManager } from '@/hooks/useSyncManager';
 
@@ -23,7 +24,6 @@ export function ImapSyncStatusWidget() {
 
   const activeSyncing = isSyncing || isLoadingFolder;
   const isConnected = connStatus?.connected ?? true;
-  const isIdling = connStatus?.idling ?? false;
 
   return (
     <div className="fixed bottom-2 right-12 z-30 select-none text-xs">
@@ -69,7 +69,7 @@ export function ImapSyncStatusWidget() {
               <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             </span>
             <span className="font-medium text-[0.6875rem]">
-              {isBlocked ? `Synced (${formattedCooldown})` : !isConnected ? 'Disconnected' : isIdling ? 'IMAP Idle (Live)' : 'Connected'}
+              {isBlocked ? `Synced (${formattedCooldown})` : !isConnected ? 'Disconnected' : isLive(connStatus) ? 'Live' : 'Connected'}
             </span>
           </>
         )}
@@ -87,7 +87,7 @@ export function ImapSyncStatusWidget() {
           </div>
           <div className="font-mono text-[0.625rem] space-y-1 text-neutral-500 dark:text-neutral-400">
             <div>✓ Socket state: {isConnected ? 'OPEN (TLS 1.3)' : 'CLOSED'}</div>
-            <div>✓ IDLE state: {isIdling ? 'RUNNING (Push Events)' : 'INACTIVE'}</div>
+            <div>✓ {connStatus ? liveUpdatesLabel(connStatus) : 'Checking…'}</div>
             <div>✓ Active Mailbox: {connStatus?.currentMailbox || selectedFolderId || 'INBOX'}</div>
             <div className="text-emerald-500">✓ Authentication: Valid JWT Session</div>
             <div className="text-accent-fg">✓ Multi-Engine TTL Cache: Active</div>

@@ -39,7 +39,7 @@ export function buildDiagnosticsReport({ connection, capabilities, jobs }: Diagn
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     },
     connection: connection
-      ? { connected: connection.connected, idling: connection.idling ?? null, mailbox: connection.currentMailbox ?? null }
+      ? { connected: connection.connected, idling: connection.idling ?? null, inboxEverySeconds: connection.inboxEverySeconds ?? null, mailbox: connection.currentMailbox ?? null }
       : 'unavailable',
     capabilities: capabilities ? capabilityNames(capabilities) : 'unavailable',
     recentJobs: (jobs ?? []).map((j) => ({ type: j.type, status: j.status, error: j.error, createdAt: j.createdAt })),
