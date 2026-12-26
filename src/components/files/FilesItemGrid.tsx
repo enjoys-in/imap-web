@@ -40,7 +40,7 @@ export function FilesItemGrid({
         return <Archive className="w-8 h-8 text-amber-500" />;
       case 'doc':
       default:
-        return <FileCode className="w-8 h-8 text-[#0078d4]" />;
+        return <FileCode className="w-8 h-8 text-accent-fg" />;
     }
   };
 
@@ -59,7 +59,7 @@ export function FilesItemGrid({
         <div
           key={file.id}
           onClick={() => onPreview(file)}
-          className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:border-[#0078d4] dark:hover:border-[#0078d4] hover:shadow-sm transition-all group cursor-pointer flex flex-col justify-between"
+          className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-elevated hover:border-accent dark:hover:border-accent hover:shadow-sm transition-all group cursor-pointer flex flex-col justify-between"
         >
           {/* Top thumbnail & actions */}
           <div className="flex items-start justify-between mb-3">
@@ -75,7 +75,7 @@ export function FilesItemGrid({
                   e.stopPropagation();
                   onToggleStar(file.id);
                 }}
-                className="p-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-amber-500 transition-colors"
+                className="p-1 rounded hover:bg-neutral-100 dark:hover:bg-hover text-neutral-400 hover:text-amber-500 transition-colors"
               >
                 <Star className={cn('w-3.5 h-3.5', file.isStarred && 'text-amber-500 fill-amber-500 opacity-100')} />
               </button>
@@ -86,7 +86,7 @@ export function FilesItemGrid({
                   e.stopPropagation();
                   onDelete(file.id);
                 }}
-                className="p-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400 hover:text-rose-500 transition-colors"
+                className="p-1 rounded hover:bg-neutral-100 dark:hover:bg-hover text-neutral-400 hover:text-rose-500 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -95,18 +95,18 @@ export function FilesItemGrid({
 
           {/* Details */}
           <div>
-            <h4 className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 truncate group-hover:text-[#0078d4] transition-colors">
+            <h4 className="font-semibold text-xs text-neutral-900 dark:text-neutral-100 truncate group-hover:text-accent-fg transition-colors">
               {file.name}
             </h4>
 
             {file.isEmailAttachment && (
-              <div className="flex items-center gap-1 text-[10px] text-blue-600 dark:text-blue-400 mt-1 truncate">
+              <div className="flex items-center gap-1 text-[0.625rem] text-blue-600 dark:text-blue-400 mt-1 truncate">
                 <Mail className="w-3 h-3 shrink-0" />
                 <span className="truncate">{file.emailSubject || 'Email attachment'}</span>
               </div>
             )}
 
-            <div className="flex items-center justify-between text-[11px] text-neutral-400 mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800/80">
+            <div className="flex items-center justify-between text-[0.6875rem] text-neutral-400 mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-800/80">
               <span>{file.size}</span>
               <span>{file.updatedAt}</span>
             </div>

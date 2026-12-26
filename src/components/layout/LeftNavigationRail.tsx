@@ -45,7 +45,7 @@ export function LeftNavigationRail() {
   }, [pathname]);
 
   return (
-    <aside data-ui="rail" className="hidden md:flex w-12 bg-neutral-100 dark:bg-[#181818] border-r border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors">
+    <aside data-ui="rail" className="hidden md:flex w-12 bg-neutral-100 dark:bg-surface border-r border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors">
       <div className="flex-1 flex flex-col items-center gap-1.5 w-full">
         {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => {
           const translatedLabel = (t.nav as Record<string, string>)[id] || label;
@@ -61,12 +61,12 @@ export function LeftNavigationRail() {
               className={cn(
                 'w-9 h-9 flex items-center justify-center rounded transition-colors relative group cursor-pointer',
                 isActive
-                  ? 'text-[#0078d4] bg-neutral-200 dark:bg-neutral-800/80 shadow-xs'
-                  : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800/60'
+                  ? 'text-accent-fg bg-neutral-200 dark:bg-neutral-800/80 shadow-xs'
+                  : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-hover'
               )}
             >
               {isActive && (
-                <span data-ui="active-bar" className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[#0078d4] rounded-r" />
+                <span data-ui="active-bar" className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-accent rounded-r" />
               )}
               <Icon className="w-4 h-4" />
             </Link>
@@ -81,7 +81,7 @@ export function LeftNavigationRail() {
           className={cn(
             'w-9 h-9 flex items-center justify-center rounded transition-colors cursor-pointer',
             pathname.startsWith('/settings')
-              ? 'text-[#0078d4] bg-neutral-200 dark:bg-neutral-800 shadow-xs'
+              ? 'text-accent-fg bg-neutral-200 dark:bg-neutral-800 shadow-xs'
               : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-white'
           )}
         >

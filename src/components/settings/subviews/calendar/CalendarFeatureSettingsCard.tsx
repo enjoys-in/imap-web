@@ -74,7 +74,7 @@ export function CalendarFeatureSettingsCard({ calendar, onConfigureSmtp }: Calen
             type="button"
             onClick={() => void handleSave()}
             disabled={!isDirty || pending || !name.trim()}
-            className="h-8 px-3 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-8 px-3 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{pending ? 'Saving…' : 'Save'}</span>
@@ -108,7 +108,7 @@ export function CalendarFeatureSettingsCard({ calendar, onConfigureSmtp }: Calen
       </SettingsField>
       <CalendarSmtpStatus calendar={calendar} onConfigure={onConfigureSmtp} />
       {error && (
-        <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
+        <p role="alert" className="text-[0.6875rem] text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

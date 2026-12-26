@@ -1,0 +1,161 @@
+@theme inline {
+  --color-canvas: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hover: var(--bg-hover);
+  --color-active: var(--bg-active);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-text);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-header-fg: var(--header-text);
+}
+
+@theme {
+  --background-color-white: #ffffff;
+  --background-color-neutral-50: var(--bg-surface);
+  --background-color-neutral-100: var(--bg-elevated);
+  --background-color-neutral-200: var(--bg-hover);
+  --background-color-neutral-300: var(--border-strong);
+  --background-color-neutral-400: var(--text-muted);
+  --background-color-neutral-600: var(--text-muted);
+  --background-color-neutral-700: #404040;
+  --background-color-neutral-800: #262626;
+  --background-color-neutral-850: #1f1f1f;
+  --background-color-neutral-900: #171717;
+  --text-color-neutral-300: #d4d4d4;
+  --text-color-neutral-400: var(--text-muted);
+  --text-color-neutral-500: var(--text-muted);
+  --text-color-neutral-600: var(--text-secondary);
+  --text-color-neutral-700: var(--text-secondary);
+  --text-color-neutral-800: var(--text-primary);
+  --text-color-neutral-900: var(--text-primary);
+  --text-color-neutral-200: #e5e5e5;
+  --text-color-neutral-100: #f5f5f5;
+  --border-color-neutral-100: var(--border-subtle);
+  --border-color-neutral-200: var(--border-subtle);
+  --border-color-neutral-300: var(--border-strong);
+  --border-color-neutral-400: var(--border-strong);
+  --border-color-neutral-600: var(--border-strong);
+  --border-color-neutral-700: var(--border-strong);
+  --border-color-neutral-800: var(--border-subtle);
+  --border-color-neutral-850: var(--border-subtle);
+  --border-color-neutral-900: var(--border-subtle);
+}
+
+html:not(.dark) {
+  --background-color-white: var(--bg-base);
+  --background-color-neutral-100: color-mix(in srgb, var(--bg-hover) 62%, var(--bg-base));
+}
+
+html.dark {
+  --background-color-neutral-100: #f5f5f5;
+  --background-color-neutral-200: #e5e5e5;
+  --background-color-neutral-600: color-mix(in srgb, var(--text-primary) 26%, var(--bg-elevated));
+  --background-color-neutral-700: color-mix(in srgb, var(--text-primary) 13%, var(--bg-elevated));
+  --background-color-neutral-800: var(--bg-elevated);
+  --background-color-neutral-850: var(--bg-surface);
+  --background-color-neutral-900: var(--bg-base);
+  --text-color-neutral-100: var(--text-primary);
+  --text-color-neutral-200: color-mix(in srgb, var(--text-primary) 60%, var(--text-secondary));
+  --text-color-neutral-300: var(--text-secondary);
+  --text-color-neutral-600: var(--text-muted);
+  --text-color-neutral-700: var(--text-muted);
+  --text-color-neutral-800: var(--text-secondary);
+  --text-color-neutral-900: var(--text-primary);
+}
+
+html:not(.dark) .always-dark {
+  --text-color-neutral-300: #d4d4d4;
+  --text-color-neutral-400: #a3a3a3;
+  --text-color-neutral-500: #a3a3a3;
+  --border-color-neutral-600: #525252;
+  --border-color-neutral-700: #404040;
+  --border-color-neutral-800: #262626;
+}
+
+.dark .bg-white:not([class*='dark:bg-']),
+.dark .dark\:bg-white,
+.dark .dark\:bg-neutral-100 {
+  --text-color-neutral-600: #525252;
+  --text-color-neutral-700: #404040;
+  --text-color-neutral-800: #262626;
+  --text-color-neutral-900: #171717;
+}
+
+.bg-accent.text-white,
+.bg-accent .text-white {
+  color: var(--accent-contrast);
+}
+
+.dark .dark\:text-blue-300,
+.dark .dark\:text-blue-400 {
+  color: var(--link-color);
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])),
+textarea,
+select,
+[contenteditable='true'] {
+  color: var(--text-primary);
+  caret-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+select option,
+select optgroup {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+input:where([type='checkbox'], [type='radio'], [type='range']) {
+  accent-color: var(--accent);
+}
+
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary);
+  box-shadow: 0 0 0 1000px var(--bg-elevated) inset;
+}
+
+[data-ui='header'] [data-ui='search'] {
+  color: var(--header-text);
+  background-color: color-mix(in srgb, var(--header-text) 10%, transparent);
+  border-color: color-mix(in srgb, var(--header-text) 16%, transparent);
+}
+[data-ui='header'] [data-ui='search']::placeholder {
+  color: color-mix(in srgb, var(--header-text) 72%, transparent);
+}
+[data-ui='header'] [data-ui='search']:hover {
+  background-color: color-mix(in srgb, var(--header-text) 15%, transparent);
+}
+[data-ui='header'] [data-ui='search']:focus {
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+  border-color: var(--accent);
+}
+[data-ui='header'] [data-ui='search']:focus::placeholder {
+  color: var(--text-muted);
+}
+
+[data-active='true'] {
+  --text-color-neutral-400: var(--text-secondary);
+  --text-color-neutral-500: var(--text-secondary);
+}
+
+html {
+  --font-sans: var(--font-user, var(--font-ui));
+  font-family: var(--font-sans);
+}

@@ -27,7 +27,7 @@ export function ReadingPaneMoreMenu({ items }: { items: MoreMenuItem[] }) {
         onClick={() => setIsOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded transition-colors cursor-pointer"
+        className="p-1.5 hover:bg-neutral-100 dark:hover:bg-hover rounded transition-colors cursor-pointer"
         title="More actions"
       >
         <MoreHorizontal className="w-4 h-4" />
@@ -35,7 +35,7 @@ export function ReadingPaneMoreMenu({ items }: { items: MoreMenuItem[] }) {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setIsOpen(false)} />
-          <div role="menu" className="absolute right-0 top-full mt-1 w-60 bg-white dark:bg-[#252525] border border-neutral-200 dark:border-[#383838] rounded-md shadow-2xl py-1 z-40 text-xs">
+          <div role="menu" className="absolute right-0 top-full mt-1 w-60 bg-white dark:bg-elevated border border-neutral-200 dark:border-line-strong rounded-md shadow-2xl py-1 z-40 text-xs">
             {visible.map(({ id, label, icon: Icon, onSelect, tone, divider }) => (
               <React.Fragment key={id}>
                 {divider && <div className="my-1 border-t border-neutral-200 dark:border-neutral-700" />}
@@ -50,7 +50,7 @@ export function ReadingPaneMoreMenu({ items }: { items: MoreMenuItem[] }) {
                     'w-full px-3 py-1.5 text-left flex items-center gap-2 cursor-pointer',
                     tone === 'danger'
                       ? 'text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40'
-                      : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-[#333333]'
+                      : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover'
                   )}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />

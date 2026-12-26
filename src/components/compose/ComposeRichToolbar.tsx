@@ -61,7 +61,7 @@ interface ComposeRichToolbarProps {
 }
 
 const selectClass =
-  'h-6 px-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 font-medium shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+  'h-6 px-1 text-[0.6875rem] rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-surface text-neutral-800 dark:text-neutral-200 font-medium shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 export function ComposeRichToolbar({
   editor,
@@ -91,7 +91,7 @@ export function ComposeRichToolbar({
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="h-9 border-b border-neutral-200 dark:border-neutral-800 px-2 flex items-center gap-0.5 select-none bg-neutral-100/90 dark:bg-[#202020] text-xs overflow-x-auto scrollbar-none shrink-0 transition-colors"
+      className="h-9 border-b border-neutral-200 dark:border-neutral-800 px-2 flex items-center gap-0.5 select-none bg-neutral-100/90 dark:bg-elevated text-xs overflow-x-auto scrollbar-none shrink-0 transition-colors"
     >
       {btn('undo', 'Undo (Ctrl+Z)', Undo2)}
       {btn('redo', 'Redo (Ctrl+Y)', Undo2, { iconClass: '-scale-x-100' })}
@@ -144,13 +144,13 @@ export function ComposeRichToolbar({
       <ToolbarDivider />
 
       {btn('quote', 'Quote', Quote)}
-      {btn('insertUnorderedList', 'Bulleted list', List, { active: on('insertUnorderedList'), iconClass: 'text-blue-400' })}
-      {btn('insertOrderedList', 'Numbered list', ListOrdered, { active: on('insertOrderedList'), iconClass: 'text-blue-400' })}
+      {btn('insertUnorderedList', 'Bulleted list', List, { active: on('insertUnorderedList'), iconClass: 'text-accent-fg' })}
+      {btn('insertOrderedList', 'Numbered list', ListOrdered, { active: on('insertOrderedList'), iconClass: 'text-accent-fg' })}
       {btn('outdent', 'Decrease indent', Outdent)}
       {btn('indent', 'Increase indent', Indent)}
       <AlignMenu editor={editor} align={format?.align} disabled={plainText} />
       <LineSpacingMenu editor={editor} disabled={plainText} />
-      {SCRIPTS.map(({ command, title, Icon }) => btn(command, title, Icon, { active: on(command), disabled: plainText, iconClass: 'text-blue-400' }))}
+      {SCRIPTS.map(({ command, title, Icon }) => btn(command, title, Icon, { active: on(command), disabled: plainText, iconClass: 'text-accent-fg' }))}
       <ToolbarButton title={spellcheck ? 'Spell check as you type: on' : 'Spell check as you type: off'} active={spellcheck} onClick={onToggleSpellcheck}>
         <SpellCheck className="w-3.5 h-3.5" />
       </ToolbarButton>

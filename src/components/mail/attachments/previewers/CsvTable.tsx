@@ -21,7 +21,7 @@ export function CsvTable({ text, tab }: { text: string; tab: boolean }) {
   const cells = (row: string[]) => Array.from({ length: width }, (_, i) => row[i] ?? '');
 
   return (
-    <div className="w-full h-full overflow-auto bg-white dark:bg-[#1b1b1b] text-neutral-900 dark:text-neutral-100">
+    <div className="w-full h-full overflow-auto bg-white dark:bg-surface text-neutral-900 dark:text-neutral-100">
       <table className="min-w-full text-xs border-collapse font-mono">
         <thead className="sticky top-0 bg-neutral-100 dark:bg-neutral-800">
           <tr>

@@ -127,10 +127,10 @@ export function SandboxedEmailBody({
   }, [srcDoc]);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white dark:bg-[#1f1f1f] p-2 relative group select-text transition-colors">
+    <div className="flex-1 overflow-y-auto bg-white dark:bg-canvas p-2 relative group select-text transition-colors">
       <button
         onClick={() => setInvertLight((v) => !v)}
-        className="absolute top-3 right-4 z-10 px-2 py-1 text-[11px] bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300 dark:bg-[#292929] dark:hover:bg-[#383838] dark:text-neutral-300 dark:border-neutral-700 rounded border shadow-xs flex items-center gap-1 transition-opacity opacity-70 hover:opacity-100 cursor-pointer select-none"
+        className="absolute top-3 right-4 z-10 px-2 py-1 text-[0.6875rem] bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300 dark:bg-elevated dark:hover:bg-hover dark:text-neutral-300 dark:border-neutral-700 rounded border shadow-xs flex items-center gap-1 transition-opacity opacity-70 hover:opacity-100 cursor-pointer select-none"
         title={isDark ? 'View on light background' : 'View on dark background'}
       >
         {isDark ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
@@ -142,7 +142,7 @@ export function SandboxedEmailBody({
         title="Email content"
         srcDoc={srcDoc}
         sandbox="allow-popups allow-popups-to-escape-sandbox"
-        className="w-full border-0 min-h-[260px] bg-white dark:bg-[#1f1f1f] transition-colors"
+        className="w-full border-0 min-h-[260px] bg-white dark:bg-canvas transition-colors"
       />
     </div>
   );

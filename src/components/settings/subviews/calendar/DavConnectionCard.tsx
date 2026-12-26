@@ -37,7 +37,7 @@ export function DavConnectionCard() {
       {isLoading ? (
         <div className="h-24 rounded bg-neutral-100 dark:bg-neutral-800/60 animate-pulse" aria-busy="true" />
       ) : isError || !data ? (
-        <p className="text-[11px] text-red-600 dark:text-red-400">The calendar server could not be reached.</p>
+        <p className="text-[0.6875rem] text-red-600 dark:text-red-400">The calendar server could not be reached.</p>
       ) : (
         <>
           <SettingsField label="Server" description="Most apps find the rest from this address." stacked>
@@ -56,7 +56,7 @@ export function DavConnectionCard() {
             {CLIENT_STEPS.map((client) => (
               <details key={client.name} className="group">
                 <summary className="cursor-pointer font-semibold text-neutral-800 dark:text-neutral-200">{client.name}</summary>
-                <p className="mt-1 pl-3 text-[11px] text-neutral-500 leading-relaxed">{client.steps}</p>
+                <p className="mt-1 pl-3 text-[0.6875rem] text-neutral-500 leading-relaxed">{client.steps}</p>
               </details>
             ))}
           </div>

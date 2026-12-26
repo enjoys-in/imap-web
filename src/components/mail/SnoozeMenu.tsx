@@ -36,7 +36,7 @@ export function SnoozeMenu({ email, trigger }: SnoozeMenuProps) {
         {trigger || (
           <button
             type="button"
-            className="h-7 px-2 rounded flex items-center gap-1.5 transition-colors text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800 cursor-pointer"
+            className="h-7 px-2 rounded flex items-center gap-1.5 transition-colors text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-hover cursor-pointer"
             title="Snooze / Remind me later"
           >
             <Clock className="w-3.5 h-3.5 text-amber-500" />
@@ -46,8 +46,8 @@ export function SnoozeMenu({ email, trigger }: SnoozeMenuProps) {
       </div>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-64 bg-white dark:bg-[#222222] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50">
-          <div className="px-3 py-1.5 font-semibold text-[11px] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
+        <div className="absolute right-0 top-full mt-1 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50">
+          <div className="px-3 py-1.5 font-semibold text-[0.6875rem] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
             Snooze until...
           </div>
           <SnoozeOptions onPick={pick} />

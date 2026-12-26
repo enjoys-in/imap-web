@@ -56,7 +56,7 @@ export function NewslettersView() {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+      <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
         {senders.length} senders · from mail synced to this device
       </p>
       {senders.map((sender) => (

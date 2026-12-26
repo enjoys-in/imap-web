@@ -65,18 +65,18 @@ export function SenderListCard({
             <span>{addLabel}</span>
           </button>
         </div>
-        {error && <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="text-[0.6875rem] text-red-600 dark:text-red-400">{error}</p>}
       </div>
 
       {entries.length === 0 ? (
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">The list is empty.</p>
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">The list is empty.</p>
       ) : (
         <ul className="max-h-48 overflow-y-auto divide-y divide-neutral-200 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded">
           {entries.map((entry) => (
-            <li key={entry} className="px-2 py-1.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-[#222222]">
+            <li key={entry} className="px-2 py-1.5 flex items-center justify-between hover:bg-neutral-50 dark:hover:bg-hover">
               <span
                 className={cn(
-                  'font-mono text-[11px]',
+                  'font-mono text-[0.6875rem]',
                   tone === 'danger' ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
                 )}
               >

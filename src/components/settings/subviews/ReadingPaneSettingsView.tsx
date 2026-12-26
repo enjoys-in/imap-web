@@ -67,7 +67,7 @@ export function ReadingPaneSettingsView() {
 
   return (
     <form onSubmit={handleSaveAll} className="space-y-6 max-w-4xl text-neutral-800 dark:text-neutral-100">
-      <div className="pb-3 border-b border-neutral-200 dark:border-[#2b2b2b] flex items-center justify-between">
+      <div className="pb-3 border-b border-neutral-200 dark:border-line flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">Reading Pane</h2>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -76,7 +76,7 @@ export function ReadingPaneSettingsView() {
         </div>
         <button
           type="submit"
-          className="h-8 px-4 bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+          className="h-8 px-4 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
         >
           <Check className="w-3.5 h-3.5" />
           <span>Save Changes</span>
@@ -96,7 +96,7 @@ export function ReadingPaneSettingsView() {
                 setShowDeletedItems(e.target.checked);
                 updateSettings({ showDeletedItems: e.target.checked });
               }}
-              className="accent-[#0078d4] w-4 h-4 rounded"
+              className="accent-accent w-4 h-4 rounded"
             />
             <span className="font-medium">Show deleted items</span>
           </label>
@@ -115,7 +115,7 @@ export function ReadingPaneSettingsView() {
         <div className="space-y-3 pt-2">
           <div>
             <h3 className="text-xs font-bold text-neutral-900 dark:text-white">How do you want your messages to be ordered?</h3>
-            <p className="text-[11px] text-neutral-500 mt-0.5">
+            <p className="text-[0.6875rem] text-neutral-500 mt-0.5">
               This setting is not available when &quot;Show only selected message&quot; is chosen for the reading pane
             </p>
           </div>
@@ -144,7 +144,7 @@ export function ReadingPaneSettingsView() {
                     setAfterMoveOrDelete(item.id);
                     updateSettings({ afterMoveOrDelete: item.id });
                   }}
-                  className="accent-[#0078d4] w-4 h-4 cursor-pointer"
+                  className="accent-accent w-4 h-4 cursor-pointer"
                 />
                 <span>{item.label}</span>
               </label>

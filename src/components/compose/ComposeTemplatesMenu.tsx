@@ -94,11 +94,11 @@ export function ComposeTemplatesMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-80 bg-white dark:bg-[#222222] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
+        <div className="absolute left-0 top-full mt-1 w-80 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
           <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="font-bold text-neutral-900 dark:text-neutral-100 text-[11px] uppercase tracking-wider">
+              <span className="font-bold text-neutral-900 dark:text-neutral-100 text-[0.6875rem] uppercase tracking-wider">
                 Email Templates
               </span>
             </div>
@@ -108,7 +108,7 @@ export function ComposeTemplatesMenu() {
                 onClick={() => setIsSavingCustom(true)}
                 disabled={!bodyText}
                 title={bodyText ? 'Save current message as template' : 'Type message first to save'}
-                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-40"
+                className="text-[0.6875rem] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-40"
               >
                 <Plus className="w-3 h-3" />
                 <span>Save Draft as Template</span>
@@ -149,7 +149,7 @@ export function ComposeTemplatesMenu() {
                 <button
                   type="button"
                   onClick={() => setIsSavingCustom(false)}
-                  className="px-2.5 py-1 rounded text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                  className="px-2.5 py-1 rounded text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -175,12 +175,12 @@ export function ComposeTemplatesMenu() {
                         {tmpl.name}
                       </span>
                       {tmpl.isCustom && (
-                        <span className="text-[9px] px-1 py-0.2 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-medium">
+                        <span className="text-[0.5625rem] px-1 py-0.2 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-medium">
                           Custom
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1 mt-0.5">
+                    <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 line-clamp-1 mt-0.5">
                       {tmpl.description}
                     </p>
                   </div>

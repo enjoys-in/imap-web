@@ -147,17 +147,17 @@ export function ScheduleMiniCanvas({
     <div
       ref={containerRef}
       className={cn(
-        'border-t md:border-t-0 md:border-l border-neutral-800 bg-[#181818] flex flex-col shrink-0 transition-all duration-200 select-none',
+        'border-t md:border-t-0 md:border-l border-line bg-surface flex flex-col shrink-0 transition-all duration-200 select-none',
         expanded ? 'w-full md:w-[480px] lg:w-[520px]' : 'w-full md:w-[330px] lg:w-[360px]'
       )}
     >
       {/* Top Header of Right Column */}
-      <div className="h-10 px-3.5 border-b border-neutral-800 flex items-center justify-between shrink-0 select-none bg-[#181818]">
+      <div className="h-10 px-3.5 border-b border-line flex items-center justify-between shrink-0 select-none bg-surface">
         <div className="flex items-center gap-1.5 text-neutral-400">
           <button
             type="button"
             onClick={() => shiftDay(-1)}
-            className="p-1 rounded hover:bg-neutral-800 hover:text-white cursor-pointer"
+            className="p-1 rounded hover:bg-hover hover:text-fg cursor-pointer"
             title="Previous day"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export function ScheduleMiniCanvas({
           <button
             type="button"
             onClick={() => shiftDay(1)}
-            className="p-1 rounded hover:bg-neutral-800 hover:text-white cursor-pointer"
+            className="p-1 rounded hover:bg-hover hover:text-fg cursor-pointer"
             title="Next day"
           >
             <ChevronRight className="w-3.5 h-3.5" />
@@ -190,7 +190,7 @@ export function ScheduleMiniCanvas({
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
               title="Click to pick date"
             />
-            <div className="flex items-center gap-1 text-xs text-neutral-200 hover:text-white font-normal p-1 rounded hover:bg-neutral-800/80 cursor-pointer">
+            <div className="flex items-center gap-1 text-xs text-fg-secondary hover:text-fg font-normal p-1 rounded hover:bg-hover cursor-pointer">
               <span>{headerDateStr}</span>
               <ChevronDown className="w-3 h-3 text-neutral-400" />
             </div>
@@ -200,7 +200,7 @@ export function ScheduleMiniCanvas({
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="text-neutral-400 hover:text-white cursor-pointer p-1 rounded hover:bg-neutral-800"
+          className="text-neutral-400 hover:text-fg cursor-pointer p-1 rounded hover:bg-hover"
           title={expanded ? 'Collapse scheduler' : 'Expand scheduler'}
         >
           {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -218,17 +218,17 @@ export function ScheduleMiniCanvas({
             <div
               key={hourLabel}
               onClick={(e) => handleSlotClick(e, hourIdx)}
-              className="h-11 flex relative hover:bg-neutral-800/20 cursor-pointer group transition-colors"
+              className="h-11 flex relative hover:bg-hover cursor-pointer group transition-colors"
             >
               {/* Hour Label */}
-              <div className="w-14 shrink-0 text-left pl-3.5 pt-0.5 text-[11px] text-neutral-400 font-normal select-none">
+              <div className="w-14 shrink-0 text-left pl-3.5 pt-0.5 text-[0.6875rem] text-neutral-400 font-normal select-none">
                 {hourLabel}
               </div>
 
               {/* Hour Slot Grid Area */}
-              <div className="flex-1 border-l border-neutral-800 relative">
+              <div className="flex-1 border-l border-line relative">
                 {/* Half hour dashed divider line */}
-                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-800/60 pointer-events-none" />
+                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-line pointer-events-none" />
               </div>
             </div>
           ))}
@@ -237,7 +237,7 @@ export function ScheduleMiniCanvas({
           <div
             onMouseDown={handleBlockDrag}
             className={cn(
-              'absolute left-14 right-2 z-20 rounded-xs bg-[#ea5252] hover:bg-[#ee5d5d] shadow-md cursor-move flex items-center px-2 select-none transition-all',
+              'absolute left-14 right-2 z-20 rounded-xs bg-[#c42b1c] hover:bg-[#d13438] shadow-md cursor-move flex items-center px-2 select-none transition-all',
               pulse && 'ring-2 ring-white ring-offset-2 ring-offset-neutral-900 scale-[1.02] shadow-2xl'
             )}
             style={{
@@ -248,19 +248,19 @@ export function ScheduleMiniCanvas({
             {/* Handle 1: Bottom-left dot for duration */}
             <div
               onMouseDown={handleDurationResize}
-              className="absolute -bottom-1 left-2.5 w-2 h-2 rounded-full bg-white border border-neutral-900 shadow-sm cursor-ns-resize hover:scale-125 transition-transform z-30"
+              className="absolute -bottom-1 left-2.5 w-2 h-2 rounded-full bg-white border border-line shadow-sm cursor-ns-resize hover:scale-125 transition-transform z-30"
               title="Drag duration"
             />
 
             {/* Event Time Text */}
-            <span className="text-[11px] font-semibold text-white tracking-tight truncate pointer-events-none">
+            <span className="text-[0.6875rem] font-semibold text-white tracking-tight truncate pointer-events-none">
               {eventBlockText}
             </span>
 
             {/* Handle 2: Top-right dot for start time */}
             <div
               onMouseDown={handleStartResize}
-              className="absolute -top-1 right-2.5 w-2 h-2 rounded-full bg-white border border-neutral-900 shadow-sm cursor-ns-resize hover:scale-125 transition-transform z-30"
+              className="absolute -top-1 right-2.5 w-2 h-2 rounded-full bg-white border border-line shadow-sm cursor-ns-resize hover:scale-125 transition-transform z-30"
               title="Drag start time"
             />
           </div>

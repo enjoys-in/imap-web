@@ -44,18 +44,18 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#1f1f1f] rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col max-h-[85vh]"
+        className="w-full max-w-2xl bg-white dark:bg-canvas rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col max-h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-4 sm:p-5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-accent/10 dark:bg-accent/20 border border-accent/40 dark:border-accent/40 flex items-center justify-center text-accent-fg dark:text-accent-fg shrink-0">
               <Keyboard className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h3 id="shortcuts-title" className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                 <span>Keyboard Shortcuts</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 font-semibold">
+                <span className="text-[0.625rem] px-1.5 py-0.5 rounded-full bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg font-semibold">
                   {getShortcutPreset(preset).label}
                   {customCount > 0 && ` · ${customCount} custom`}
                 </span>
@@ -70,7 +70,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
             <Link
               href={SETTINGS_HREF}
               onClick={onClose}
-              className="h-7 px-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1.5"
+              className="h-7 px-2 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-1.5"
             >
               <Settings2 className="w-3.5 h-3.5" />
               <span>Customize</span>
@@ -79,7 +79,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-7 h-7 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -92,7 +92,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
             if (actions.length === 0) return null;
             return (
               <section key={group.id} className="space-y-2.5">
-                <h4 className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">{group.label}</h4>
+                <h4 className="text-[0.6875rem] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">{group.label}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {actions.map((action) => (
                     <ShortcutRow key={action.id} label={action.label} bindings={bindings[action.id]} />
@@ -102,7 +102,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
             );
           })}
           <section className="space-y-2.5">
-            <h4 className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">Always on</h4>
+            <h4 className="text-[0.6875rem] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">Always on</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {FIXED_SHORTCUTS.map((s) => (
                 <ShortcutRow key={s.label} label={s.label} bindings={[s.binding]} />
@@ -111,7 +111,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
           </section>
         </div>
 
-        <div className="p-3 bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-100 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-400 flex items-center justify-center gap-1.5">
+        <div className="p-3 bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-100 dark:border-neutral-800 text-[0.6875rem] text-neutral-500 dark:text-neutral-400 flex items-center justify-center gap-1.5">
           {helpKeys.length > 0 ? (
             <>
               <span>Press</span>

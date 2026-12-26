@@ -22,7 +22,7 @@ function SwipePreview({ direction, action }: { direction: 'left' | 'right'; acti
       </div>
       <div
         className={cn(
-          'absolute inset-y-0 w-2/3 bg-white dark:bg-[#202020] flex items-center gap-2 px-3 shadow-md',
+          'absolute inset-y-0 w-2/3 bg-white dark:bg-elevated flex items-center gap-2 px-3 shadow-md',
           direction === 'right' ? 'right-0' : 'left-0'
         )}
       >

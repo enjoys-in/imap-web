@@ -24,13 +24,13 @@ export function MailQueuesModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 text-xs">
-      <div className="w-full max-w-lg bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden">
+      <div className="w-full max-w-lg bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden">
         <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => openModal('scheduled')}
-              className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer ${activeTab === 'scheduled' ? 'bg-[#0078d4] text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
+              className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer ${activeTab === 'scheduled' ? 'bg-accent text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover'}`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Scheduled ({items.filter((i) => i.status === 'scheduled').length})</span>
@@ -38,7 +38,7 @@ export function MailQueuesModal() {
             <button
               type="button"
               onClick={() => openModal('outbox')}
-              className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer ${activeTab === 'outbox' ? 'bg-[#0078d4] text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'}`}
+              className={`px-3 py-1 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer ${activeTab === 'outbox' ? 'bg-accent text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover'}`}
             >
               <CloudOff className="w-3.5 h-3.5" />
               <span>Offline Outbox ({items.filter((i) => i.status === 'outbox').length})</span>
@@ -56,20 +56,20 @@ export function MailQueuesModal() {
             </p>
           ) : (
             list.map((item) => (
-              <div key={item.id} className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#1a1a1a] space-y-2">
+              <div key={item.id} className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-surface space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-semibold text-neutral-900 dark:text-white truncate">{item.subject || '(No subject)'}</div>
-                    <div className="text-[11px] text-neutral-500 truncate">To: {item.to}</div>
+                    <div className="text-[0.6875rem] text-neutral-500 truncate">To: {item.to}</div>
                     {item.scheduledFor && (
-                      <div className="text-[10px] text-blue-500 mt-0.5">
+                      <div className="text-[0.625rem] text-accent-fg mt-0.5">
                         Scheduled: {format(new Date(item.scheduledFor), 'EEE, MMM d h:mm a')}
                       </div>
                     )}
-                    {item.lastError && <div className="text-[10px] text-red-500 mt-0.5">Error: {item.lastError}</div>}
+                    {item.lastError && <div className="text-[0.625rem] text-red-500 mt-0.5">Error: {item.lastError}</div>}
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button type="button" onClick={() => void dispatchQueuedMail(item)} title="Send now" className="px-2 py-1 rounded bg-[#0078d4] text-white flex items-center gap-1 cursor-pointer">
+                    <button type="button" onClick={() => void dispatchQueuedMail(item)} title="Send now" className="px-2 py-1 rounded bg-accent text-white flex items-center gap-1 cursor-pointer">
                       <Send className="w-3 h-3" /><span>Send</span>
                     </button>
                     {activeTab === 'scheduled' && (
@@ -84,14 +84,14 @@ export function MailQueuesModal() {
                 </div>
                 {editingId === item.id && (
                   <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-neutral-800">
-                    <input type="datetime-local" value={newTime} onChange={(e) => setNewTime(e.target.value)} className="h-7 px-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#252525] text-[11px] flex-1" />
+                    <input type="datetime-local" value={newTime} onChange={(e) => setNewTime(e.target.value)} className="h-7 px-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-[0.6875rem] flex-1" />
                     <button
                       type="button"
                       onClick={() => {
                         if (newTime) rescheduleMail(item.id, new Date(newTime).toISOString());
                         setEditingId(null);
                       }}
-                      className="px-2.5 h-7 rounded bg-[#0078d4] text-white text-[11px] font-semibold cursor-pointer"
+                      className="px-2.5 h-7 rounded bg-accent text-white text-[0.6875rem] font-semibold cursor-pointer"
                     >
                       Save
                     </button>

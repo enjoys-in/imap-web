@@ -50,7 +50,7 @@ export function AccentColorPicker() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Accent Color
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Applies globally to buttons, active selections, links, badges, and focus rings — or pick any custom hex color.
         </p>
       </div>
@@ -78,7 +78,7 @@ export function AccentColorPicker() {
               >
                 {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
               </span>
-              <span className="text-neutral-700 dark:text-neutral-300 font-medium text-[11px]">
+              <span className="text-neutral-700 dark:text-neutral-300 font-medium text-[0.6875rem]">
                 {color.label}
               </span>
             </button>
@@ -86,7 +86,7 @@ export function AccentColorPicker() {
         })}
 
         {/* Custom Hex Picker */}
-        <div className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#222222]">
+        <div className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-elevated">
           <Pipette className="w-3 h-3 text-neutral-400 shrink-0" />
           <input
             type="color"
@@ -104,7 +104,7 @@ export function AccentColorPicker() {
             spellCheck={false}
             placeholder="#0078d4"
             aria-label="Custom accent hex code"
-            className="w-16 bg-transparent text-[11px] font-mono text-neutral-800 dark:text-neutral-200 focus:outline-none"
+            className="w-16 bg-transparent text-[0.6875rem] font-mono text-neutral-800 dark:text-neutral-200 focus:outline-none"
           />
         </div>
       </div>

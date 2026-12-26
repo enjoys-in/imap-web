@@ -36,7 +36,7 @@ export function RightAppsContacts() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search contacts..."
-            className="w-full h-7 pl-8 pr-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1f1f1f] text-xs focus:outline-none focus:border-[#0078d4]"
+            className="w-full h-7 pl-8 pr-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-canvas text-xs focus:outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -46,7 +46,7 @@ export function RightAppsContacts() {
         {filtered.map((contact) => (
           <div
             key={contact.id}
-            className="p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#202020] hover:border-[#0078d4] transition-colors shadow-2xs space-y-2"
+            className="p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-elevated hover:border-accent transition-colors shadow-2xs space-y-2"
           >
             <div className="flex items-center gap-2.5">
               <Avatar name={contact.name} size="md" />
@@ -55,7 +55,7 @@ export function RightAppsContacts() {
               </div>
             </div>
 
-            <div className="text-[11px] text-neutral-600 dark:text-neutral-400 space-y-1 pt-1 border-t border-neutral-100 dark:border-neutral-800">
+            <div className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 space-y-1 pt-1 border-t border-neutral-100 dark:border-neutral-800">
               <div className="flex items-center gap-1.5 truncate">
                 <Mail className="w-3 h-3 text-neutral-400 shrink-0" />
                 <span className="truncate">{contact.email}</span>
@@ -66,7 +66,7 @@ export function RightAppsContacts() {
               <button
                 type="button"
                 onClick={() => handleSendEmail(contact.email)}
-                className="px-2.5 py-1 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                className="px-2.5 py-1 bg-accent hover:bg-accent-hover text-white rounded text-[0.6875rem] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
               >
                 <Mail className="w-3 h-3" />
                 <span>Send Email</span>

@@ -25,14 +25,14 @@ export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, on
       onClick={() => onOpen(message)}
       onContextMenu={(event) => onContextMenu(event, message)}
       className={cn(
-        'w-full text-left flex gap-2.5 border-b border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer',
+        'w-full text-left flex gap-2.5 border-b border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer',
         isCompact ? 'px-2.5 py-2' : 'px-3 py-2.5',
-        unread && 'bg-[#f3f8fd] dark:bg-[#1b2633]'
+        unread && 'bg-accent/5 dark:bg-accent/10'
       )}
     >
       <span
         aria-hidden
-        className={cn('mt-1.5 w-2 h-2 rounded-full shrink-0', unread ? 'bg-[#0078d4]' : 'bg-transparent')}
+        className={cn('mt-1.5 w-2 h-2 rounded-full shrink-0', unread ? 'bg-accent' : 'bg-transparent')}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -52,15 +52,15 @@ export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, on
         </div>
         <p
           className={cn(
-            'truncate text-[13px]',
-            unread ? 'font-semibold text-[#0078d4] dark:text-[#4da3ff]' : 'text-neutral-800 dark:text-neutral-200'
+            'truncate text-[0.8125rem]',
+            unread ? 'font-semibold text-accent-fg dark:text-accent-fg' : 'text-neutral-800 dark:text-neutral-200'
           )}
         >
           {message.subject || '(no subject)'}
         </p>
         <div className="flex items-center gap-2 mt-0.5">
           <span
-            className="inline-flex items-center gap-1 max-w-[45%] shrink-0 rounded px-1.5 py-px text-[11px] bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+            className="inline-flex items-center gap-1 max-w-[45%] shrink-0 rounded px-1.5 py-px text-[0.6875rem] bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
             title={`Delivered to ${message.accountEmail}`}
           >
             <span className={cn('w-2 h-2 rounded-full shrink-0', accountColorClass(message.accountIndex))} aria-hidden />

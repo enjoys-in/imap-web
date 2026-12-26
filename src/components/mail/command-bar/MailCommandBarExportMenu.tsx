@@ -39,7 +39,7 @@ export function MailCommandBarExportMenu() {
         onClick={toggle}
         disabled={running}
         title={running ? 'An export is running' : 'Export messages'}
-        className="h-7 px-2 rounded flex items-center gap-1.5 text-xs whitespace-nowrap hover:bg-neutral-200 dark:hover:bg-neutral-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        className="h-7 px-2 rounded flex items-center gap-1.5 text-xs whitespace-nowrap hover:bg-neutral-200 dark:hover:bg-hover cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
         <Download className="w-3.5 h-3.5" />
         <span className="hidden lg:inline">Export</span>
@@ -50,16 +50,16 @@ export function MailCommandBarExportMenu() {
         <div
           style={menuStyle}
           role="menu"
-          className="bg-white dark:bg-[#252525] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100"
+          className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100"
         >
-          <div className="px-3 py-1 font-semibold text-[10px] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
+          <div className="px-3 py-1 font-semibold text-[0.625rem] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800">
             Export with bodies
           </div>
           {options.map((option) => (
             <div key={option.id} className={cn('px-3 py-2', !option.source && 'opacity-45')}>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-neutral-800 dark:text-neutral-200 truncate">{option.label}</span>
-                <span className="text-[10px] text-neutral-500 shrink-0">{option.hint}</span>
+                <span className="text-[0.625rem] text-neutral-500 shrink-0">{option.hint}</span>
               </div>
               <div className="flex gap-1.5 mt-1.5">
                 {FORMATS.map((format) => (
@@ -74,7 +74,7 @@ export function MailCommandBarExportMenu() {
                       close();
                       void start(option.source, format.id);
                     }}
-                    className="flex-1 px-2 py-1 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-[#0078d4] hover:text-white hover:border-[#0078d4] cursor-pointer disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-inherit"
+                    className="flex-1 px-2 py-1 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-accent hover:text-white hover:border-accent cursor-pointer disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-inherit"
                   >
                     {format.label}
                   </button>

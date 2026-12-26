@@ -63,10 +63,10 @@ export function CalendarWeekGrid({
   }, []);
 
   return (
-    <div ref={scrollContainerRef} className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-[#0e0e0e] scroll-smooth">
+    <div ref={scrollContainerRef} className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-surface scroll-smooth">
       {/* Day Headers */}
-      <div className="h-12 border-b border-neutral-200 dark:border-neutral-800 flex shrink-0 sticky top-0 bg-white/95 dark:bg-[#0e0e0e]/95 backdrop-blur-xs z-30">
-        <div className="w-20 sm:w-24 border-r border-neutral-200 dark:border-neutral-800 shrink-0 flex items-center justify-center text-[10px] font-mono font-bold text-neutral-400 dark:text-neutral-500">
+      <div className="h-12 border-b border-neutral-200 dark:border-neutral-800 flex shrink-0 sticky top-0 bg-white/95 dark:bg-surface/95 backdrop-blur-xs z-30">
+        <div className="w-20 sm:w-24 border-r border-neutral-200 dark:border-neutral-800 shrink-0 flex items-center justify-center text-[0.625rem] font-mono font-bold text-neutral-400 dark:text-neutral-500">
           {timeInfo?.tzAbbr}
         </div>
         <div className="flex-1 grid grid-cols-7">
@@ -75,11 +75,11 @@ export function CalendarWeekGrid({
               key={day.dayIndex}
               onClick={() => onSelectDayHeader?.(day.dayIndex, day.date)}
               className={cn(
-                'flex items-center justify-center text-xs font-semibold border-r border-neutral-200 dark:border-neutral-800 last:border-r-0 cursor-pointer hover:bg-neutral-100/60 dark:hover:bg-neutral-800/40 transition-colors',
-                day.isToday ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-950/20' : 'text-neutral-600 dark:text-neutral-400'
+                'flex items-center justify-center text-xs font-semibold border-r border-neutral-200 dark:border-neutral-800 last:border-r-0 cursor-pointer hover:bg-neutral-100/60 dark:hover:bg-hover transition-colors',
+                day.isToday ? 'text-accent-fg dark:text-accent-fg bg-accent/10 dark:bg-accent/20' : 'text-neutral-600 dark:text-neutral-400'
               )}
             >
-              <span className={cn('px-2 sm:px-3 py-1 rounded-full transition-all text-[11px] sm:text-xs', day.isToday && 'border border-blue-500 bg-white dark:bg-neutral-900 shadow-2xs font-bold')}>
+              <span className={cn('px-2 sm:px-3 py-1 rounded-full transition-all text-[0.6875rem] sm:text-xs', day.isToday && 'border border-accent/40 bg-white dark:bg-neutral-900 shadow-2xs font-bold')}>
                 {day.label}
               </span>
             </button>
@@ -92,14 +92,14 @@ export function CalendarWeekGrid({
         {/* Time Scale Column */}
         <div className="w-20 sm:w-24 border-r border-neutral-200 dark:border-neutral-800 shrink-0 relative">
           {HOURS.map((hour) => (
-            <div key={hour} className="h-20 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 pr-3 pt-2 text-right border-b border-neutral-100 dark:border-neutral-850">
+            <div key={hour} className="h-20 text-[0.6875rem] font-medium text-neutral-400 dark:text-neutral-500 pr-3 pt-2 text-right border-b border-neutral-100 dark:border-neutral-850">
               {formatHour(hour)}
             </div>
           ))}
           {/* Current Time Floating Pill Badge */}
           {timeInfo && (
             <div className="absolute right-2 -translate-y-1/2 z-30 pointer-events-none" style={{ top: `${nowLineTop}px` }}>
-              <div className="px-2 py-0.5 rounded-md bg-[#2563eb] text-white font-mono text-[11px] font-bold shadow-md flex items-center gap-1.5">
+              <div className="px-2 py-0.5 rounded-md bg-[#2563eb] text-white font-mono text-[0.6875rem] font-bold shadow-md flex items-center gap-1.5">
                 <span>{timeInfo.formattedTime}</span>
               </div>
             </div>
@@ -113,7 +113,7 @@ export function CalendarWeekGrid({
             <div className="absolute left-0 right-0 z-20 pointer-events-none grid grid-cols-7" style={{ top: `${nowLineTop}px` }}>
               {days.map((day) => (
                 <div key={day.dayIndex} className="relative flex items-center h-0">
-                  <div className="w-full border-b-2 border-dashed border-[#2563eb]/90 dark:border-blue-400/90" />
+                  <div className="w-full border-b-2 border-dashed border-[#2563eb]/90 dark:border-accent/40" />
                 </div>
               ))}
             </div>
@@ -134,13 +134,13 @@ export function CalendarWeekGrid({
             return (
               <div
                 key={day.dayIndex}
-                className={cn('relative border-r border-neutral-200 dark:border-neutral-800 last:border-r-0', day.isToday && 'bg-blue-50/20 dark:bg-blue-950/10')}
+                className={cn('relative border-r border-neutral-200 dark:border-neutral-800 last:border-r-0', day.isToday && 'bg-accent/10 dark:bg-accent/20')}
               >
                 {HOURS.map((hour) => (
                   <div
                     key={hour}
                     onClick={() => onSlotClick(day.dayIndex, hour, day.date)}
-                    className="h-20 border-b border-neutral-100 dark:border-neutral-850 hover:bg-neutral-50/60 dark:hover:bg-neutral-800/20 transition-colors cursor-pointer"
+                    className="h-20 border-b border-neutral-100 dark:border-neutral-850 hover:bg-neutral-50/60 dark:hover:bg-hover transition-colors cursor-pointer"
                   />
                 ))}
                 {dayEvents.map((evt) => (
@@ -148,7 +148,7 @@ export function CalendarWeekGrid({
                 ))}
                 {pendingSlot && pendingSlot.dayIndex === day.dayIndex && (
                   <div
-                    className="absolute left-1 right-1 rounded-xl p-2.5 border-2 border-dashed border-blue-400 bg-blue-50/70 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 z-10 flex flex-col justify-between pointer-events-none shadow-xs"
+                    className="absolute left-1 right-1 rounded-xl p-2.5 border-2 border-dashed border-accent/40 bg-accent/10 dark:bg-accent/20 text-blue-900 dark:text-blue-200 z-10 flex flex-col justify-between pointer-events-none shadow-xs"
                     style={{
                       top: `${pendingSlot.hour * 80 + 2}px`,
                       height: '76px',
@@ -156,9 +156,9 @@ export function CalendarWeekGrid({
                   >
                     <div>
                       <h4 className="text-xs font-bold leading-snug">No title</h4>
-                      <span className="text-[11px] font-medium opacity-75 block mt-0.5">No time</span>
+                      <span className="text-[0.6875rem] font-medium opacity-75 block mt-0.5">No time</span>
                     </div>
-                    <div className="text-[10px] opacity-75 font-medium">No Participant</div>
+                    <div className="text-[0.625rem] opacity-75 font-medium">No Participant</div>
                   </div>
                 )}
               </div>

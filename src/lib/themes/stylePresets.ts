@@ -61,7 +61,7 @@ export const DESIGN_STYLE_PRESETS: readonly DesignStylePreset[] = [
     accentHex: '#0078d4',
     recommendedDarkTheme: 'fluent-dark',
     recommendedLightTheme: 'fluent-light',
-    recommendedHeaderTheme: 'circuit',
+    recommendedHeaderTheme: 'classic',
     recommendedSurface: 'mica',
     highlights: ['Mica translucency', 'Left accent pill bar', '8px Fluent rounding'],
     preview: {
@@ -182,3 +182,12 @@ export function getDesignStylePreset(id?: string): DesignStylePreset {
   }
   return DESIGN_STYLE_PRESETS[0];
 }
+
+export const WINDOWS_APPEARANCE = {
+  designStyle: 'windows',
+  surfaceEffect: 'mica',
+  colorTheme: 'fluent-dark',
+  accentColor: '#0078d4',
+} as const satisfies { designStyle: DesignStyle; surfaceEffect: SurfaceEffect; colorTheme: ColorThemeId; accentColor: string };
+
+export const isWindows = (): boolean => typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent);

@@ -22,19 +22,19 @@ export function MessageListAppearanceSection() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Message List Appearance
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Configure how email summaries, snippet previews, and sender details look in your list.
         </p>
       </div>
 
-      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] space-y-4">
+      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface space-y-4">
         {/* Preview snippet lines */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <span className="font-medium text-xs text-neutral-800 dark:text-neutral-200 block">
               Snippet Preview Text
             </span>
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
               Lines of message preview shown underneath the subject
             </span>
           </div>
@@ -50,7 +50,7 @@ export function MessageListAppearanceSection() {
                   className={cn(
                     'px-3 py-1 text-xs rounded font-medium transition-all cursor-pointer',
                     isSelected
-                      ? 'bg-white dark:bg-[#252525] text-neutral-900 dark:text-white shadow-xs font-semibold'
+                      ? 'bg-white dark:bg-elevated text-neutral-900 dark:text-white shadow-xs font-semibold'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                   )}
                 >
@@ -67,7 +67,7 @@ export function MessageListAppearanceSection() {
             <span className="font-medium text-xs text-neutral-800 dark:text-neutral-200 block">
               Sender Avatars
             </span>
-            <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+            <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
               Show sender initials and profile pictures in the message list
             </span>
           </div>
@@ -78,7 +78,7 @@ export function MessageListAppearanceSection() {
               onChange={(e) => updateSettings({ showAvatars: e.target.checked })}
               className="sr-only peer"
             />
-            <div className="w-9 h-5 bg-neutral-300 peer-focus:outline-none rounded-full peer dark:bg-neutral-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-neutral-600 peer-checked:bg-[#0078d4]" />
+            <div className="w-9 h-5 bg-neutral-300 peer-focus:outline-none rounded-full peer dark:bg-neutral-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-neutral-600 peer-checked:bg-accent" />
           </label>
         </div>
       </div>

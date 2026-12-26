@@ -33,13 +33,14 @@ export function AppearanceLivePreview() {
 
   const isCompact = density === 'compact';
   const isMinimalHeader = designStyle === 'apple' || designStyle === 'google' || designStyle === 'proton';
-  const headerGradient = HEADER_THEME_GRADIENTS[headerTheme] || HEADER_THEME_GRADIENTS.classic;
+  const headerGradient =
+    headerTheme === 'classic' ? 'bg-[image:var(--header-bg)] text-header-fg' : `bg-gradient-to-r text-white ${HEADER_THEME_GRADIENTS[headerTheme]}`;
 
   const previewFont = resolveEffectiveFont(fontFamily, customFontFamily, designStyle);
   const cardRadius =
     cornerStyle === 'auto' ? stylePreset.preview.cardRadius : CORNER_PRESETS[cornerStyle]['--r-row'];
   const textScaleClass =
-    fontSize === 'small' ? 'text-[11px]' : fontSize === 'large' ? 'text-sm' : 'text-xs';
+    fontSize === 'small' ? 'text-[0.6875rem]' : fontSize === 'large' ? 'text-sm' : 'text-xs';
 
   return (
     <div className="space-y-2.5">
@@ -50,7 +51,7 @@ export function AppearanceLivePreview() {
             Live Interactive Preview
           </h3>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px]">
+        <div className="flex items-center gap-1.5 text-[0.625rem]">
           <span className="px-2 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">
             Style: {stylePreset.label}
           </span>
@@ -75,7 +76,7 @@ export function AppearanceLivePreview() {
         <div
           className={cn(
             'h-7 flex items-center justify-between px-2.5 gap-2 shadow-xs transition-all duration-300',
-            !isMinimalHeader && `bg-gradient-to-r text-white ${headerGradient}`
+            !isMinimalHeader && headerGradient
           )}
           style={{
             borderRadius: stylePreset.preview.buttonRadius,
@@ -86,12 +87,12 @@ export function AppearanceLivePreview() {
         >
           <div className="flex items-center gap-1.5">
             <Send className="w-2.5 h-2.5 -rotate-12" />
-            <span className="text-[10px] font-semibold tracking-tight">
+            <span className="text-[0.625rem] font-semibold tracking-tight">
               AirSend · {stylePreset.label}
             </span>
           </div>
           <span
-            className="text-[9px] font-semibold px-2 py-0.5"
+            className="text-[0.5625rem] font-semibold px-2 py-0.5"
             style={{
               backgroundColor: accentColor,
               color: accentTokens.contrast,
@@ -126,7 +127,7 @@ export function AppearanceLivePreview() {
               <div
                 className={cn(
                   'rounded-full flex items-center justify-center font-bold shrink-0 shadow-xs',
-                  isCompact ? 'w-6 h-6 text-[10px]' : 'w-8 h-8 text-xs'
+                  isCompact ? 'w-6 h-6 text-[0.625rem]' : 'w-8 h-8 text-xs'
                 )}
                 style={{ backgroundColor: accentColor, color: accentTokens.contrast }}
               >
@@ -146,7 +147,7 @@ export function AppearanceLivePreview() {
                 >
                   AirSend Product Team
                 </span>
-                <span className="text-[10px] shrink-0" style={{ color: preset.textMuted }}>
+                <span className="text-[0.625rem] shrink-0" style={{ color: preset.textMuted }}>
                   {dateDisplayFormat === 'relative' ? '5m ago' : '10:42 AM'}
                 </span>
               </div>
@@ -171,7 +172,7 @@ export function AppearanceLivePreview() {
               {previewLines > 0 && (
                 <p
                   className={cn(
-                    'text-[11px] mt-0.5 leading-snug',
+                    'text-[0.6875rem] mt-0.5 leading-snug',
                     previewLines === 1 && 'line-clamp-1',
                     previewLines === 2 && 'line-clamp-2',
                     previewLines === 3 && 'line-clamp-3'

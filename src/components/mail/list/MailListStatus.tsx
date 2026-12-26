@@ -12,7 +12,7 @@ export function MailListProgressBar({ active }: { active: boolean }) {
   return (
     <div className="relative h-0.5 shrink-0 overflow-hidden" aria-hidden={!active}>
       {active && (
-        <span className="absolute inset-y-0 left-0 w-1/3 bg-[#0078d4] animate-[progress_1.4s_ease-in-out_infinite]" />
+        <span className="absolute inset-y-0 left-0 w-1/3 bg-accent animate-[progress_1.4s_ease-in-out_infinite]" />
       )}
     </div>
   );
@@ -29,7 +29,7 @@ function MailTabEmptyState() {
   const isLoadingMore = useMailStore((s) => s.isLoadingMore);
   const loadMoreEmails = useMailStore((s) => s.loadMoreEmails);
   const setSplitTab = useInboxWorkflowStore((s) => s.setSplitTab);
-  const buttonClass = 'text-[0.6875rem] font-semibold text-[#0078d4] hover:underline cursor-pointer disabled:opacity-60';
+  const buttonClass = 'text-[0.6875rem] font-semibold text-accent-fg hover:underline cursor-pointer disabled:opacity-60';
   return (
     <div className="h-56 flex flex-col items-center justify-center gap-2 text-center px-6 text-neutral-500 dark:text-neutral-400">
       <Inbox className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
@@ -66,9 +66,9 @@ export function MailListEmptyState({ reason, onClear }: EmptyStateProps) {
     <div className="h-56 flex flex-col items-center justify-center gap-2 text-center px-6 text-neutral-500 dark:text-neutral-400">
       <Icon className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
       <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{title}</p>
-      <p className="text-[11px]">{hint}</p>
+      <p className="text-[0.6875rem]">{hint}</p>
       {onClear && reason !== 'folder' && (
-        <button type="button" onClick={onClear} className="mt-1 text-[11px] font-semibold text-[#0078d4] hover:underline cursor-pointer">
+        <button type="button" onClick={onClear} className="mt-1 text-[0.6875rem] font-semibold text-accent-fg hover:underline cursor-pointer">
           {reason === 'search' ? 'Clear search' : 'Show all messages'}
         </button>
       )}
@@ -81,11 +81,11 @@ export function MailListErrorState({ message, onRetry }: { message: string; onRe
     <div role="alert" className="h-56 flex flex-col items-center justify-center gap-2 text-center px-6">
       <AlertTriangle className="w-8 h-8 text-amber-500" />
       <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">Couldn&rsquo;t load messages</p>
-      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 max-w-xs break-words">{message}</p>
+      <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 max-w-xs break-words">{message}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-1 h-7 px-3 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+        className="mt-1 h-7 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         <span>Retry</span>
@@ -125,7 +125,7 @@ export function MailListFooter({ total, hasMore, isLoadingMore, isWideLayout, on
   }
   if (total === 0) return null;
   return (
-    <div className="py-3 text-center text-[11px] text-neutral-400 dark:text-neutral-500">All messages loaded ({total})</div>
+    <div className="py-3 text-center text-[0.6875rem] text-neutral-400 dark:text-neutral-500">All messages loaded ({total})</div>
   );
 }
 
@@ -141,14 +141,14 @@ export function MailListSearchBanner({
   onClear: () => void;
 }) {
   return (
-    <div className="px-3 py-1.5 bg-blue-50/80 dark:bg-blue-950/40 border-b border-blue-200 dark:border-blue-900/60 flex items-center justify-between text-xs text-blue-900 dark:text-blue-300">
+    <div className="px-3 py-1.5 bg-accent/10 dark:bg-accent/20 border-b border-accent/40 dark:border-accent/40 flex items-center justify-between text-xs text-blue-900 dark:text-accent-fg">
       <div className="flex items-center gap-1.5 truncate">
-        {isSearching && <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600 dark:text-blue-400 shrink-0" />}
+        {isSearching && <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-fg dark:text-accent-fg shrink-0" />}
         <span className="truncate">
           Search: <strong className="font-semibold">{query}</strong> ({count})
         </span>
       </div>
-      <button onClick={onClear} className="text-blue-700 dark:text-blue-400 hover:text-red-600 text-[11px] underline shrink-0 cursor-pointer ml-2">
+      <button onClick={onClear} className="text-accent-fg dark:text-accent-fg hover:text-red-600 text-[0.6875rem] underline shrink-0 cursor-pointer ml-2">
         Clear
       </button>
     </div>

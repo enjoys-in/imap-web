@@ -34,7 +34,7 @@ export function MailDeliveryCard({ calendarId }: { calendarId: string }) {
       {isLoading ? (
         <div className="h-16 rounded bg-neutral-100 dark:bg-neutral-800/60 animate-pulse" aria-busy="true" />
       ) : error || !delivery ? (
-        <p className="text-[11px] text-red-600 dark:text-red-400">{error || 'Delivery settings are unavailable.'}</p>
+        <p className="text-[0.6875rem] text-red-600 dark:text-red-400">{error || 'Delivery settings are unavailable.'}</p>
       ) : (
         <div className="space-y-2">
           <SettingsChoiceGrid
@@ -45,7 +45,7 @@ export function MailDeliveryCard({ calendarId }: { calendarId: string }) {
               if (option?.available && mode !== delivery.mode && !isSaving) setMode(mode);
             }}
           />
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[0.6875rem] text-neutral-500">
             {delivery.route
               ? `The next email goes out through ${ROUTE_LABEL[delivery.route]}.`
               : `Emails are not being sent right now${delivery.reason ? `: ${delivery.reason}` : '.'}`}

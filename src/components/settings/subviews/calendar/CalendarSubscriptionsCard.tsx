@@ -29,9 +29,9 @@ export function CalendarSubscriptionsCard() {
       {isLoading ? (
         <div className="h-10 rounded bg-neutral-100 dark:bg-neutral-800/60 animate-pulse" aria-busy="true" />
       ) : error ? (
-        <p className="text-[11px] text-red-600 dark:text-red-400">{error}</p>
+        <p className="text-[0.6875rem] text-red-600 dark:text-red-400">{error}</p>
       ) : subscriptions.length === 0 ? (
-        <p className="text-[11px] text-neutral-500">No subscribed calendars.</p>
+        <p className="text-[0.6875rem] text-neutral-500">No subscribed calendars.</p>
       ) : (
         subscriptions.map((sub) => (
           <div key={sub.id} className="flex items-start justify-between gap-3">
@@ -41,12 +41,12 @@ export function CalendarSubscriptionsCard() {
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100 block truncate">
                   {sub.display_name || 'Imported calendar'}
                 </span>
-                <span className="text-[11px] text-neutral-500 block truncate" title={sub.source_url}>
+                <span className="text-[0.6875rem] text-neutral-500 block truncate" title={sub.source_url}>
                   {sub.source_url}
                 </span>
-                <span className="text-[11px] text-neutral-500 block">{syncSummary(sub)}</span>
+                <span className="text-[0.6875rem] text-neutral-500 block">{syncSummary(sub)}</span>
                 {sub.last_error && (
-                  <span className="text-[11px] text-amber-700 dark:text-amber-400 flex items-center gap-1 mt-0.5">
+                  <span className="text-[0.6875rem] text-amber-700 dark:text-amber-400 flex items-center gap-1 mt-0.5">
                     <AlertTriangle className="w-3 h-3 shrink-0" />
                     <span className="truncate">{sub.last_error}</span>
                   </span>

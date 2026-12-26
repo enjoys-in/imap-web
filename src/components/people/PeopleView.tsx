@@ -146,11 +146,11 @@ export function PeopleView() {
   return (
     <div className="flex-1 flex flex-col md:flex-row h-full bg-white dark:bg-neutral-900 overflow-hidden text-xs">
       {/* Sidebar Filters & Groups */}
-      <aside className="w-full md:w-56 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#161616] p-3 flex flex-col gap-2 shrink-0">
+      <aside className="w-full md:w-56 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-surface p-3 flex flex-col gap-2 shrink-0">
         <button
           type="button"
           onClick={() => setModalTarget(null)}
-          className="h-8 px-3 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+          className="h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>New Contact</span>
@@ -169,7 +169,7 @@ export function PeopleView() {
               onClick={() => setFilter(id)}
               className={cn(
                 'w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left cursor-pointer transition-colors',
-                filter === id ? 'bg-[#c7e0f4]/60 text-[#0078d4] font-semibold dark:bg-neutral-800 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60'
+                filter === id ? 'bg-accent-soft text-accent-fg font-semibold dark:bg-neutral-800 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover'
               )}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -179,7 +179,7 @@ export function PeopleView() {
         </nav>
 
         <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1">
-          <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Groups</span>
+          <span className="px-2 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Groups</span>
           {groups.map((g) => (
             <button
               key={g}
@@ -187,11 +187,11 @@ export function PeopleView() {
               onClick={() => setFilter(g)}
               className={cn(
                 'w-full flex items-center justify-between px-2.5 py-1 rounded-md text-left cursor-pointer',
-                filter === g ? 'bg-[#c7e0f4]/60 text-[#0078d4] font-semibold dark:bg-neutral-800 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60'
+                filter === g ? 'bg-accent-soft text-accent-fg font-semibold dark:bg-neutral-800 dark:text-white' : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-hover'
               )}
             >
               <span className="truncate">{g}</span>
-              <span className="text-[10px] text-neutral-400">{combinedContacts.filter((c) => c.groups.includes(g)).length}</span>
+              <span className="text-[0.625rem] text-neutral-400">{combinedContacts.filter((c) => c.groups.includes(g)).length}</span>
             </button>
           ))}
           <div className="flex gap-1 pt-1">
@@ -199,12 +199,12 @@ export function PeopleView() {
               value={newGroupName}
               onChange={(e) => setNewGroupName(e.target.value)}
               placeholder="New group"
-              className="flex-1 h-7 px-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#222222] text-[11px]"
+              className="flex-1 h-7 px-2 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-[0.6875rem]"
             />
             <button
               type="button"
               onClick={() => { addGroup(newGroupName); setNewGroupName(''); }}
-              className="px-2 h-7 rounded border border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] cursor-pointer"
+              className="px-2 h-7 rounded border border-neutral-300 dark:border-neutral-700 hover:border-accent cursor-pointer"
               title="Add group"
             >
               <FolderPlus className="w-3.5 h-3.5" />
@@ -227,19 +227,19 @@ export function PeopleView() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={handleSyncCardDav} disabled={isSyncing} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={handleSyncCardDav} disabled={isSyncing} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-accent flex items-center gap-1 cursor-pointer">
               <RefreshCw className={cn('w-3 h-3', isSyncing && 'animate-spin')} />
               <span>Sync CardDAV</span>
             </button>
-            <button type="button" onClick={handleMerge} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] flex items-center gap-1 cursor-pointer" title="Merge duplicates">
+            <button type="button" onClick={handleMerge} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-accent flex items-center gap-1 cursor-pointer" title="Merge duplicates">
               <GitMerge className="w-3 h-3" />
               <span className="hidden sm:inline">Merge</span>
             </button>
-            <button type="button" onClick={() => fileRef.current?.click()} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => fileRef.current?.click()} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-accent flex items-center gap-1 cursor-pointer">
               <Upload className="w-3 h-3" />
               <span className="hidden sm:inline">Import .vcf</span>
             </button>
-            <button type="button" onClick={() => downloadVCardFile(combinedContacts)} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-[#0078d4] flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => downloadVCardFile(combinedContacts)} className="h-7 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 hover:border-accent flex items-center gap-1 cursor-pointer">
               <Download className="w-3 h-3" />
               <span className="hidden sm:inline">Export .vcf</span>
             </button>
@@ -248,7 +248,7 @@ export function PeopleView() {
         </div>
 
         {lastSyncMessage && (
-          <div className="px-4 py-1.5 text-[11px] bg-neutral-50 dark:bg-[#1a1a1a] border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
+          <div className="px-4 py-1.5 text-[0.6875rem] bg-neutral-50 dark:bg-surface border-b border-neutral-200 dark:border-neutral-800 text-neutral-500">
             {lastSyncMessage}
           </div>
         )}
@@ -261,7 +261,7 @@ export function PeopleView() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {filtered.map((c) => (
-                <div key={c.id} className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 flex flex-col justify-between gap-2 hover:border-[#0078d4] transition-colors">
+                <div key={c.id} className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-800/40 flex flex-col justify-between gap-2 hover:border-accent transition-colors">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <Avatar name={c.name} size="md" />
                     <div className="min-w-0 flex-1">
@@ -281,13 +281,13 @@ export function PeopleView() {
                   {c.groups.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                       {c.groups.map((g) => (
-                        <span key={g} className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-700/70 text-neutral-600 dark:text-neutral-300">{g}</span>
+                        <span key={g} className="text-[0.625rem] px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-700/70 text-neutral-600 dark:text-neutral-300">{g}</span>
                       ))}
                     </div>
                   )}
 
                   <div className="flex items-center justify-between pt-1.5 border-t border-neutral-200/70 dark:border-neutral-700/60">
-                    <button type="button" onClick={() => handleSendEmail(c.email)} className="px-2.5 py-1 bg-[#0078d4] hover:bg-[#106ebe] text-white rounded text-[11px] font-semibold cursor-pointer">
+                    <button type="button" onClick={() => handleSendEmail(c.email)} className="px-2.5 py-1 bg-accent hover:bg-accent-hover text-white rounded text-[0.6875rem] font-semibold cursor-pointer">
                       Send Email
                     </button>
                     <div className="flex items-center gap-1">

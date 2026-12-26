@@ -99,11 +99,11 @@ export function CalendarDayView({
   return (
     <div
       ref={scrollContainerRef}
-      className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-[#0e0e0e] w-full scroll-smooth"
+      className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-surface w-full scroll-smooth"
     >
       {/* Day Header Banner with Timezone Display */}
-      <div className="h-12 border-b border-neutral-200 dark:border-neutral-800 flex items-center shrink-0 bg-white/95 dark:bg-[#0e0e0e]/95 sticky top-0 z-40 backdrop-blur-md">
-        <div className="w-20 sm:w-24 border-r border-neutral-200 dark:border-neutral-800 shrink-0 h-full flex items-center justify-center text-[10px] font-mono font-bold text-neutral-400 dark:text-neutral-500">
+      <div className="h-12 border-b border-neutral-200 dark:border-neutral-800 flex items-center shrink-0 bg-white/95 dark:bg-surface/95 sticky top-0 z-40 backdrop-blur-md">
+        <div className="w-20 sm:w-24 border-r border-neutral-200 dark:border-neutral-800 shrink-0 h-full flex items-center justify-center text-[0.625rem] font-mono font-bold text-neutral-400 dark:text-neutral-500">
           {timeInfo?.tzAbbr}
         </div>
 
@@ -118,12 +118,12 @@ export function CalendarDayView({
           <div className="flex items-center gap-3">
             {/* User Timezone indicator */}
             {timeInfo && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
-                <Globe className="w-3.5 h-3.5 text-[#0078d4]" />
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[0.6875rem] font-medium text-neutral-600 dark:text-neutral-300">
+                <Globe className="w-3.5 h-3.5 text-accent-fg" />
                 <span className="font-semibold text-neutral-900 dark:text-neutral-100">
                   {timeInfo.timeZone}
                 </span>
-                <span className="font-mono text-[10px] text-neutral-400">
+                <span className="font-mono text-[0.625rem] text-neutral-400">
                   ({timeInfo.tzAbbr})
                 </span>
               </div>
@@ -157,7 +157,7 @@ export function CalendarDayView({
               className="absolute right-2 -translate-y-1/2 z-30 pointer-events-none"
               style={{ top: `${nowLineTop}px` }}
             >
-              <div className="px-1.5 py-0.5 rounded bg-red-600 text-white font-mono text-[10px] font-bold shadow-sm flex items-center gap-1">
+              <div className="px-1.5 py-0.5 rounded bg-red-600 text-white font-mono text-[0.625rem] font-bold shadow-sm flex items-center gap-1">
                 <span>{timeInfo.formattedTime}</span>
               </div>
             </div>
@@ -190,7 +190,7 @@ export function CalendarDayView({
             <div
               key={hour}
               onClick={() => onSlotClick(activeDayIndex, hour, activeDayInfo.date)}
-              className="h-20 border-b border-neutral-100 dark:border-neutral-850 hover:bg-neutral-50/60 dark:hover:bg-neutral-800/20 transition-colors cursor-pointer"
+              className="h-20 border-b border-neutral-100 dark:border-neutral-850 hover:bg-neutral-50/60 dark:hover:bg-hover transition-colors cursor-pointer"
             />
           ))}
 

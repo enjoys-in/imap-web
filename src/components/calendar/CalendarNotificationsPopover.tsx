@@ -33,7 +33,7 @@ export function CalendarNotificationsPopover({
       <div className="absolute right-4 top-13 z-50 w-80 bg-white dark:bg-neutral-900 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-800 p-3 space-y-2.5 animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between pb-1.5 border-b border-neutral-100 dark:border-neutral-800">
           <div className="flex items-center gap-1.5">
-            <Bell className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <Bell className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />
             <h4 className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
               Calendar Notifications
             </h4>
@@ -41,7 +41,7 @@ export function CalendarNotificationsPopover({
           {notifications.some((n) => !n.read) && (
             <button
               onClick={onMarkAllRead}
-              className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+              className="text-[0.6875rem] font-semibold text-accent-fg hover:text-accent-fg dark:text-accent-fg"
             >
               Mark all read
             </button>
@@ -63,7 +63,7 @@ export function CalendarNotificationsPopover({
                   <p className="font-semibold text-neutral-800 dark:text-neutral-200 leading-snug">
                     {item.title}
                   </p>
-                  <div className="flex items-center gap-1 text-[10px] text-neutral-400">
+                  <div className="flex items-center gap-1 text-[0.625rem] text-neutral-400">
                     <Clock className="w-2.5 h-2.5" />
                     <span>{item.time}</span>
                   </div>

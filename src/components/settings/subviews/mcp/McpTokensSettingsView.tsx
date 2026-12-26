@@ -90,7 +90,7 @@ export function McpTokensSettingsView() {
       <SettingsCard title="Create an access token" icon={KeyRound}>
         <form onSubmit={create} className="flex flex-wrap items-end gap-3">
           <label className="flex-1 min-w-[200px] space-y-1">
-            <span className="block text-[11px] font-medium text-neutral-500">Name</span>
+            <span className="block text-[0.6875rem] font-medium text-neutral-500">Name</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -100,7 +100,7 @@ export function McpTokensSettingsView() {
             />
           </label>
           <label className="space-y-1">
-            <span className="block text-[11px] font-medium text-neutral-500">Expires after</span>
+            <span className="block text-[0.6875rem] font-medium text-neutral-500">Expires after</span>
             <select
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
@@ -116,14 +116,14 @@ export function McpTokensSettingsView() {
           <button
             type="submit"
             disabled={creating || !name.trim()}
-            className="h-8 rounded-md bg-[#0078d4] px-3 text-xs font-medium text-white hover:bg-[#106ebe] disabled:opacity-50"
+            className="h-8 rounded-md bg-accent px-3 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-50"
           >
             {creating ? 'Creating…' : 'Create token'}
           </button>
         </form>
         {created && (
           <div className="mt-4 space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/30">
-            <p className="text-[11px] font-medium text-amber-900 dark:text-amber-200">
+            <p className="text-[0.6875rem] font-medium text-amber-900 dark:text-amber-200">
               Copy this token now. It is shown only once.
             </p>
             <CopyField label="Access token" value={created.token} />
@@ -144,12 +144,12 @@ export function McpTokensSettingsView() {
                   <p className="font-medium truncate">
                     {token.name}
                     {token.viaOAuth && (
-                      <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      <span className="ml-2 rounded bg-neutral-100 px-1.5 py-0.5 text-[0.625rem] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                         connected app
                       </span>
                     )}
                   </p>
-                  <p className="text-[11px] text-neutral-500">
+                  <p className="text-[0.6875rem] text-neutral-500">
                     {token.viaOAuth ? 'OAuth' : `${token.prefix}…`} · created {formatDate(token.createdAt)} · last used{' '}
                     {formatDate(token.lastUsedAt)} · expires {formatDate(token.expiresAt)}
                   </p>
@@ -157,7 +157,7 @@ export function McpTokensSettingsView() {
                 <button
                   type="button"
                   onClick={() => void revoke(token)}
-                  className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[0.6875rem] text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   {token.viaOAuth ? 'Disconnect' : 'Revoke'}
@@ -183,7 +183,7 @@ export function McpTokensSettingsView() {
               0
             )}
           />
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[0.6875rem] text-neutral-500">
             claude.ai and ChatGPT need no token: add a custom connector with the server URL and sign in when asked.
           </p>
         </div>

@@ -203,7 +203,7 @@ export function CalendarSmtpModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div className="w-9 h-9 rounded-xl bg-accent/10 dark:bg-accent/20 border border-accent/40 dark:border-accent/40 flex items-center justify-center text-accent-fg dark:text-accent-fg">
               <Mail className="w-5 h-5" />
             </div>
             <div>
@@ -218,7 +218,7 @@ export function CalendarSmtpModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-200/50 dark:hover:bg-hover transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -227,7 +227,7 @@ export function CalendarSmtpModal({
         {/* Content */}
         {loading ? (
           <div className="p-12 flex flex-col items-center justify-center gap-3 text-neutral-500">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+            <Loader2 className="w-6 h-6 animate-spin text-accent-fg" />
             <span className="text-xs">Loading SMTP settings...</span>
           </div>
         ) : (
@@ -267,7 +267,7 @@ export function CalendarSmtpModal({
                   placeholder="smtp.gmail.com or mail.domain.com"
                   value={host}
                   onChange={(e) => setHost(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
 
@@ -286,7 +286,7 @@ export function CalendarSmtpModal({
                     if (next === 465) setEncryption('ssl');
                     else if (next === 587 && encryption === 'ssl') setEncryption('starttls');
                   }}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
             </div>
@@ -302,7 +302,7 @@ export function CalendarSmtpModal({
                   placeholder="user@domain.com"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
 
@@ -318,7 +318,7 @@ export function CalendarSmtpModal({
                   placeholder={existingConfig?.configured ? '••••••••' : 'App password or login secret'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
             </div>
@@ -334,7 +334,7 @@ export function CalendarSmtpModal({
                   placeholder="calendar@domain.com"
                   value={fromEmail}
                   onChange={(e) => setFromEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
 
@@ -347,7 +347,7 @@ export function CalendarSmtpModal({
                   placeholder="e.g. John Doe"
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-accent/40"
                 />
               </div>
             </div>
@@ -364,7 +364,7 @@ export function CalendarSmtpModal({
                     value="starttls"
                     checked={encryption === 'starttls'}
                     onChange={() => setEncryption('starttls')}
-                    className="text-blue-600 focus:ring-blue-500"
+                    className="text-accent-fg focus:ring-accent/40"
                   />
                   <span>STARTTLS (Port 587 recommended)</span>
                 </label>
@@ -375,7 +375,7 @@ export function CalendarSmtpModal({
                     value="ssl"
                     checked={encryption === 'ssl'}
                     onChange={() => setEncryption('ssl')}
-                    className="text-blue-600 focus:ring-blue-500"
+                    className="text-accent-fg focus:ring-accent/40"
                   />
                   <span>SSL / TLS (Port 465)</span>
                 </label>
@@ -386,7 +386,7 @@ export function CalendarSmtpModal({
                     value="none"
                     checked={encryption === 'none'}
                     onChange={() => setEncryption('none')}
-                    className="text-blue-600 focus:ring-blue-500"
+                    className="text-accent-fg focus:ring-accent/40"
                   />
                   <span>None (Unencrypted)</span>
                 </label>
@@ -414,10 +414,10 @@ export function CalendarSmtpModal({
                   type="button"
                   disabled={testing || saving}
                   onClick={handleTest}
-                  className="px-3.5 py-2 text-xs font-semibold border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-2 text-xs font-semibold border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   {testing ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-fg" />
                   ) : (
                     <Send className="w-3.5 h-3.5 text-neutral-500" />
                   )}
@@ -427,7 +427,7 @@ export function CalendarSmtpModal({
                 <button
                   type="submit"
                   disabled={saving || testing}
-                  className="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold bg-accent hover:bg-accent-hover text-white rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{saving ? 'Saving...' : 'Save Settings'}</span>

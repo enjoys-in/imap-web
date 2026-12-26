@@ -13,6 +13,7 @@ import type {
   SelectionStyle,
   ListLayout,
 } from '@/lib/themes';
+import { isWindows, WINDOWS_APPEARANCE } from '@/lib/themes/stylePresets';
 import { normalizeFontChoice } from '@/lib/themes/customization';
 
 const STORAGE_KEY = 'airsend_general_settings';
@@ -218,7 +219,7 @@ function loadSettings() {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
+    if (!raw) return isWindows() ? { ...DEFAULT_SETTINGS, ...WINDOWS_APPEARANCE } : DEFAULT_SETTINGS;
     const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
     merged.fontFamily = normalizeFontChoice(merged.fontFamily);
     delete (merged as { customCss?: unknown }).customCss;

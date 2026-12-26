@@ -133,20 +133,20 @@ export function CalendarToolbar({
           <button
             onClick={onPrev}
             title="Previous"
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-hover transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={onToday}
-            className="h-7 sm:h-8 px-2 sm:px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+            className="h-7 sm:h-8 px-2 sm:px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-hover transition-colors"
           >
             Today
           </button>
           <button
             onClick={onNext}
             title="Next"
-            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg border border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-hover transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -159,15 +159,15 @@ export function CalendarToolbar({
 
         {/* User Timezone indicator - hidden on smaller screens */}
         {timeInfo && (
-          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 shrink-0">
-            <Globe className="w-3.5 h-3.5 text-[#0078d4]" />
+          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[0.6875rem] font-medium text-neutral-600 dark:text-neutral-300 shrink-0">
+            <Globe className="w-3.5 h-3.5 text-accent-fg" />
             <span>{timeInfo.timeZone}</span>
-            <span className="text-[10px] font-mono text-neutral-400">({timeInfo.tzAbbr})</span>
+            <span className="text-[0.625rem] font-mono text-neutral-400">({timeInfo.tzAbbr})</span>
           </div>
         )}
 
         {isViewOnly && (
-          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
+          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[0.6875rem] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0">
             View Only
           </span>
         )}
@@ -193,9 +193,9 @@ export function CalendarToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search tasks, events, or people"
-            className="w-full h-8 pl-8 pr-8 text-xs bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+            className="w-full h-8 pl-8 pr-8 text-xs bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-800 dark:text-neutral-200 placeholder-neutral-400 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
           />
-          <span className="absolute right-2.5 top-2 text-[10px] text-neutral-400 flex items-center">
+          <span className="absolute right-2.5 top-2 text-[0.625rem] text-neutral-400 flex items-center">
             <Command className="w-2.5 h-2.5 mr-0.5" />F
           </span>
         </div>
@@ -207,7 +207,7 @@ export function CalendarToolbar({
             className="h-7 sm:h-8 px-2 sm:px-3 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-semibold rounded-lg flex items-center gap-1.5 border border-neutral-200 dark:border-neutral-700 transition-all cursor-pointer shrink-0"
             title="Personal booking page link"
           >
-            <Link2 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <Link2 className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />
             <span className="hidden md:inline">Booking Page</span>
           </button>
         )}
@@ -221,9 +221,9 @@ export function CalendarToolbar({
           title="Instant meeting on meet.airsend.in"
         >
           {isStartingMeet ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-fg" />
           ) : (
-            <Video className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <Video className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />
           )}
           <span className="hidden md:inline">meet.airsend.in</span>
           <span className="md:hidden">Meet</span>
@@ -231,7 +231,7 @@ export function CalendarToolbar({
 
         <button
           onClick={onNewSchedule}
-          className="h-7 sm:h-8 px-2 sm:px-3.5 bg-[#0078d4] hover:bg-[#106ebe] active:bg-[#005a9e] text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-xs transition-all cursor-pointer shrink-0"
+          className="h-7 sm:h-8 px-2 sm:px-3.5 bg-accent hover:bg-accent-hover active:bg-[#005a9e] text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-xs transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">New event</span>

@@ -63,7 +63,7 @@ export function MailToolsModal() {
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[80vh] flex flex-col bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl max-h-[80vh] flex flex-col bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden"
       >
         <div className="px-3 py-2.5 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 overflow-x-auto" role="tablist">
@@ -76,12 +76,12 @@ export function MailToolsModal() {
                 onClick={() => open(tab)}
                 className={cn(
                   'px-2.5 py-1 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap',
-                  view === tab ? 'bg-[#0078d4] text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                  view === tab ? 'bg-accent text-white' : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover'
                 )}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{label}</span>
-                {counts[tab] > 0 && <span className="text-[10px] opacity-80">{counts[tab]}</span>}
+                {counts[tab] > 0 && <span className="text-[0.625rem] opacity-80">{counts[tab]}</span>}
               </button>
             ))}
           </div>

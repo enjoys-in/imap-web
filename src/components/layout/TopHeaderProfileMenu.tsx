@@ -22,22 +22,22 @@ export function TopHeaderProfileMenu() {
   }, []);
 
   return (
-    <div ref={containerRef} className="ml-1 md:ml-2 pl-1.5 md:pl-2 border-l border-white/20 flex items-center relative">
+    <div ref={containerRef} className="ml-1 md:ml-2 pl-1.5 md:pl-2 border-l border-header-fg/20 flex items-center relative">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-white"
+        className="rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-header-fg"
         title={user?.email || account?.email || 'User profile'}
       >
         <Avatar
           name={user?.display_name || account?.displayName || user?.email || 'User'}
           size="sm"
-          className="ring-2 ring-white/30 hover:ring-white/80 transition-all"
+          className="ring-2 ring-header-fg/30 hover:ring-header-fg/80 transition-all"
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
+        <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
           <div className="flex items-center gap-2.5 pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
             <Avatar
               name={user?.display_name || account?.displayName || user?.email || 'User'}
@@ -48,7 +48,7 @@ export function TopHeaderProfileMenu() {
               <p className="font-semibold text-neutral-900 dark:text-white truncate">
                 {user?.display_name || account?.displayName || 'AirSend User'}
               </p>
-              <p className="text-[11px] text-neutral-400 truncate">
+              <p className="text-[0.6875rem] text-neutral-400 truncate">
                 {user?.email || account?.email || ''}
               </p>
             </div>
@@ -58,15 +58,15 @@ export function TopHeaderProfileMenu() {
             <Link
               href="/settings/accounts"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 transition-colors"
+              className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-hover text-neutral-700 dark:text-neutral-200 transition-colors"
             >
-              <UserIcon className="w-3.5 h-3.5 text-blue-500" />
+              <UserIcon className="w-3.5 h-3.5 text-accent-fg" />
               <span>Account Settings</span>
             </Link>
             <Link
               href="/settings/accounts/storage"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 transition-colors"
+              className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-hover text-neutral-700 dark:text-neutral-200 transition-colors"
             >
               <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
               <span>Mailbox Storage</span>

@@ -73,9 +73,9 @@ export function WaitingOnView() {
 
       {answered.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Answered</p>
+          <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-neutral-400">Answered</p>
           {answered.map((item) => (
-            <div key={item.id} className="flex items-center justify-between gap-2 px-2 py-1 text-[11px] text-neutral-500">
+            <div key={item.id} className="flex items-center justify-between gap-2 px-2 py-1 text-[0.6875rem] text-neutral-500">
               <span className="truncate">
                 <CheckCircle2 className="inline w-3 h-3 mr-1 text-emerald-500" />
                 {item.subject}

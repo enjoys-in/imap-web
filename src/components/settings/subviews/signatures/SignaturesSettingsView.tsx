@@ -84,8 +84,8 @@ export function SignaturesSettingsView() {
                   className={cn(
                     'h-7 px-3 rounded-md border font-medium cursor-pointer transition-colors',
                     active?.id === sig.id
-                      ? 'border-[#0078d4] bg-[#0078d4]/10 text-[#0078d4] dark:text-white'
-                      : 'border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                      ? 'border-accent bg-accent/10 text-accent-fg dark:text-white'
+                      : 'border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover'
                   )}
                 >
                   {sig.name}

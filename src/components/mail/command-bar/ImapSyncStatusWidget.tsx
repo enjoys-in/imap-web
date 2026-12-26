@@ -47,9 +47,9 @@ export function ImapSyncStatusWidget() {
         }
         className={cn(
           'h-6 px-2.5 rounded-full border shadow-sm flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-md',
-          'bg-white/95 dark:bg-[#181818]/95 border-neutral-300 dark:border-neutral-700/80',
+          'bg-white/95 dark:bg-surface/95 border-neutral-300 dark:border-neutral-700/80',
           activeSyncing
-            ? 'text-neutral-800 dark:text-neutral-100 border-blue-400 dark:border-blue-500'
+            ? 'text-neutral-800 dark:text-neutral-100 border-accent/40 dark:border-accent/40'
             : isBlocked
             ? 'text-neutral-500 dark:text-neutral-400 opacity-75 cursor-not-allowed'
             : 'text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500'
@@ -57,8 +57,8 @@ export function ImapSyncStatusWidget() {
       >
         {activeSyncing ? (
           <>
-            <RefreshCw className="w-3 h-3 text-[#0078d4] animate-spin shrink-0" />
-            <span className="font-medium text-[11px] text-neutral-800 dark:text-neutral-200">
+            <RefreshCw className="w-3 h-3 text-accent-fg animate-spin shrink-0" />
+            <span className="font-medium text-[0.6875rem] text-neutral-800 dark:text-neutral-200">
               Synchronizing...
             </span>
           </>
@@ -68,7 +68,7 @@ export function ImapSyncStatusWidget() {
               <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isConnected ? 'bg-emerald-400 opacity-60' : 'bg-rose-400 opacity-60'}`} />
               <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-rose-500'}`} />
             </span>
-            <span className="font-medium text-[11px]">
+            <span className="font-medium text-[0.6875rem]">
               {isBlocked ? `Synced (${formattedCooldown})` : !isConnected ? 'Disconnected' : isIdling ? 'IMAP Idle (Live)' : 'Connected'}
             </span>
           </>
@@ -77,20 +77,20 @@ export function ImapSyncStatusWidget() {
 
       {/* Dynamic Logs Card (Subtle right-click or toggle) */}
       {showLogs && (
-        <div className="absolute bottom-8 right-0 w-72 bg-white dark:bg-[#1f1f1f] border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-xl p-3 text-[11px] space-y-1.5 animate-in fade-in duration-100">
+        <div className="absolute bottom-8 right-0 w-72 bg-white dark:bg-canvas border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-xl p-3 text-[0.6875rem] space-y-1.5 animate-in fade-in duration-100">
           <div className="font-semibold text-neutral-800 dark:text-neutral-200 pb-1 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <Server className="w-3.5 h-3.5 text-blue-500" />
+              <Server className="w-3.5 h-3.5 text-accent-fg" />
               <span>IMAP Connection Logs</span>
             </span>
             <button onClick={() => setShowLogs(false)} className="text-neutral-400 hover:text-neutral-600 cursor-pointer">✕</button>
           </div>
-          <div className="font-mono text-[10px] space-y-1 text-neutral-500 dark:text-neutral-400">
+          <div className="font-mono text-[0.625rem] space-y-1 text-neutral-500 dark:text-neutral-400">
             <div>✓ Socket state: {isConnected ? 'OPEN (TLS 1.3)' : 'CLOSED'}</div>
             <div>✓ IDLE state: {isIdling ? 'RUNNING (Push Events)' : 'INACTIVE'}</div>
             <div>✓ Active Mailbox: {connStatus?.currentMailbox || selectedFolderId || 'INBOX'}</div>
             <div className="text-emerald-500">✓ Authentication: Valid JWT Session</div>
-            <div className="text-blue-500">✓ Multi-Engine TTL Cache: Active</div>
+            <div className="text-accent-fg">✓ Multi-Engine TTL Cache: Active</div>
           </div>
         </div>
       )}

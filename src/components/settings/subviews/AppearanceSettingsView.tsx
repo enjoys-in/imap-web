@@ -16,15 +16,16 @@ import { SidebarAppearanceSection } from './appearance/SidebarAppearanceSection'
 import { EmailReaderAppearanceSection } from './appearance/EmailReaderAppearanceSection';
 import { ReadingPaneQuickSelector } from './appearance/ReadingPaneQuickSelector';
 import { ThemePresetsCard } from './appearance/ThemePresetsCard';
+import { MotionSelector } from './appearance/MotionSelector';
 import { ShapeLayoutSelector } from './appearance/ShapeLayoutSelector';
 
 const CARD_CLASS =
-  'p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#1a1a1a]/80 transition-all';
+  'p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-surface/80 transition-all';
 
 export function AppearanceSettingsView() {
   return (
-    <div className="space-y-6 max-w-4xl text-neutral-800 dark:text-neutral-100 pb-16">
-      <div className="pb-3 border-b border-neutral-200 dark:border-[#2b2b2b]">
+    <div className="animate-page space-y-6 max-w-4xl text-neutral-800 dark:text-neutral-100 pb-16">
+      <div className="pb-3 border-b border-neutral-200 dark:border-line">
         <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
           Appearance & Themes
         </h2>
@@ -79,6 +80,10 @@ export function AppearanceSettingsView() {
       {/* 8b. Corners, Selection & List Rows */}
       <div data-ui="appearance-card" className={CARD_CLASS}>
         <ShapeLayoutSelector />
+      </div>
+
+      <div data-ui="appearance-card" className={CARD_CLASS}>
+        <MotionSelector />
       </div>
 
       {/* 9. Message List Snippets & Avatars */}

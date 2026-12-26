@@ -49,7 +49,7 @@ export function HeaderThemeSelector() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Top Navigation Bar Theme
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Choose a decorative header pattern or gradient for the top navigation bar.
         </p>
       </div>
@@ -65,7 +65,7 @@ export function HeaderThemeSelector() {
               className={cn(
                 'group flex flex-col items-center gap-1.5 p-1.5 rounded-lg border text-xs transition-all cursor-pointer',
                 isSelected
-                  ? 'border-[#0078d4] ring-2 ring-[#0078d4]/40 bg-[#0078d4]/5'
+                  ? 'border-accent ring-2 ring-accent/40 bg-accent/5'
                   : 'border-neutral-200 dark:border-neutral-800 hover:border-neutral-400'
               )}
             >
@@ -79,7 +79,7 @@ export function HeaderThemeSelector() {
               </div>
               <span
                 className={cn(
-                  'text-[11px] truncate',
+                  'text-[0.6875rem] truncate',
                   isSelected ? 'font-semibold text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-400'
                 )}
               >

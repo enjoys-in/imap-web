@@ -14,7 +14,7 @@ function getToastIcon(type?: string) {
     case 'warning':
       return <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />;
     default:
-      return <Info className="w-4 h-4 text-[#0078d4] shrink-0" />;
+      return <Info className="w-4 h-4 text-accent-fg shrink-0" />;
   }
 }
 
@@ -37,7 +37,7 @@ export function ToastContainer() {
           }}
           className={cn(
             'pointer-events-auto p-3.5 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl flex items-start gap-3 transition-all duration-200 animate-in slide-in-from-bottom-2',
-            toast.onClick && 'cursor-pointer hover:border-[#0078d4]/60'
+            toast.onClick && 'cursor-pointer hover:border-accent/60'
           )}
         >
           {getToastIcon(toast.type)}
@@ -63,9 +63,9 @@ export function ToastContainer() {
                       removeToast(toast.id);
                     }}
                     className={cn(
-                      'px-2.5 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer shadow-xs',
+                      'px-2.5 py-1 rounded text-[0.6875rem] font-semibold transition-all cursor-pointer shadow-xs',
                       act.variant === 'primary'
-                        ? 'bg-[#0078d4] hover:bg-[#106ebe] text-white'
+                        ? 'bg-accent hover:bg-accent-hover text-white'
                         : act.variant === 'danger'
                         ? 'bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/40 dark:hover:bg-red-900/60 dark:text-red-400 border border-red-200 dark:border-red-900/60'
                         : 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-700 dark:hover:bg-neutral-600 text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-600'

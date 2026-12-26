@@ -7,12 +7,12 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-[#0078d4] text-white hover:bg-[#106ebe] shadow-sm',
+        default: 'bg-accent text-white hover:bg-accent-hover shadow-sm',
         secondary: 'bg-neutral-100 text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700',
-        outline: 'border border-neutral-300 bg-transparent hover:bg-neutral-100 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800',
-        ghost: 'hover:bg-neutral-100 hover:text-neutral-900 text-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-100',
+        outline: 'border border-neutral-300 bg-transparent hover:bg-neutral-100 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-hover',
+        ghost: 'hover:bg-neutral-100 hover:text-neutral-900 text-neutral-600 dark:text-neutral-300 dark:hover:bg-hover dark:hover:text-neutral-100',
         destructive: 'bg-red-600 text-white hover:bg-red-700',
-        subtle: 'text-[#0078d4] hover:bg-blue-50 dark:hover:bg-blue-950/40',
+        subtle: 'text-accent-fg hover:bg-accent/10 dark:hover:bg-accent/20',
       },
       size: {
         default: 'h-8 px-3 py-1.5',

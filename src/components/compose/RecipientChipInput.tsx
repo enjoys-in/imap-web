@@ -135,18 +135,18 @@ export function RecipientChipInput({
 
         {/* Contact Suggestions Dropdown */}
         {showSuggestions && filteredSuggestions.length > 0 && (
-          <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50">
+          <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-xl py-1 z-50">
             {filteredSuggestions.map((s) => (
               <button
                 key={s.email}
                 type="button"
                 onMouseDown={() => addRecipient(s.name, s.email)}
-                className="w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2 cursor-pointer transition-colors"
+                className="w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <BimiAvatar name={s.name} email={s.email} size="sm" className="w-5 h-5 text-[10px]" />
+                <BimiAvatar name={s.name} email={s.email} size="sm" className="w-5 h-5 text-[0.625rem]" />
                 <div className="flex-1 min-w-0">
                   <div className="truncate font-medium text-neutral-800 dark:text-neutral-200">{s.name}</div>
-                  <div className="truncate text-[10px] text-neutral-400">{s.email}</div>
+                  <div className="truncate text-[0.625rem] text-neutral-400">{s.email}</div>
                 </div>
               </button>
             ))}

@@ -63,7 +63,7 @@ export function ComposeColorButton({ kind, onApply, disabled }: ComposeColorButt
                   pick('transparent');
                   close();
                 }}
-                className="w-full text-left px-1 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                className="w-full text-left px-1 py-1 rounded hover:bg-neutral-100 dark:hover:bg-hover cursor-pointer"
               >
                 No highlight
               </button>

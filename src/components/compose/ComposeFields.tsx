@@ -101,7 +101,7 @@ export function ComposeFields() {
           {attachments.map((file, idx) => (
             <div
               key={`${file.name}-${idx}`}
-              className="flex items-center gap-1.5 px-2 py-1 bg-neutral-100 dark:bg-neutral-800 rounded border border-neutral-200 dark:border-neutral-700 text-[11px]"
+              className="flex items-center gap-1.5 px-2 py-1 bg-neutral-100 dark:bg-neutral-800 rounded border border-neutral-200 dark:border-neutral-700 text-[0.6875rem]"
             >
               <Paperclip className="w-3 h-3 text-neutral-400" />
               <span className="truncate max-w-[140px] font-medium text-neutral-700 dark:text-neutral-300">
@@ -120,7 +120,7 @@ export function ComposeFields() {
           ))}
           <span
             className={cn(
-              'ml-auto self-center text-[11px] whitespace-nowrap',
+              'ml-auto self-center text-[0.6875rem] whitespace-nowrap',
               isNearAttachmentLimit(attachments)
                 ? 'text-amber-600 dark:text-amber-400 font-medium'
                 : 'text-neutral-400'

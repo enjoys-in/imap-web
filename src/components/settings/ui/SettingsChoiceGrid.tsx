@@ -47,15 +47,15 @@ export function SettingsChoiceGrid<T extends string>({
             className={cn(
               'flex items-start gap-2.5 p-2.5 rounded-md border text-left transition-all cursor-pointer',
               isOn
-                ? 'border-[#0078d4] bg-[#0078d4]/10 ring-1 ring-[#0078d4]'
-                : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-600'
+                ? 'border-accent bg-accent/10 ring-1 ring-accent'
+                : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-600'
             )}
           >
             <span
               className={cn(
                 'mt-0.5 w-4 h-4 shrink-0 flex items-center justify-center border',
                 multi ? 'rounded' : 'rounded-full',
-                isOn ? 'bg-[#0078d4] border-[#0078d4] text-white' : 'border-neutral-400 dark:border-neutral-600'
+                isOn ? 'bg-accent border-accent text-white' : 'border-neutral-400 dark:border-neutral-600'
               )}
             >
               {isOn && <Check className="w-3 h-3 stroke-[3]" />}
@@ -64,7 +64,7 @@ export function SettingsChoiceGrid<T extends string>({
             <span className="min-w-0">
               <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200 block">{opt.label}</span>
               {opt.description && (
-                <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block mt-0.5 leading-tight">
+                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 block mt-0.5 leading-tight">
                   {opt.description}
                 </span>
               )}

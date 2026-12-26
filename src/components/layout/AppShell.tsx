@@ -21,6 +21,7 @@ import { StartupBridge } from '@/components/layout/StartupBridge';
 import { ProtocolShareBridge } from '@/components/layout/ProtocolShareBridge';
 import { QueueDispatcherBridge } from '@/hooks/useQueueDispatcher';
 import { MailQueuesModal } from '@/components/mail/MailQueuesModal';
+import { QuickEventHost } from '@/components/calendar/QuickEventHost';
 import { MailToolsHost } from '@/components/mail/tools/MailToolsHost';
 import { MailActionController } from '@/components/mail/MailActionController';
 import { ROUTES, isLoginPath } from '@/constants';
@@ -32,7 +33,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isLoginPage) {
     return (
-      <main className="flex-1 flex overflow-hidden relative w-full h-full bg-neutral-50 dark:bg-[#0a0a0a]">
+      <main className="flex-1 flex overflow-hidden relative w-full h-full bg-neutral-50 dark:bg-canvas">
         <ThemeSyncBridge />
         {children}
         <ToastContainer />
@@ -55,7 +56,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <OfflineBanner />
       <div className="flex-1 flex overflow-hidden">
         <LeftNavigationRail />
-        <main className="flex-1 flex overflow-hidden relative">{children}</main>
+        <main className="flex-1 flex overflow-hidden relative">
+          <div key={pathname.split('/')[1]} className="animate-page flex-1 flex min-w-0 overflow-hidden">{children}</div>
+        </main>
       </div>
       <BottomNavigationRail />
       <ComposeModal />
@@ -63,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CommandPaletteModal />
       <MailQueuesModal />
       <MailToolsHost />
+      <QuickEventHost />
       <KeyboardShortcutsModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
       <ToastContainer />
       <GlobalAlertDialog />

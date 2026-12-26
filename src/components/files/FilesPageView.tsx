@@ -37,7 +37,7 @@ export function FilesPageView() {
   } = useFilesState();
 
   return (
-    <div className="flex-1 flex h-full overflow-hidden bg-white dark:bg-[#181818] select-none">
+    <div className="flex-1 flex h-full overflow-hidden bg-white dark:bg-surface select-none">
       {/* Category Sidebar */}
       <FilesSidebar
         activeCategory={activeCategory}
@@ -47,7 +47,7 @@ export function FilesPageView() {
       />
 
       {/* Main Files View */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-neutral-50/40 dark:bg-[#181818]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-neutral-50/40 dark:bg-surface">
         <FilesToolbar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}

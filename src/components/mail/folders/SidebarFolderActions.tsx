@@ -33,14 +33,14 @@ export function SidebarFolderActions({ activeAccId }: SidebarFolderActionsProps)
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 transition-colors cursor-pointer text-left"
+          className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white rounded hover:bg-neutral-200/70 dark:hover:bg-hover transition-colors cursor-pointer text-left"
         >
-          <FolderPlus className="w-4 h-4 text-blue-500" />
+          <FolderPlus className="w-4 h-4 text-accent-fg" />
           <span>New folder</span>
         </button>
         <Link
           href="/settings/accounts"
-          className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 transition-colors"
+          className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white rounded hover:bg-neutral-200/70 dark:hover:bg-hover transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>Add account</span>

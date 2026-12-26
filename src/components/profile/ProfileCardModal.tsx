@@ -42,13 +42,13 @@ export function ProfileCardModal({ contact, isOpen, onClose }: ProfileCardModalP
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-4">
-      <div className="bg-white dark:bg-[#1a1a1a] border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 animate-in fade-in zoom-in-95 duration-100 transition-colors">
+      <div className="bg-white dark:bg-surface border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden text-neutral-900 dark:text-neutral-100 animate-in fade-in zoom-in-95 duration-100 transition-colors">
         {/* Top Header Card matching Screenshot 2 */}
-        <div className="p-5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#1e1e1e] shrink-0 relative">
+        <div className="p-5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-canvas shrink-0 relative">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 cursor-pointer transition-colors"
+            className="absolute top-4 right-4 p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-hover cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -111,13 +111,13 @@ export function ProfileCardModal({ contact, isOpen, onClose }: ProfileCardModalP
                   className={cn(
                     'pb-2 transition-colors relative cursor-pointer whitespace-nowrap',
                     isActive
-                      ? 'text-[#0078d4] font-bold'
+                      ? 'text-accent-fg font-bold'
                       : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
                   )}
                 >
                   <span>{tab}</span>
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0078d4] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent rounded-full" />
                   )}
                 </button>
               );

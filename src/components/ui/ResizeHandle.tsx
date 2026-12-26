@@ -76,7 +76,7 @@ export function ResizeHandle({
     >
       <div
         className={cn(
-          'w-full h-full bg-transparent group-hover:bg-[#0078d4]/70 group-active:bg-[#0078d4] transition-colors',
+          'w-full h-full bg-transparent group-hover:bg-accent/70 group-active:bg-accent transition-colors',
           isVertical ? 'border-r border-transparent' : 'border-b border-transparent'
         )}
       />

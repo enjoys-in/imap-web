@@ -51,7 +51,7 @@ export function ThemePresetsCard() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">Saved looks &amp; reset</h3>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
             Save the current combination to switch back to it later, or restore AirSend defaults.
           </p>
         </div>

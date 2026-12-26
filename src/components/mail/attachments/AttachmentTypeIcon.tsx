@@ -26,7 +26,7 @@ const ICONS: Record<AttachmentIconGroup, { Icon: LucideIcon; color: string }> = 
   json: { Icon: FileCode, color: 'text-amber-600' },
   audio: { Icon: Volume2, color: 'text-pink-500' },
   video: { Icon: Video, color: 'text-indigo-500' },
-  calendar: { Icon: Calendar, color: 'text-[#0078d4]' },
+  calendar: { Icon: Calendar, color: 'text-accent-fg' },
   vcard: { Icon: User, color: 'text-teal-600' },
   archive: { Icon: Archive, color: 'text-yellow-600' },
   spreadsheet: { Icon: FileSpreadsheet, color: 'text-emerald-600' },

@@ -22,12 +22,12 @@ export interface AlertDialogProps {
 }
 
 const TYPE_CONFIG: Record<AlertType, { icon: React.ElementType; iconColor: string; iconBg: string; btnClass: string }> = {
-  info: { icon: Info, iconColor: 'text-[#0078d4] dark:text-blue-400', iconBg: 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-900', btnClass: 'bg-[#0078d4] hover:bg-[#106ebe] text-white' },
-  success: { icon: CheckCircle2, iconColor: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900', btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
-  warning: { icon: AlertTriangle, iconColor: 'text-amber-600 dark:text-amber-400', iconBg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900', btnClass: 'bg-amber-600 hover:bg-amber-700 text-white' },
+  info: { icon: Info, iconColor: 'text-accent-fg dark:text-accent-fg', iconBg: 'bg-accent/10 dark:bg-accent/20 border-accent/40 dark:border-accent/40', btnClass: 'bg-accent hover:bg-accent-hover text-white' },
+  success: { icon: CheckCircle2, iconColor: 'text-emerald-600 dark:text-emerald-400', iconBg: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-900', btnClass: 'bg-emerald-700 hover:bg-emerald-800 text-white' },
+  warning: { icon: AlertTriangle, iconColor: 'text-amber-600 dark:text-amber-400', iconBg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-900', btnClass: 'bg-amber-700 hover:bg-amber-800 text-white' },
   error: { icon: AlertCircle, iconColor: 'text-red-600 dark:text-red-400', iconBg: 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-900', btnClass: 'bg-red-600 hover:bg-red-700 text-white' },
-  confirm: { icon: HelpCircle, iconColor: 'text-indigo-600 dark:text-indigo-400', iconBg: 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-900', btnClass: 'bg-[#0078d4] hover:bg-[#106ebe] text-white' },
-  prompt: { icon: FolderPlus, iconColor: 'text-[#0078d4] dark:text-blue-400', iconBg: 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-900', btnClass: 'bg-[#0078d4] hover:bg-[#106ebe] text-white' },
+  confirm: { icon: HelpCircle, iconColor: 'text-indigo-600 dark:text-indigo-400', iconBg: 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-900', btnClass: 'bg-accent hover:bg-accent-hover text-white' },
+  prompt: { icon: FolderPlus, iconColor: 'text-accent-fg dark:text-accent-fg', iconBg: 'bg-accent/10 dark:bg-accent/20 border-accent/40 dark:border-accent/40', btnClass: 'bg-accent hover:bg-accent-hover text-white' },
 };
 
 export function AlertDialog({
@@ -70,7 +70,7 @@ export function AlertDialog({
       className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
       onClick={(e) => { if (e.target === e.currentTarget) { onCancel?.(); onClose(); } }}
     >
-      <div className="w-full max-w-sm bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-5 space-y-4 animate-in zoom-in-95 duration-150">
+      <div className="w-full max-w-sm bg-white dark:bg-canvas border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-2xl p-5 space-y-4 animate-in zoom-in-95 duration-150">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border shadow-2xs', cfg.iconBg, cfg.iconColor)}>
@@ -99,14 +99,14 @@ export function AlertDialog({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={placeholder}
-                className="w-full text-xs px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#181818] text-neutral-900 dark:text-white transition-all focus:outline-none focus:ring-2 focus:ring-[#0078d4]/50 focus:border-[#0078d4]"
+                className="w-full text-xs px-3 py-2 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-surface text-neutral-900 dark:text-white transition-all focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
               <button
                 type="button"
                 onClick={() => { onCancel?.(); onClose(); }}
-                className="px-3.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
               >
                 {cancelText || 'Cancel'}
               </button>
@@ -125,7 +125,7 @@ export function AlertDialog({
               <button
                 type="button"
                 onClick={() => { onCancel?.(); onClose(); }}
-                className="px-3.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-hover transition-colors cursor-pointer"
               >
                 {cancelText || 'Cancel'}
               </button>

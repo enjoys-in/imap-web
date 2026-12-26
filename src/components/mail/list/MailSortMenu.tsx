@@ -53,9 +53,9 @@ export function MailSortMenu() {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         className={cn(
-          'flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer px-1.5 py-0.5 rounded',
+          'flex items-center gap-1 text-[0.6875rem] font-medium transition-colors cursor-pointer px-1.5 py-0.5 rounded',
           isOpen
-            ? 'text-[#0078d4] dark:text-blue-400 bg-neutral-200/50 dark:bg-neutral-800'
+            ? 'text-accent-fg dark:text-accent-fg bg-neutral-200/50 dark:bg-neutral-800'
             : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
         )}
         title="Sort, order and layout"
@@ -65,8 +65,8 @@ export function MailSortMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-52 bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+        <div className="absolute right-0 top-full mt-1 w-52 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 z-50 text-xs animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Sort by
           </div>
 
@@ -78,18 +78,18 @@ export function MailSortMenu() {
               className={cn(
                 'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer',
                 sortField === field
-                  ? 'text-[#0078d4] dark:text-blue-400 font-semibold bg-neutral-50 dark:bg-neutral-800/60'
-                  : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/40'
+                  ? 'text-accent-fg dark:text-accent-fg font-semibold bg-neutral-50 dark:bg-neutral-800/60'
+                  : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover'
               )}
             >
               <span>{fieldLabels[field]}</span>
-              {sortField === field && <Check className="w-3.5 h-3.5 text-[#0078d4] dark:text-blue-400" />}
+              {sortField === field && <Check className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
             </button>
           ))}
 
           <div className="my-1 border-t border-neutral-200 dark:border-neutral-700/80" />
 
-          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <div className="px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Sort order
           </div>
 
@@ -99,12 +99,12 @@ export function MailSortMenu() {
             className={cn(
               'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer',
               sortDirection === 'desc'
-                ? 'text-[#0078d4] dark:text-blue-400 font-semibold bg-neutral-50 dark:bg-neutral-800/60'
-                : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/40'
+                ? 'text-accent-fg dark:text-accent-fg font-semibold bg-neutral-50 dark:bg-neutral-800/60'
+                : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover'
             )}
           >
             <span>{sortField === 'date' ? 'Newest on top' : sortField === 'size' ? 'Largest on top' : 'Z to A'}</span>
-            {sortDirection === 'desc' && <Check className="w-3.5 h-3.5 text-[#0078d4] dark:text-blue-400" />}
+            {sortDirection === 'desc' && <Check className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
           </button>
 
           <button
@@ -113,12 +113,12 @@ export function MailSortMenu() {
             className={cn(
               'w-full flex items-center justify-between px-3 py-1.5 text-left transition-colors cursor-pointer',
               sortDirection === 'asc'
-                ? 'text-[#0078d4] dark:text-blue-400 font-semibold bg-neutral-50 dark:bg-neutral-800/60'
-                : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800/40'
+                ? 'text-accent-fg dark:text-accent-fg font-semibold bg-neutral-50 dark:bg-neutral-800/60'
+                : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover'
             )}
           >
             <span>{sortField === 'date' ? 'Oldest on top' : sortField === 'size' ? 'Smallest on top' : 'A to Z'}</span>
-            {sortDirection === 'asc' && <Check className="w-3.5 h-3.5 text-[#0078d4] dark:text-blue-400" />}
+            {sortDirection === 'asc' && <Check className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
           </button>
 
           <MailSortLayoutOptions onSelect={() => setIsOpen(false)} />

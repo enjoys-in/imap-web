@@ -108,7 +108,7 @@ export function AccountServerForm({ account, accountPicker }: AccountServerFormP
           <div id="smtp" className="scroll-mt-4 space-y-3">
             <SmtpServerFields form={form} onChange={updateForm} />
             {sendingOff && (
-              <p className="text-[11px] text-amber-700 dark:text-amber-400">
+              <p className="text-[0.6875rem] text-amber-700 dark:text-amber-400">
                 Sending is off for this account. Enter the SMTP server, test it, then enable sending.
               </p>
             )}

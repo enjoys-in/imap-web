@@ -24,7 +24,7 @@ export function ShortcutConflictNotice({ pending, canSwap, onResolve, onCancel }
   return (
     <div
       role="alert"
-      className="mt-2 p-2.5 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-[11px] text-amber-900 dark:text-amber-200 space-y-2"
+      className="mt-2 p-2.5 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-[0.6875rem] text-amber-900 dark:text-amber-200 space-y-2"
     >
       <p className="flex flex-wrap items-center gap-1.5">
         <TriangleAlert className="w-3.5 h-3.5 shrink-0" />

@@ -41,18 +41,18 @@ function ReadOnlyAccountBanner({ account, onNavigate }: SmtpSetupBannerProps) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="h-8 px-3.5 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold flex items-center justify-center shrink-0"
+          className="h-8 px-3.5 rounded bg-amber-700 hover:bg-amber-800 text-white font-semibold flex items-center justify-center shrink-0"
         >
           {open ? 'Hide' : 'Set up sending'}
         </button>
       </div>
       {open && (
-        <div className="rounded-md bg-white dark:bg-[#1f1f1f] border border-amber-200 dark:border-amber-900/60 px-3 pb-3">
+        <div className="rounded-md bg-white dark:bg-canvas border border-amber-200 dark:border-amber-900/60 px-3 pb-3">
           <EnableSendingForm account={account} />
           <Link
             href="/settings/accounts/general#smtp"
             onClick={onNavigate}
-            className="inline-block mt-2 text-[11px] text-[#0078d4] hover:underline"
+            className="inline-block mt-2 text-[0.6875rem] text-accent-fg hover:underline"
           >
             All server settings
           </Link>

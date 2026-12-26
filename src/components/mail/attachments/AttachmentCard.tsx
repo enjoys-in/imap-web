@@ -16,7 +16,7 @@ interface AttachmentCardProps {
 }
 
 const ACTION =
-  'p-1 rounded text-neutral-500 hover:text-[#0078d4] hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer disabled:opacity-50';
+  'p-1 rounded text-neutral-500 hover:text-accent-fg hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors cursor-pointer disabled:opacity-50';
 
 /** One attachment tile: thumbnail or type icon, name, size, Open in new tab and Download. */
 export function AttachmentCard({ item, busy, onOpen, onDownload, onOpenInTab }: AttachmentCardProps) {
@@ -38,14 +38,14 @@ export function AttachmentCard({ item, busy, onOpen, onDownload, onOpenInTab }: 
         }
       }}
       title={`Preview ${attachment.fileName}`}
-      className="group w-44 flex flex-col bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-md shadow-xs text-xs hover:border-[#0078d4] focus-visible:outline-2 focus-visible:outline-[#0078d4] transition-colors cursor-pointer"
+      className="group w-44 flex flex-col bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-md shadow-xs text-xs hover:border-accent focus-visible:outline-2 focus-visible:outline-accent transition-colors cursor-pointer"
     >
       <AttachmentThumbnail item={item} />
       <div className="flex items-center gap-2 px-2 py-1.5 border-t border-neutral-200 dark:border-neutral-700">
         <AttachmentTypeIcon group={info.icon} className="w-4 h-4" />
         <div className="min-w-0 flex-1">
           <p className="font-medium text-neutral-800 dark:text-neutral-200 truncate">{attachment.fileName}</p>
-          <p className="text-[11px] text-neutral-400 flex items-center gap-1">
+          <p className="text-[0.6875rem] text-neutral-400 flex items-center gap-1">
             {formatFileSize(attachment.size)}
             {info.dangerous && (
               <span className="inline-flex items-center gap-0.5 text-amber-600" title="This file type can run code">
@@ -67,7 +67,7 @@ export function AttachmentCard({ item, busy, onOpen, onDownload, onOpenInTab }: 
           title="Download"
           aria-label={`Download ${attachment.fileName}`}
         >
-          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0078d4]" /> : <Download className="w-3.5 h-3.5" />}
+          {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin text-accent-fg" /> : <Download className="w-3.5 h-3.5" />}
         </button>
       </div>
     </div>

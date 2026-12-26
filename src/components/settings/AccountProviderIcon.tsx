@@ -11,7 +11,7 @@ export function AccountProviderIcon({ type = 'IMAP', className = '' }: AccountPr
   if (type === 'Outlook.com') {
     return (
       <div
-        className={`w-8 h-8 rounded bg-[#0078d4] flex items-center justify-center text-white shadow-xs shrink-0 ${className}`}
+        className={`w-8 h-8 rounded bg-accent flex items-center justify-center text-white shadow-xs shrink-0 ${className}`}
         title="Outlook.com"
       >
         <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white">
@@ -25,7 +25,7 @@ export function AccountProviderIcon({ type = 'IMAP', className = '' }: AccountPr
   if (type === 'Microsoft 365') {
     return (
       <div
-        className={`w-8 h-8 rounded bg-gradient-to-tr from-[#0078d4] via-[#6b21a8] to-[#d83b01] flex items-center justify-center text-white shadow-xs shrink-0 ${className}`}
+        className={`w-8 h-8 rounded bg-gradient-to-tr from-accent via-[#6b21a8] to-[#d83b01] flex items-center justify-center text-white shadow-xs shrink-0 ${className}`}
         title="Microsoft 365"
       >
         <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white">

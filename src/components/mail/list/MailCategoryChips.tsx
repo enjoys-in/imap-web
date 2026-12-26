@@ -28,13 +28,13 @@ export function MailCategoryChips({ email, max = 2 }: { email: MailMessageMetada
         <span
           key={cat.id}
           title={cat.name}
-          className="text-[10px] leading-4 px-1.5 rounded-sm font-medium truncate max-w-24"
+          className="text-[0.625rem] leading-4 px-1.5 rounded-sm font-medium truncate max-w-24"
           style={{ backgroundColor: `color-mix(in srgb, ${cat.color} 18%, transparent)`, color: cat.color }}
         >
           {cat.name}
         </span>
       ))}
-      {matched.length > max && <span className="text-[10px] text-neutral-500">+{matched.length - max}</span>}
+      {matched.length > max && <span className="text-[0.625rem] text-neutral-500">+{matched.length - max}</span>}
     </span>
   );
 }

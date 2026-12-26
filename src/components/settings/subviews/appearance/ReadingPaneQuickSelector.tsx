@@ -23,12 +23,12 @@ export function ReadingPaneQuickSelector() {
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Reading Pane Layout
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Select where the message reading pane opens when viewing email conversations.
         </p>
       </div>
 
-      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a]">
+      <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface">
         <ReadingPaneLayoutGrid
           readingPaneLayout={readingPaneLayout}
           onSelectLayout={(layout: ReadingPaneLayout) => updateSettings({ readingPaneLayout: layout })}
@@ -39,10 +39,10 @@ export function ReadingPaneQuickSelector() {
         <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           Message Conversation Order
         </h4>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
           Choose whether newest messages appear at the top or bottom of a thread.
         </p>
-        <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a]">
+        <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface">
           <ReadingPaneOrderGrid
             messageOrder={messageOrder}
             onSelectOrder={(order: MessageOrder) => updateSettings({ messageOrder: order })}
@@ -54,10 +54,10 @@ export function ReadingPaneQuickSelector() {
         <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
           After Moving or Deleting
         </h4>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
           What do you want to happen when you move or delete the item you are viewing?
         </p>
-        <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] space-y-2">
+        <div className="p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface space-y-2">
           {[
             { id: 'openNext' as AfterMoveOrDelete, label: 'Open the next item' },
             { id: 'openPrevious' as AfterMoveOrDelete, label: 'Open the previous item' },
@@ -72,7 +72,7 @@ export function ReadingPaneQuickSelector() {
                 name="afterMoveOrDelete"
                 checked={afterMoveOrDelete === item.id}
                 onChange={() => updateSettings({ afterMoveOrDelete: item.id })}
-                className="accent-[#0078d4] w-4 h-4 cursor-pointer"
+                className="accent-accent w-4 h-4 cursor-pointer"
               />
               <span>{item.label}</span>
             </label>
@@ -86,7 +86,7 @@ export function ReadingPaneQuickSelector() {
             type="checkbox"
             checked={showDeletedItems}
             onChange={(e) => updateSettings({ showDeletedItems: e.target.checked })}
-            className="accent-[#0078d4] w-4 h-4 rounded"
+            className="accent-accent w-4 h-4 rounded"
           />
           <span className="font-medium">Show deleted items in conversations</span>
         </label>

@@ -28,7 +28,7 @@ export function SmtpCheckRow({ test, onTest, onEnable, enabling = false, saveErr
           type="button"
           onClick={onTest}
           disabled={busy}
-          className={`${BUTTON} border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800`}
+          className={`${BUTTON} border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover`}
         >
           {test.status === 'testing' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           Test SMTP
@@ -38,7 +38,7 @@ export function SmtpCheckRow({ test, onTest, onEnable, enabling = false, saveErr
             type="button"
             onClick={onEnable}
             disabled={busy}
-            className={`${BUTTON} bg-[#0078d4] hover:bg-[#106ebe] text-white`}
+            className={`${BUTTON} bg-accent hover:bg-accent-hover text-white`}
           >
             {enabling && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Enable sending
@@ -46,12 +46,12 @@ export function SmtpCheckRow({ test, onTest, onEnable, enabling = false, saveErr
         )}
       </div>
       {failure ? (
-        <p role="alert" className="flex items-start gap-1.5 text-[11px] text-red-600 dark:text-red-400">
+        <p role="alert" className="flex items-start gap-1.5 text-[0.6875rem] text-red-600 dark:text-red-400">
           <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
           <span>{failure}</span>
         </p>
       ) : test.status === 'ok' && test.message ? (
-        <p aria-live="polite" className="flex items-start gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400">
+        <p aria-live="polite" className="flex items-start gap-1.5 text-[0.6875rem] text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="w-3.5 h-3.5 mt-px shrink-0" />
           <span>{test.message}</span>
         </p>

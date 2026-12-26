@@ -23,7 +23,7 @@ export function RightAppsRail() {
   const toggleApp = useRightAppsStore((s) => s.toggleApp);
 
   return (
-    <aside className="hidden md:flex w-10 bg-neutral-100 dark:bg-[#181818] border-l border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors z-20">
+    <aside className="hidden md:flex w-10 bg-neutral-100 dark:bg-surface border-l border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors z-20">
       <div className="flex flex-col items-center gap-2 w-full">
         {APPS.map(({ id, label, icon: Icon }) => {
           const isActive = activeApp === id;
@@ -35,12 +35,12 @@ export function RightAppsRail() {
               className={cn(
                 'w-7 h-7 flex items-center justify-center rounded transition-colors relative cursor-pointer group',
                 isActive
-                  ? 'text-[#0078d4] bg-neutral-200 dark:bg-neutral-800 shadow-xs'
-                  : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800/60'
+                  ? 'text-accent-fg bg-neutral-200 dark:bg-neutral-800 shadow-xs'
+                  : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-200/60 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-hover'
               )}
             >
               {isActive && (
-                <span className="absolute right-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-l" />
+                <span className="absolute right-0 top-1 bottom-1 w-0.5 bg-accent rounded-l" />
               )}
               <Icon className="w-4 h-4 transition-transform group-hover:scale-105" />
             </button>

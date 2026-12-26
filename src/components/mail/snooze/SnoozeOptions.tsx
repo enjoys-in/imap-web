@@ -33,8 +33,8 @@ export function SnoozeOptions({ onPick, dense = false }: SnoozeOptionsProps) {
   const customDate = new Date(custom);
   const customValid = !Number.isNaN(customDate.getTime()) && customDate > now;
   const row = cn(
-    'w-full flex items-center justify-between text-left rounded transition-colors cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-800',
-    dense ? 'px-2 py-1 text-[11px]' : 'px-3 py-2 text-xs'
+    'w-full flex items-center justify-between text-left rounded transition-colors cursor-pointer hover:bg-neutral-100 dark:hover:bg-hover',
+    dense ? 'px-2 py-1 text-[0.6875rem]' : 'px-3 py-2 text-xs'
   );
 
   return (
@@ -48,7 +48,7 @@ export function SnoozeOptions({ onPick, dense = false }: SnoozeOptionsProps) {
               <Icon className="w-3.5 h-3.5 text-neutral-500" />
               <span>{preset.label}</span>
             </span>
-            <span className="text-[10px] text-neutral-400">{formatSnoozeTime(until, now)}</span>
+            <span className="text-[0.625rem] text-neutral-400">{formatSnoozeTime(until, now)}</span>
           </button>
         );
       })}
@@ -67,13 +67,13 @@ export function SnoozeOptions({ onPick, dense = false }: SnoozeOptionsProps) {
             value={custom}
             min={toLocalInput(now)}
             onChange={(e) => setCustom(e.target.value)}
-            className="flex-1 min-w-0 h-7 px-1.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1f1f1f] text-[11px]"
+            className="flex-1 min-w-0 h-7 px-1.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-canvas text-[0.6875rem]"
           />
           <button
             type="button"
             disabled={!customValid}
             onClick={() => onPick(customDate)}
-            className="h-7 px-2 rounded bg-[#0078d4] hover:bg-[#106ebe] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+            className="h-7 px-2 rounded bg-accent hover:bg-accent-hover text-white text-[0.6875rem] font-semibold cursor-pointer disabled:opacity-50"
           >
             Snooze
           </button>

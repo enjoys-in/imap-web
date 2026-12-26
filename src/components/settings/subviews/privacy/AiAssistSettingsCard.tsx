@@ -7,7 +7,7 @@ import { useAiSettingsStore } from '@/stores/useAiSettingsStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 
-const FIELD_CLASS = cn(SETTINGS_INPUT_CLASS, 'w-full sm:w-72 font-mono text-[11px]');
+const FIELD_CLASS = cn(SETTINGS_INPUT_CLASS, 'w-full sm:w-72 font-mono text-[0.6875rem]');
 
 /** Bring-your-own-key AI assist; it sends mail text to the chosen endpoint, so it needs Connected experiences. */
 export function AiAssistSettingsCard() {
@@ -25,7 +25,7 @@ export function AiAssistSettingsCard() {
       description="Thread summaries through any OpenAI-compatible endpoint (OpenAI, OpenRouter, Ollama, Groq). The key stays in this browser."
     >
       {!connected && (
-        <p className="text-[11px] text-amber-700 dark:text-amber-400">
+        <p className="text-[0.6875rem] text-amber-700 dark:text-amber-400">
           Connected experiences are off, so AI assist makes no requests until you turn them back on.
         </p>
       )}

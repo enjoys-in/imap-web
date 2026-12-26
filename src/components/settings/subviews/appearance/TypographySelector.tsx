@@ -29,9 +29,9 @@ const LINE_HEIGHT_OPTIONS: readonly { value: LineHeightChoice; label: string; de
 
 const OPTION_CLASS = 'p-2 rounded-md border text-center transition-all cursor-pointer';
 const SELECTED_CLASS =
-  'border-[#0078d4] bg-[#0078d4]/10 dark:bg-[#0078d4]/15 font-semibold text-[#0078d4] dark:text-blue-400';
+  'border-accent bg-accent/10 dark:bg-accent/15 font-semibold text-accent-fg dark:text-accent-fg';
 const IDLE_CLASS =
-  'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-300 hover:border-neutral-400';
+  'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface text-neutral-700 dark:text-neutral-300 hover:border-neutral-400';
 
 export function TypographySelector() {
   const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
@@ -56,10 +56,10 @@ export function TypographySelector() {
     <div className="space-y-4">
       <div>
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs flex items-center gap-1.5">
-          <Type className="w-3.5 h-3.5 text-[#0078d4]" />
+          <Type className="w-3.5 h-3.5 text-accent-fg" />
           <span>Typography</span>
         </h3>
-        <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+        <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
           Typeface, text scale and line spacing for the whole app. &ldquo;Match Look/Style&rdquo; uses {styleFontLabel} for {styleLabel}.
         </p>
       </div>
@@ -90,7 +90,7 @@ export function TypographySelector() {
                   Aa
                 </span>
                 <span className="text-xs block truncate mt-0.5">{opt.label}</span>
-                <span className="text-[10px] text-neutral-500 block truncate font-normal">{opt.hint}</span>
+                <span className="text-[0.625rem] text-neutral-500 block truncate font-normal">{opt.hint}</span>
               </button>
             );
           })}
@@ -104,17 +104,17 @@ export function TypographySelector() {
             onChange={(e) => setCustomDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && commitCustom()}
             placeholder='Custom font, e.g. "IBM Plex Sans", Nunito'
-            className="h-8 px-3 flex-1 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#222222] text-xs focus:outline-none focus:border-[#0078d4]"
+            className="h-8 px-3 flex-1 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-xs focus:outline-none focus:border-accent"
           />
           <button
             type="button"
             onClick={commitCustom}
-            className="h-8 px-3 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold cursor-pointer shrink-0"
+            className="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold cursor-pointer shrink-0"
           >
             Use custom font
           </button>
         </div>
-        <p className="text-[10px] text-neutral-500 dark:text-neutral-400">
+        <p className="text-[0.625rem] text-neutral-500 dark:text-neutral-400">
           Custom fonts must be installed on this device; unavailable faces fall back to your system font.
         </p>
       </div>
@@ -131,7 +131,7 @@ export function TypographySelector() {
                 className={cn(OPTION_CLASS, fontSize === opt.value ? SELECTED_CLASS : IDLE_CLASS)}
               >
                 <span className="text-xs block">{opt.label}</span>
-                <span className="text-[10px] text-neutral-500 block mt-0.5">{opt.desc}</span>
+                <span className="text-[0.625rem] text-neutral-500 block mt-0.5">{opt.desc}</span>
               </button>
             ))}
           </div>
@@ -148,7 +148,7 @@ export function TypographySelector() {
                 className={cn(OPTION_CLASS, lineHeight === opt.value ? SELECTED_CLASS : IDLE_CLASS)}
               >
                 <span className="text-xs block">{opt.label}</span>
-                <span className="text-[10px] text-neutral-500 block mt-0.5">{opt.desc}</span>
+                <span className="text-[0.625rem] text-neutral-500 block mt-0.5">{opt.desc}</span>
               </button>
             ))}
           </div>
@@ -156,7 +156,7 @@ export function TypographySelector() {
       </div>
 
       <div
-        className="p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a]"
+        className="p-3 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface"
         style={{ fontFamily: effectiveFont }}
       >
         <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">Quarterly planning — agenda attached</p>

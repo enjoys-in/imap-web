@@ -28,7 +28,7 @@ export function ReadingPaneOrderGrid({
             <div
               className={cn(
                 'w-full aspect-[4/3] rounded-lg p-1.5 flex flex-col gap-1 transition-all bg-neutral-900 border border-neutral-700 shadow-sm overflow-hidden',
-                isSelected ? 'border-2 border-[#0078d4] ring-2 ring-[#0078d4]/40 bg-[#161616]' : 'group-hover:border-neutral-500'
+                isSelected ? 'border-2 border-accent ring-2 ring-accent/40 bg-[#161616]' : 'group-hover:border-neutral-500'
               )}
             >
               <div className="h-2 w-full bg-neutral-700/80 rounded-xs shrink-0" />
@@ -37,7 +37,7 @@ export function ReadingPaneOrderGrid({
                 <div className="flex-1 flex flex-col justify-between py-0.5 min-h-0">
                   {opt.id === 'newestOnTop' ? (
                     <>
-                      <div className="h-3 w-full bg-[#0078d4] rounded-xs shrink-0" />
+                      <div className="h-3 w-full bg-accent rounded-xs shrink-0" />
                       <div className="h-2 w-full bg-neutral-800 rounded-xs shrink-0" />
                       <div className="h-2 w-full bg-neutral-800 rounded-xs shrink-0" />
                     </>
@@ -45,7 +45,7 @@ export function ReadingPaneOrderGrid({
                     <>
                       <div className="h-2 w-full bg-neutral-800 rounded-xs shrink-0" />
                       <div className="h-2 w-full bg-neutral-800 rounded-xs shrink-0" />
-                      <div className="h-3 w-full bg-[#0078d4] rounded-xs shrink-0" />
+                      <div className="h-3 w-full bg-accent rounded-xs shrink-0" />
                     </>
                   )}
                 </div>
@@ -54,7 +54,7 @@ export function ReadingPaneOrderGrid({
             <span
               className={cn(
                 'text-xs transition-colors',
-                isSelected ? 'font-bold text-[#0078d4] dark:text-blue-400' : 'text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white'
+                isSelected ? 'font-bold text-accent-fg dark:text-accent-fg' : 'text-neutral-700 dark:text-neutral-300 group-hover:text-neutral-900 dark:group-hover:text-white'
               )}
             >
               {opt.label}

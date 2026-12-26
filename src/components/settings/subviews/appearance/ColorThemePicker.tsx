@@ -43,10 +43,10 @@ export function ColorThemePicker() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs flex items-center gap-1.5">
-            <Palette className="w-3.5 h-3.5 text-[#0078d4]" />
+            <Palette className="w-3.5 h-3.5 text-accent-fg" />
             <span>Color Theme Presets</span>
           </h3>
-          <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
+          <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 mt-0.5">
             Choose OLED, Midnight, Sepia, High Contrast, brand palettes, or classic editor themes.
           </p>
         </div>
@@ -58,9 +58,9 @@ export function ColorThemePicker() {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                'px-2 py-1 text-[10px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap',
+                'px-2 py-1 text-[0.625rem] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap',
                 activeTab === tab.id
-                  ? 'bg-white dark:bg-[#252525] text-neutral-900 dark:text-white shadow-2xs'
+                  ? 'bg-white dark:bg-elevated text-neutral-900 dark:text-white shadow-2xs'
                   : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
               )}
             >
@@ -81,8 +81,8 @@ export function ColorThemePicker() {
               className={cn(
                 'group p-2 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-2',
                 isSelected
-                  ? 'border-[#0078d4] bg-[#0078d4]/10 ring-1 ring-[#0078d4]'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#1a1a1a] hover:border-neutral-400 dark:hover:border-neutral-600'
+                  ? 'border-accent bg-accent/10 ring-1 ring-accent'
+                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface hover:border-neutral-400 dark:hover:border-neutral-600'
               )}
             >
               {/* 4-Swatch Thumbnail */}
@@ -99,7 +99,7 @@ export function ColorThemePicker() {
                   <div className="h-1.5 w-3/4 rounded-full" style={{ backgroundColor: preset.bgElevated }} />
                 </div>
                 {isSelected && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#0078d4] text-white flex items-center justify-center shadow-xs">
+                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shadow-xs">
                     <Check className="w-2.5 h-2.5 stroke-[3]" />
                   </span>
                 )}
@@ -107,14 +107,14 @@ export function ColorThemePicker() {
 
               <div className="min-w-0">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                  <span className="text-[0.6875rem] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
                     {preset.label}
                   </span>
-                  <span className="text-[9px] uppercase font-medium text-neutral-400 shrink-0">
+                  <span className="text-[0.5625rem] uppercase font-medium text-neutral-400 shrink-0">
                     {preset.isDark ? 'Dark' : 'Light'}
                   </span>
                 </div>
-                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate block">
+                <span className="text-[0.625rem] text-neutral-500 dark:text-neutral-400 truncate block">
                   {preset.description}
                 </span>
               </div>

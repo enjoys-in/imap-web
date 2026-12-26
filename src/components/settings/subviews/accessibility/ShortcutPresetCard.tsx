@@ -50,7 +50,7 @@ export function ShortcutPresetCard({
     >
       <SettingsChoiceGrid options={PRESET_CHOICES} value={preset} onSelect={onPresetChange} columns={3} />
       {(!shortcutsEnabled || conflictCount > 0) && (
-        <div className="space-y-1 text-[11px]">
+        <div className="space-y-1 text-[0.6875rem]">
           {!shortcutsEnabled && (
             <p className="text-neutral-500 dark:text-neutral-400">
               Shortcuts are turned off. Turn on “Single-key shortcuts” above and save to use these keys.

@@ -35,7 +35,7 @@ export function DangerNotice({ onDownload, onCancel }: { onDownload: () => void;
 export function FileInfoCard({ item, reason, onDownload }: { item: AttachmentItem; reason: string; onDownload: () => void }) {
   const { attachment, info } = item;
   return (
-    <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 shadow-xl p-6 space-y-4 text-center">
+    <div className="w-full max-w-md rounded-xl bg-white dark:bg-canvas text-neutral-900 dark:text-neutral-100 shadow-xl p-6 space-y-4 text-center">
       <div className="mx-auto w-16 h-16 rounded-2xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
         <AttachmentTypeIcon group={info.icon} className="w-8 h-8" />
       </div>

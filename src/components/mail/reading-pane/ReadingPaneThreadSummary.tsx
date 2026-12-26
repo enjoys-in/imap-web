@@ -92,11 +92,11 @@ export function ReadingPaneThreadSummary({
               <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">
                 Key Points &amp; Action Items
               </span>
-              <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+              <span className="text-[0.625rem] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
                 {summary.actionItems.length} tasks
               </span>
             </div>
-            <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1 mt-0.5">
+            <p className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 line-clamp-1 mt-0.5">
               {summary.summaryPoints[0]}
             </p>
           </div>
@@ -109,7 +109,7 @@ export function ReadingPaneThreadSummary({
                 type="button"
                 disabled={aiLoading}
                 onClick={(e) => { e.stopPropagation(); void runAi('summary'); }}
-                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
+                className="text-[0.6875rem] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
                 title="Generate AI summary using your BYO API key"
               >
                 {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
@@ -119,7 +119,7 @@ export function ReadingPaneThreadSummary({
                 type="button"
                 disabled={aiLoading}
                 onClick={(e) => { e.stopPropagation(); void runAi('translate'); }}
-                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
+                className="text-[0.6875rem] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
                 title="Translate email using your BYO API key"
               >
                 <Languages className="w-3 h-3" />
@@ -132,7 +132,7 @@ export function ReadingPaneThreadSummary({
               e.stopPropagation();
               handleCopy();
             }}
-            className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-2 py-1 rounded"
+            className="text-[0.6875rem] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-2 py-1 rounded"
           >
             {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
             <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
@@ -157,7 +157,7 @@ export function ReadingPaneThreadSummary({
           )}
           {summary.summaryPoints.length > 0 && (
             <div>
-              <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-bold text-neutral-400 uppercase tracking-wider mb-1">
                 <ListOrdered className="w-3 h-3 text-indigo-500" />
                 <span>Discussion Highlights</span>
               </div>
@@ -173,7 +173,7 @@ export function ReadingPaneThreadSummary({
 
           {summary.actionItems.length > 0 && (
             <div>
-              <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1 text-[0.6875rem] font-bold text-neutral-400 uppercase tracking-wider mb-1">
                 <CheckSquare className="w-3 h-3 text-emerald-500" />
                 <span>Detected Action Items</span>
               </div>

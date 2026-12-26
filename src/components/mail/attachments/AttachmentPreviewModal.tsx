@@ -73,7 +73,7 @@ export function AttachmentPreviewModal(props: AttachmentPreviewModalProps) {
       aria-label={`Preview of ${item.attachment.fileName}`}
       tabIndex={-1}
       ref={focusDialog}
-      className="fixed inset-0 z-[9995] flex flex-col bg-neutral-950/90 backdrop-blur-xs outline-none animate-in fade-in duration-150"
+      className="always-dark fixed inset-0 z-[9995] flex flex-col bg-neutral-950/90 backdrop-blur-xs outline-none animate-in fade-in duration-150"
     >
       <AttachmentPreviewHeader
         item={item}

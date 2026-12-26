@@ -88,10 +88,10 @@ export function ComposeEditor() {
       />
 
       {isDragOver && (
-        <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/20 backdrop-blur-xs border-2 border-dashed border-[#0078d4] z-20 flex flex-col items-center justify-center pointer-events-none">
-          <UploadCloud className="w-10 h-10 text-[#0078d4] animate-bounce" />
-          <p className="text-sm font-semibold text-[#0078d4] mt-2">Drop files here to attach</p>
-          <p className="text-xs text-[#0078d4]/80 mt-0.5">
+        <div className="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/20 backdrop-blur-xs border-2 border-dashed border-accent z-20 flex flex-col items-center justify-center pointer-events-none">
+          <UploadCloud className="w-10 h-10 text-accent-fg animate-bounce" />
+          <p className="text-sm font-semibold text-accent-fg mt-2">Drop files here to attach</p>
+          <p className="text-xs text-accent-fg/80 mt-0.5">
             Up to {formatFileSize(MAX_ATTACHMENT_TOTAL_BYTES)} total per message
           </p>
         </div>
@@ -123,7 +123,7 @@ export function ComposeEditor() {
           style={{ fontFamily: COMPOSE_FONT.family, fontSize: COMPOSE_FONT.size }}
           className={cn(
             'absolute inset-0 overflow-y-auto p-3 focus:outline-none leading-normal break-words',
-            '[&_blockquote]:my-1 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#0078d4] [&_a]:underline [&_img]:max-w-full',
+            '[&_blockquote]:my-1 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-accent-fg [&_a]:underline [&_img]:max-w-full',
             painter.active && 'cursor-copy'
           )}
         />

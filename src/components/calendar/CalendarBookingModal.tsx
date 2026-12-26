@@ -119,17 +119,17 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
 
   return (
     <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-xl bg-white dark:bg-[#1f1f1f] rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-xl bg-white dark:bg-canvas rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            <div className="w-10 h-10 rounded-xl bg-accent/10 dark:bg-accent/20 border border-accent/40 dark:border-accent/40 flex items-center justify-center text-accent-fg dark:text-accent-fg">
               <Link2 className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
                 <span>Personal Booking Page</span>
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                <span className="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded-full bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg">
                   Calendly Style
                 </span>
               </h3>
@@ -142,7 +142,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors flex items-center justify-center cursor-pointer"
+            className="w-7 h-7 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -151,7 +151,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
         {/* Shareable Link Box */}
         <div className="p-4 sm:p-5 space-y-4 overflow-y-auto">
           <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-2">
-            <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+            <span className="text-[0.6875rem] font-bold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
               Your Shareable Booking Link
             </span>
             <div className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied!' : 'Copy Link'}</span>
@@ -171,7 +171,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
 
           {/* Interactive Scheduling Simulation */}
           <div className="space-y-3 pt-1">
-            <span className="text-[11px] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
+            <span className="text-[0.6875rem] font-bold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider block">
               Meeting Slot Preview
             </span>
 
@@ -187,7 +187,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                   onClick={() => setDuration(d)}
                   className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     duration === d
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-accent text-white shadow-xs'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
                   }`}
                 >
@@ -205,11 +205,11 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                   onClick={() => setSelectedDayOffset(day.offset)}
                   className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
                     selectedDayOffset === day.offset
-                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-600 dark:text-blue-400 font-bold shadow-xs'
-                      : 'border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300'
+                      ? 'bg-accent/10 dark:bg-accent/20 border-accent/40 text-accent-fg dark:text-accent-fg font-bold shadow-xs'
+                      : 'border-neutral-200 dark:border-neutral-700/80 hover:bg-neutral-50 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300'
                   }`}
                 >
-                  <div className="text-[10px] uppercase font-bold tracking-wider">{day.dayName}</div>
+                  <div className="text-[0.625rem] uppercase font-bold tracking-wider">{day.dayName}</div>
                   <div className="text-sm font-extrabold mt-0.5">{day.dateStr}</div>
                 </button>
               ))}
@@ -228,8 +228,8 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                     onClick={() => setSelectedTimeSlot(slot)}
                     className={`py-2 px-3 rounded-lg border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                       selectedTimeSlot === slot
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                        : 'border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                        ? 'bg-accent text-white border-accent/40 shadow-xs'
+                        : 'border-neutral-200 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300'
                     }`}
                   >
                     <Clock className="w-3 h-3" />
@@ -247,7 +247,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                   placeholder="Guest Name (e.g. Sarah Connor)"
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full text-xs px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                  className="w-full text-xs px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
                   required
                 />
                 <input
@@ -255,7 +255,7 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                   placeholder="Guest Email (sarah@example.com)"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full text-xs px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                  className="w-full text-xs px-3 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-1 focus:ring-accent/40"
                   required
                 />
               </div>
@@ -264,14 +264,14 @@ export function CalendarBookingModal({ open, onClose }: CalendarBookingModalProp
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3 py-1.5 text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg cursor-pointer"
+                  className="px-3 py-1.5 text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-hover rounded-lg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isBooking}
-                  className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>{isBooking ? 'Scheduling...' : 'Book Meeting Slot'}</span>

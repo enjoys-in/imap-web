@@ -59,7 +59,7 @@ export function InAppNotificationsCard({ draft, setField }: NotificationCardProp
               <span>Play test sound</span>
             </button>
             <button type="button" onClick={previewBanner} className={SETTINGS_BUTTON_CLASS}>
-              <Sparkles className="w-3.5 h-3.5 text-[#0078d4]" />
+              <Sparkles className="w-3.5 h-3.5 text-accent-fg" />
               <span>Preview banner</span>
             </button>
           </div>

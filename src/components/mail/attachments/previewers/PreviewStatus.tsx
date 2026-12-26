@@ -5,7 +5,7 @@ import { AlertCircle, Eye, Loader2, RefreshCw } from '@/components/ui/icons';
 import { formatFileSize } from '@/lib/utils';
 
 export const PREVIEW_BUTTON =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#0078d4] text-white hover:bg-[#106ebe] transition-colors cursor-pointer';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-accent text-white hover:bg-accent-hover transition-colors cursor-pointer';
 
 /** Streamed-bytes progress while a part downloads. */
 export function PreviewLoading({ received, total }: { received: number; total: number }) {

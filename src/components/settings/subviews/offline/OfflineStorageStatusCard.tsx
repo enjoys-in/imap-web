@@ -17,8 +17,8 @@ const SYNC_TEXT: Record<StorageOverview['periodicSync'], string> = {
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="p-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-[#222222]/50">
-      <div className="text-[10px] uppercase tracking-wider font-semibold text-neutral-400">{label}</div>
+    <div className="p-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-elevated/50">
+      <div className="text-[0.625rem] uppercase tracking-wider font-semibold text-neutral-400">{label}</div>
       <div className="mt-0.5 font-semibold text-neutral-800 dark:text-neutral-100">{value}</div>
     </div>
   );
@@ -36,7 +36,7 @@ export function OfflineStorageStatusCard() {
       title="Storage on this device"
       icon={HardDrive}
       actions={
-        <span className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
+        <span className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-neutral-600 dark:text-neutral-300">
           <span className={cn('w-2 h-2 rounded-full', isOnline ? 'bg-green-500' : 'bg-amber-500')} />
           {isOnline ? 'Online' : 'Working offline'}
         </span>
@@ -58,10 +58,10 @@ export function OfflineStorageStatusCard() {
           </div>
           {usedShare !== null && (
             <div className="h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
-              <div className="h-full bg-[#0078d4]" style={{ width: `${Math.max(usedShare, 1)}%` }} />
+              <div className="h-full bg-accent" style={{ width: `${Math.max(usedShare, 1)}%` }} />
             </div>
           )}
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
             <dt>Offline app shell</dt>
             <dd className="text-neutral-800 dark:text-neutral-200">{o.offlineWorker ? 'Installed' : 'Not installed'}</dd>
             <dt>Background sync</dt>

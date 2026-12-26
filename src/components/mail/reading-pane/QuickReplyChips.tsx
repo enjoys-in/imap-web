@@ -31,8 +31,8 @@ export function QuickReplyChips({ email }: QuickReplyChipsProps) {
 
   return (
     <div className="px-4 py-2 border-t border-neutral-100 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/30">
-      <div className="flex items-center gap-1.5 text-[11px] text-neutral-400 font-medium mb-1.5">
-        <Sparkles className="w-3 h-3 text-[#0078d4]" />
+      <div className="flex items-center gap-1.5 text-[0.6875rem] text-neutral-400 font-medium mb-1.5">
+        <Sparkles className="w-3 h-3 text-accent-fg" />
         <span>Quick Reply:</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -41,7 +41,7 @@ export function QuickReplyChips({ email }: QuickReplyChipsProps) {
             key={text}
             type="button"
             onClick={() => handleChipClick(text)}
-            className="px-2.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-[#222222] hover:border-[#0078d4] hover:text-[#0078d4] text-neutral-700 dark:text-neutral-300 text-xs font-normal transition-all shadow-2xs hover:shadow-xs flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-elevated hover:border-accent hover:text-accent-fg text-neutral-700 dark:text-neutral-300 text-xs font-normal transition-all shadow-2xs hover:shadow-xs flex items-center gap-1 cursor-pointer"
           >
             <CornerUpLeft className="w-3 h-3 opacity-60" />
             <span>{text}</span>

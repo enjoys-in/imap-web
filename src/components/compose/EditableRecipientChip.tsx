@@ -109,7 +109,7 @@ export function EditableRecipientChip({ recipient, onUpdate, onRemove }: Editabl
           onChange={(e) => setEditValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={commitEdit}
-          className="h-6 px-2.5 rounded-full border border-[#0078d4] bg-white dark:bg-[#1f1f1f] text-neutral-900 dark:text-neutral-100 text-xs focus:outline-none shadow-sm min-w-[200px]"
+          className="h-6 px-2.5 rounded-full border border-accent bg-white dark:bg-canvas text-neutral-900 dark:text-neutral-100 text-xs focus:outline-none shadow-sm min-w-[200px]"
         />
       </div>
     );
@@ -119,10 +119,10 @@ export function EditableRecipientChip({ recipient, onUpdate, onRemove }: Editabl
     <div ref={chipRef} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="relative inline-flex items-center">
       <div
         onClick={() => handleStartEditing()}
-        className="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700/80 text-neutral-800 dark:text-neutral-200 text-xs shadow-2xs transition-colors hover:border-[#0078d4] hover:bg-neutral-300/60 dark:hover:bg-neutral-700/80 cursor-pointer select-none group"
+        className="flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700/80 text-neutral-800 dark:text-neutral-200 text-xs shadow-2xs transition-colors hover:border-accent hover:bg-neutral-300/60 dark:hover:bg-neutral-700/80 cursor-pointer select-none group"
         title="Click to edit recipient address (hover for profile)"
       >
-        <BimiAvatar name={recipient.name} email={recipient.email} size="sm" className="w-4 h-4 text-[9px] font-bold" />
+        <BimiAvatar name={recipient.name} email={recipient.email} size="sm" className="w-4 h-4 text-[0.5625rem] font-bold" />
         <span className="font-medium max-w-[150px] truncate group-hover:underline">{recipient.name}</span>
         <button
           type="button"
@@ -135,16 +135,16 @@ export function EditableRecipientChip({ recipient, onUpdate, onRemove }: Editabl
       </div>
 
       {isHovered && !isEditing && (
-        <div className="absolute left-0 top-full mt-1.5 w-64 bg-white dark:bg-[#1e1e1e] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-neutral-800 dark:text-neutral-200 animate-in fade-in duration-100">
+        <div className="absolute left-0 top-full mt-1.5 w-64 bg-white dark:bg-canvas border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-neutral-800 dark:text-neutral-200 animate-in fade-in duration-100">
           <div className="flex items-start gap-2.5 pb-2.5 border-b border-neutral-200 dark:border-neutral-800">
             <BimiAvatar name={recipient.name} email={recipient.email} size="md" className="w-9 h-9 text-xs font-bold" />
             <div className="flex-1 min-w-0">
               <div className="font-bold text-sm text-neutral-900 dark:text-white truncate">{recipient.name}</div>
-              <div className="text-[11px] text-neutral-500 truncate">{recipient.email}</div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Verified Contact · {companyName}</div>
+              <div className="text-[0.6875rem] text-neutral-500 truncate">{recipient.email}</div>
+              <div className="text-[0.625rem] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">Verified Contact · {companyName}</div>
             </div>
           </div>
-          <div className="pt-2 flex items-center justify-between gap-1 text-[11px]">
+          <div className="pt-2 flex items-center justify-between gap-1 text-[0.6875rem]">
             <button
               type="button"
               onClick={handleCopyEmail}
@@ -164,7 +164,7 @@ export function EditableRecipientChip({ recipient, onUpdate, onRemove }: Editabl
             <button
               type="button"
               onClick={() => { setIsHovered(false); setIsFullProfileOpen(true); }}
-              className="py-1 px-2 rounded bg-[#0078d4]/10 hover:bg-[#0078d4]/20 text-[#0078d4] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              className="py-1 px-2 rounded bg-accent/10 hover:bg-accent/20 text-accent-fg font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer"
               title="View full profile"
             >
               <ExternalLink className="w-3 h-3" />

@@ -185,7 +185,7 @@ export function CommandPaletteModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/50 backdrop-blur-xs">
       <div className="fixed inset-0" onClick={() => setIsOpen(false)} />
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#202020] border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden z-10 text-neutral-800 dark:text-neutral-200">
+      <div className="relative w-full max-w-lg bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl overflow-hidden z-10 text-neutral-800 dark:text-neutral-200">
         <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-neutral-200 dark:border-neutral-800">
           <Search className="w-4 h-4 text-neutral-400 shrink-0" />
           <input
@@ -197,7 +197,7 @@ export function CommandPaletteModal() {
             placeholder="Type a command or jump to feature (Ctrl+K)..."
             className="flex-1 bg-transparent text-sm focus:outline-none text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400"
           />
-          <kbd className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-100 dark:bg-neutral-800 text-neutral-400 border border-neutral-300 dark:border-neutral-700">ESC</kbd>
+          <kbd className="px-1.5 py-0.5 rounded text-[0.625rem] font-mono bg-neutral-100 dark:bg-neutral-800 text-neutral-400 border border-neutral-300 dark:border-neutral-700">ESC</kbd>
         </div>
 
         <div className="max-h-80 overflow-y-auto py-1 text-xs">
@@ -215,17 +215,17 @@ export function CommandPaletteModal() {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={cn(
                     'w-full px-3.5 py-2 text-left flex items-center justify-between cursor-pointer transition-colors',
-                    isSelected ? 'bg-[#0078d4]/10 dark:bg-[#0078d4]/20 text-[#0078d4] dark:text-blue-300' : 'hover:bg-neutral-100 dark:hover:bg-neutral-800/80'
+                    isSelected ? 'bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg' : 'hover:bg-neutral-100 dark:hover:bg-hover'
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={cn('w-4 h-4 shrink-0', isSelected ? 'text-[#0078d4]' : 'text-neutral-400')} />
+                    <Icon className={cn('w-4 h-4 shrink-0', isSelected ? 'text-accent-fg' : 'text-neutral-400')} />
                     <div className="truncate">
                       <div className="font-medium text-neutral-900 dark:text-neutral-100">{cmd.title}</div>
-                      {cmd.subtitle && <div className="text-[11px] text-neutral-400 truncate">{cmd.subtitle}</div>}
+                      {cmd.subtitle && <div className="text-[0.6875rem] text-neutral-400 truncate">{cmd.subtitle}</div>}
                     </div>
                   </div>
-                  <span className="text-[10px] uppercase font-semibold text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 shrink-0 ml-2">
+                  <span className="text-[0.625rem] uppercase font-semibold text-neutral-400 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 shrink-0 ml-2">
                     {cmd.category}
                   </span>
                 </button>

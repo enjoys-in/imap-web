@@ -38,7 +38,7 @@ export function ScheduleModalHeader({ onClose }: ScheduleHeaderProps) {
       </div>
       <button
         onClick={onClose}
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+        className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-hover transition-colors"
       >
         <X className="w-4 h-4" />
       </button>

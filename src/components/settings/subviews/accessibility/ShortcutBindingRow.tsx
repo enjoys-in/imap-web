@@ -62,7 +62,7 @@ export function ShortcutBindingRow({
           {recording ? (
             <span
               aria-live="polite"
-              className="h-8 px-3 rounded-md border border-[#0078d4] bg-[#0078d4]/10 text-[11px] text-[#0078d4] flex items-center gap-2"
+              className="h-8 px-3 rounded-md border border-accent bg-accent/10 text-[0.6875rem] text-accent-fg flex items-center gap-2"
             >
               {recording.firstStroke ? (
                 <>
@@ -78,7 +78,7 @@ export function ShortcutBindingRow({
             </span>
           ) : (
             <>
-              {bindings.length === 0 && <span className="text-[11px] italic text-neutral-400">Not set</span>}
+              {bindings.length === 0 && <span className="text-[0.6875rem] italic text-neutral-400">Not set</span>}
               {bindings.map((binding) => (
                 <span
                   key={binding}

@@ -51,13 +51,13 @@ export function QuotaSummaryCard() {
               />
             </div>
           </div>
-          <p className="text-[11px] text-neutral-500">
+          <p className="text-[0.6875rem] text-neutral-500">
             {formatFileSize(Math.max(0, usage.limitBytes - usage.usedBytes))} free
             {usage.messages ? ` · ${usage.messages.used.toLocaleString()} of ${usage.messages.limit.toLocaleString()} messages` : ''}
           </p>
         </div>
       ) : (
-        <p className="text-[11px] text-neutral-500">
+        <p className="text-[0.6875rem] text-neutral-500">
           {isError ? 'This mail server does not report a storage quota.' : 'No storage limit is reported for this mailbox.'}
         </p>
       )}

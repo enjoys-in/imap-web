@@ -48,7 +48,7 @@ export function QuietHoursCard({ draft, setField }: NotificationCardProps) {
       description="Silence banners, sounds and push on a schedule. New mail still arrives and is listed in the notification center."
       actions={
         enabled && activeNow ? (
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+          <span className="px-1.5 py-0.5 rounded text-[0.625rem] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
             Quiet now
           </span>
         ) : null
@@ -97,10 +97,10 @@ export function QuietHoursCard({ draft, setField }: NotificationCardProps) {
                     aria-pressed={days.includes(day)}
                     onClick={() => toggleDay(day)}
                     className={cn(
-                      'w-9 h-7 rounded text-[11px] font-medium border cursor-pointer transition-colors',
+                      'w-9 h-7 rounded text-[0.6875rem] font-medium border cursor-pointer transition-colors',
                       days.includes(day)
-                        ? 'bg-[#0078d4] border-[#0078d4] text-white'
-                        : 'border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-[#0078d4]'
+                        ? 'bg-accent border-accent text-white'
+                        : 'border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-accent'
                     )}
                   >
                     {label}

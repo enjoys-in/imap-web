@@ -88,7 +88,7 @@ export function CalendarMonthView({
   })();
 
   return (
-    <div className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-[#0e0e0e]">
+    <div className="flex-1 flex flex-col overflow-y-auto bg-white dark:bg-surface">
       {/* Weekdays Header */}
       <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-850">
         {weekdays.map((wd) => (
@@ -121,8 +121,8 @@ export function CalendarMonthView({
               key={`${cell.date.toISOString()}-${idx}`}
               onClick={() => onSlotClick(cell.dayIndex, 9, cell.date)}
               className={cn(
-                'min-h-[100px] p-2 border-b border-r border-neutral-100 dark:border-neutral-800/80 hover:bg-neutral-50/60 dark:hover:bg-neutral-800/20 transition-colors flex flex-col cursor-pointer',
-                cell.isToday && 'bg-blue-50/20 dark:bg-blue-950/10',
+                'min-h-[100px] p-2 border-b border-r border-neutral-100 dark:border-neutral-800/80 hover:bg-neutral-50/60 dark:hover:bg-hover transition-colors flex flex-col cursor-pointer',
+                cell.isToday && 'bg-accent/10 dark:bg-accent/20',
                 !cell.isCurrentMonth && 'bg-neutral-50/40 dark:bg-neutral-900/40'
               )}
             >
@@ -131,7 +131,7 @@ export function CalendarMonthView({
                   className={cn(
                     'w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold',
                     cell.isToday
-                      ? 'bg-blue-600 text-white font-bold shadow-2xs'
+                      ? 'bg-accent text-white font-bold shadow-2xs'
                       : cell.isCurrentMonth
                       ? 'text-neutral-700 dark:text-neutral-300'
                       : 'text-neutral-400 dark:text-neutral-600'
@@ -140,7 +140,7 @@ export function CalendarMonthView({
                   {cell.dayNum}
                 </span>
                 {dayEvents.length > 0 && (
-                  <span className="text-[10px] text-neutral-400">
+                  <span className="text-[0.625rem] text-neutral-400">
                     {dayEvents.length} items
                   </span>
                 )}
@@ -155,7 +155,7 @@ export function CalendarMonthView({
                       e.stopPropagation();
                       onEventClick(evt);
                     }}
-                    className="px-2 py-1 rounded-md text-[11px] font-semibold truncate bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:opacity-90 transition-opacity"
+                    className="px-2 py-1 rounded-md text-[0.6875rem] font-semibold truncate bg-accent/10 dark:bg-accent/20 text-accent-fg dark:text-accent-fg border border-accent/40 dark:border-accent/40 hover:opacity-90 transition-opacity"
                   >
                     {evt.title}
                   </div>

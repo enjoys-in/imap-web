@@ -42,7 +42,7 @@ export function BottomNavigationRail() {
             className={cn(
               'flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors text-xs font-medium',
               isActive
-                ? 'text-[#0078d4] dark:text-blue-400 font-semibold'
+                ? 'text-accent-fg dark:text-accent-fg font-semibold'
                 : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
             )}
           >
