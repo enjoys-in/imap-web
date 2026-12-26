@@ -43,7 +43,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
   ];
 
   return (
-    <div className="border-b border-neutral-200 dark:border-neutral-800 shrink-0 select-none bg-neutral-50 dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 transition-colors">
+    <div data-ui="mail-list-header" className="border-b border-neutral-200 dark:border-neutral-800 shrink-0 select-none bg-neutral-50 dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 transition-colors">
       {/* Top Row: Select All & Folder Title */}
       <div className="h-9 px-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -72,6 +72,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
           const Icon = tab.icon;
           return (
             <button
+              data-ui="filter-pill"
               key={tab.id}
               onClick={() => setFilterTab(tab.id)}
               className={cn(

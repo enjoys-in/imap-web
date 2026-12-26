@@ -70,6 +70,7 @@ export function TopHeaderSearchBar() {
         )}
 
         <input
+          data-ui="search"
           ref={searchInputRef}
           type="search"
           value={searchQuery}

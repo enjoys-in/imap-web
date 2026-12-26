@@ -3,6 +3,7 @@
 import React from 'react';
 import { Paperclip, Pin, CornerUpLeft, ChevronRight, ArrowDown, Check } from 'lucide-react';
 import { MailMessage, MailMessageMetadata } from '@/types';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { formatDisplayDate } from '@/lib/dateUtils';
@@ -33,7 +34,16 @@ export const MailListItem = React.memo(function MailListItem({
   email, isSelected, isChecked, hasAnySelection = false, isThread, isThreadExpanded = false, isWideLayout = false, cardsRows = 3,
   onSelect, onToggleCheck, onToggleFlag, onTogglePin, onToggleRead, onDelete, onToggleThreadExpand, onContextMenu, onOpen,
 }: MailListItemProps) {
-  const dateFormatted = formatDisplayDate(email.date);
+  const density = useGeneralSettingsStore((s) => s.density || 'comfortable');
+  const previewLines = useGeneralSettingsStore((s) => s.previewLines ?? 1);
+  const showAvatars = useGeneralSettingsStore((s) => s.showAvatars ?? true);
+  const senderProminence = useGeneralSettingsStore((s) => s.senderProminence || 'senderFirst');
+  const dateDisplayFormat = useGeneralSettingsStore((s) => s.dateDisplayFormat || 'relative');
+  const unreadIndicatorStyle = useGeneralSettingsStore((s) => s.unreadIndicatorStyle || 'dot');
+
+  const isCompact = density === 'compact';
+  const effectivePreviewLines = cardsRows === 2 ? 0 : previewLines;
+  const dateFormatted = formatDisplayDate(email.date, dateDisplayFormat);
   const hasThread = Boolean(isThread ?? (email.isThread || (email.threadCount && email.threadCount > 1)));
   const hasDownloadIcon = email.fromName.includes('Human') || email.fromName.includes('Oracle');
 
@@ -42,24 +52,33 @@ export const MailListItem = React.memo(function MailListItem({
     e.dataTransfer.effectAllowed = 'move';
   };
 
+  const unreadBorder = !email.isRead && unreadIndicatorStyle === 'border' && !isSelected && !isChecked;
+
   return (
     <div
+      data-ui="mail-row"
+      data-active={isSelected || isChecked ? 'true' : 'false'}
       draggable
       onDragStart={handleDragStart}
       onClick={() => onSelect(email.id)}
       onDoubleClick={onOpen ? () => onOpen(email) : undefined}
       onContextMenu={(e) => onContextMenu && onContextMenu(e, email)}
       className={cn(
-        'group relative flex items-start gap-2 px-3 py-2 cursor-pointer border-b transition-colors text-xs border-neutral-200 dark:border-neutral-800/80',
+        'group relative flex items-start gap-2 cursor-pointer border-b transition-colors text-xs border-neutral-200 dark:border-neutral-800/80',
+        isCompact ? 'px-2.5 py-1.5' : 'px-3 py-2',
         isChecked
           ? 'bg-[#c7e0f4]/80 text-neutral-900 border-l-2 border-[#0078d4] dark:bg-[#003865] dark:text-white dark:border-l-2 dark:border-[#0078d4] shadow-xs'
           : isSelected
           ? 'bg-[#c7e0f4]/50 text-neutral-900 border-l-2 border-[#0078d4] dark:bg-[#333333] dark:text-white dark:border-l-0 shadow-xs'
           : 'bg-white hover:bg-neutral-100/90 text-neutral-700 dark:bg-[#1f1f1f] dark:hover:bg-[#282828] dark:text-neutral-300',
+        unreadBorder && 'border-l-2 border-l-[#0078d4]',
         email.isPinned && !isSelected && !isChecked && 'bg-neutral-50 dark:bg-[#222222]'
       )}
     >
       <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+        {!email.isRead && unreadIndicatorStyle === 'dot' && !isSelected && !isChecked && (
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0078d4] shrink-0" />
+        )}
         {hasThread && (
           <button
             type="button"
@@ -74,22 +93,24 @@ export const MailListItem = React.memo(function MailListItem({
           </button>
         )}
 
-        <div onClick={(e) => { e.stopPropagation(); onToggleCheck(email.id); }} className="cursor-pointer">
-          {isChecked ? (
-            <div className="w-5 h-5 rounded bg-[#0078d4] flex items-center justify-center text-white shadow-xs">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
-            </div>
-          ) : hasAnySelection ? (
-            <div className="w-5 h-5 rounded border-2 border-neutral-400 dark:border-neutral-500 hover:border-[#0078d4] flex items-center justify-center" />
-          ) : (
-            <div className="relative group/check">
-              <BimiAvatar name={email.fromName || email.fromAddress} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size="md" />
-              <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/check:opacity-100 flex items-center justify-center transition-opacity">
-                <div className="w-3.5 h-3.5 rounded border border-white" />
+        {(showAvatars || isChecked || hasAnySelection) && (
+          <div onClick={(e) => { e.stopPropagation(); onToggleCheck(email.id); }} className="cursor-pointer">
+            {isChecked ? (
+              <div className="w-5 h-5 rounded bg-[#0078d4] flex items-center justify-center text-white shadow-xs">
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
               </div>
-            </div>
-          )}
-        </div>
+            ) : hasAnySelection ? (
+              <div className="w-5 h-5 rounded border-2 border-neutral-400 dark:border-neutral-500 hover:border-[#0078d4] flex items-center justify-center" />
+            ) : (
+              <div className="relative group/check">
+                <BimiAvatar name={email.fromName || email.fromAddress} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size={isCompact ? 'sm' : 'md'} />
+                <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/check:opacity-100 flex items-center justify-center transition-opacity">
+                  <div className="w-3.5 h-3.5 rounded border border-white" />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {isWideLayout ? (
@@ -99,8 +120,13 @@ export const MailListItem = React.memo(function MailListItem({
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1 mb-0.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={cn('truncate text-xs', !email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-200')}>
-                  {email.fromName || email.fromAddress}
+                <span className={cn(
+                  'truncate text-xs',
+                  senderProminence === 'senderFirst'
+                    ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-200')
+                    : (!email.isRead ? 'font-medium text-neutral-700 dark:text-neutral-200' : 'font-normal text-neutral-500 dark:text-neutral-400')
+                )}>
+                  {senderProminence === 'senderFirst' ? (email.fromName || email.fromAddress) : (email.subject || '(No subject)')}
                 </span>
                 {hasThread && email.threadCount && email.threadCount > 1 && (
                   <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">
@@ -112,13 +138,23 @@ export const MailListItem = React.memo(function MailListItem({
             </div>
 
             <div className="flex items-center gap-1.5 mb-0.5">
-              <span className={cn('truncate text-xs', !email.isRead ? 'font-semibold text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-300')}>
-                {email.subject}
+              <span className={cn(
+                'truncate text-xs',
+                senderProminence === 'subjectFirst'
+                  ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-medium text-neutral-700 dark:text-neutral-200')
+                  : (!email.isRead ? 'font-semibold text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-300')
+              )}>
+                {senderProminence === 'senderFirst' ? email.subject : (email.fromName || email.fromAddress)}
               </span>
             </div>
 
-            {cardsRows !== 2 && (
-              <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1">{email.preview}</p>
+            {effectivePreviewLines > 0 && (
+              <p className={cn(
+                'text-[11px] text-neutral-500 dark:text-neutral-400',
+                effectivePreviewLines === 1 && 'line-clamp-1',
+                effectivePreviewLines === 2 && 'line-clamp-2',
+                effectivePreviewLines === 3 && 'line-clamp-3'
+              )}>{email.preview}</p>
             )}
           </div>
 

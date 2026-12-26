@@ -2,6 +2,7 @@
 
 import { create } from 'zustand';
 import { NotificationActionType } from '@/constants';
+import type { ColorThemeId, DesignStyle, SurfaceEffect, ExportedThemeConfig } from '@/lib/themes';
 
 const STORAGE_KEY = 'airsend_general_settings';
 
@@ -23,6 +24,13 @@ export type SenderProminence = 'senderFirst' | 'subjectFirst';
 export type DateDisplayFormat = 'relative' | 'absolute';
 export type UnreadIndicatorStyle = 'dot' | 'border' | 'bold';
 
+export interface SavedThemePreset {
+  id: string;
+  name: string;
+  createdAt: string;
+  config: ExportedThemeConfig;
+}
+
 export interface GeneralSettingsState {
   timeZone: string;
   dateFormat: string;
@@ -38,7 +46,14 @@ export interface GeneralSettingsState {
   messageOrder: MessageOrder;
   afterMoveOrDelete: AfterMoveOrDelete;
   showDeletedItems: boolean;
-  // Appearance & density
+  // Appearance, Style & Theme
+  colorTheme: ColorThemeId;
+  designStyle: DesignStyle;
+  surfaceEffect: SurfaceEffect;
+  matchStylePalette: boolean;
+  scheduleLightStart: string;
+  scheduleDarkStart: string;
+  customThemePresets: SavedThemePreset[];
   density: DisplayDensity;
   accentColor: string;
   previewLines: PreviewLines;
@@ -89,8 +104,31 @@ export interface GeneralSettingsState {
   // Startup settings
   startupFolder: 'inbox' | 'last_opened' | 'calendar';
   restorePreviousWindows: boolean;
-  updateSettings: (partial: Partial<Omit<GeneralSettingsState, 'updateSettings'>>) => void;
+  updateSettings: (partial: Partial<Omit<GeneralSettingsState, 'updateSettings' | 'resetAppearance'>>) => void;
+  resetAppearance: () => void;
 }
+
+export const DEFAULT_APPEARANCE_SETTINGS = {
+  colorTheme: 'default-dark' as ColorThemeId,
+  designStyle: 'default' as DesignStyle,
+  surfaceEffect: 'solid' as SurfaceEffect,
+  matchStylePalette: true,
+  scheduleLightStart: '07:00',
+  scheduleDarkStart: '19:00',
+  density: 'comfortable' as DisplayDensity,
+  accentColor: '#0078d4',
+  previewLines: 1 as PreviewLines,
+  showAvatars: true,
+  fontSize: 'medium' as FontSize,
+  fontFamily: 'system' as FontFamily,
+  headerTheme: 'classic' as HeaderTheme,
+  sidebarMode: 'expanded' as SidebarMode,
+  folderBadgeStyle: 'unread' as FolderBadgeStyle,
+  senderProminence: 'senderFirst' as SenderProminence,
+  dateDisplayFormat: 'relative' as DateDisplayFormat,
+  unreadIndicatorStyle: 'dot' as UnreadIndicatorStyle,
+  smartDarkInvert: true,
+};
 
 const DEFAULT_SETTINGS = {
   timeZone: '(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi',
@@ -107,20 +145,8 @@ const DEFAULT_SETTINGS = {
   messageOrder: 'newestOnBottom' as MessageOrder,
   afterMoveOrDelete: 'openNext' as AfterMoveOrDelete,
   showDeletedItems: true,
-  // Appearance & density defaults
-  density: 'comfortable' as DisplayDensity,
-  accentColor: '#0078d4',
-  previewLines: 1 as PreviewLines,
-  showAvatars: true,
-  fontSize: 'medium' as FontSize,
-  fontFamily: 'system' as FontFamily,
-  headerTheme: 'classic' as HeaderTheme,
-  sidebarMode: 'expanded' as SidebarMode,
-  folderBadgeStyle: 'unread' as FolderBadgeStyle,
-  senderProminence: 'senderFirst' as SenderProminence,
-  dateDisplayFormat: 'relative' as DateDisplayFormat,
-  unreadIndicatorStyle: 'dot' as UnreadIndicatorStyle,
-  smartDarkInvert: true,
+  ...DEFAULT_APPEARANCE_SETTINGS,
+  customThemePresets: [] as SavedThemePreset[],
   quickActions: ['flag', 'pin', 'delete'] as QuickActionType[],
   swipeRightAction: 'read' as SwipeActionType,
   swipeLeftAction: 'delete' as SwipeActionType,
@@ -135,25 +161,20 @@ const DEFAULT_SETTINGS = {
   pushIncludePreview: true,
   badgeCountEnabled: true,
   calendarRemindersEnabled: true,
-  // Offline defaults
   allowOfflineAccess: true,
   offlineAccount: '',
   offlineFoldersToSave: 'default_and_favorites',
   offlineDaysToSave: 30,
   offlineIncludeAttachments: true,
   offlineBackgroundSync: true,
-  // Accessibility defaults
   reduceMotion: false,
   highContrast: false,
   keyboardShortcuts: true,
-  // Privacy & Data defaults
   shareDiagnostics: false,
   connectedServices: true,
-  // Search defaults
   searchScope: 'all_folders' as const,
   includeDeletedInSearch: false,
   saveSearchHistory: true,
-  // Startup defaults
   startupFolder: 'inbox' as const,
   restorePreviousWindows: true,
 };
@@ -168,16 +189,33 @@ function loadSettings() {
   }
 }
 
+function persistSettings(state: GeneralSettingsState) {
+  if (typeof window === 'undefined') return;
+  try {
+    const toSave = Object.fromEntries(
+      Object.entries(state).filter(([key]) => key !== 'updateSettings' && key !== 'resetAppearance')
+    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
 export const useGeneralSettingsStore = create<GeneralSettingsState>((set) => ({
   ...loadSettings(),
 
   updateSettings: (partial) => {
     set((state) => {
       const next = { ...state, ...partial };
-      if (typeof window !== 'undefined') {
-        const { updateSettings: _ignored, ...toSave } = next;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      }
+      persistSettings(next);
+      return next;
+    });
+  },
+
+  resetAppearance: () => {
+    set((state) => {
+      const next = { ...state, ...DEFAULT_APPEARANCE_SETTINGS };
+      persistSettings(next);
       return next;
     });
   },

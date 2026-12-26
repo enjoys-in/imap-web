@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { MailFolder, SpecialFolder } from '@/types';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 
 interface FolderItemProps {
@@ -58,6 +59,15 @@ export const FolderItem = React.memo(function FolderItem({
   onDropEmail,
 }: FolderItemProps) {
   const [isDragOver, setIsDragOver] = useState(false);
+  const sidebarMode = useGeneralSettingsStore((s) => s.sidebarMode || 'expanded');
+  const folderBadgeStyle = useGeneralSettingsStore((s) => s.folderBadgeStyle || 'unread');
+  const isCompact = sidebarMode === 'compact';
+  const badgeValue =
+    folderBadgeStyle === 'hidden'
+      ? 0
+      : folderBadgeStyle === 'total'
+      ? folder.totalCount
+      : folder.unreadCount;
   const Icon = getFolderIcon(folder.displayName, folder.special);
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -80,20 +90,24 @@ export const FolderItem = React.memo(function FolderItem({
 
   return (
     <button
+      data-ui="folder-item"
+      data-active={isSelected ? 'true' : 'false'}
+      title={folder.displayName}
       onClick={() => onSelect(folder.id)}
       onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        'w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all text-left select-none group',
+        'w-full flex items-center rounded-md text-sm transition-all text-left select-none group relative',
+        isCompact ? 'justify-center px-0 py-2' : 'justify-between px-3 py-1.5',
         isSelected
           ? 'bg-[#c7e0f4] text-[#0078d4] font-semibold dark:bg-neutral-800 dark:text-white shadow-xs'
           : 'text-neutral-700 hover:bg-neutral-200/70 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white',
         isDragOver && 'border-2 border-dashed border-[#0078d4] bg-blue-100/50 dark:bg-blue-950/40 text-[#0078d4]'
       )}
     >
-      <div className="flex items-center gap-2.5 truncate">
+      <div className={cn('flex items-center', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
         <Icon
           className={cn(
             'w-4 h-4 shrink-0 transition-colors',
@@ -102,10 +116,10 @@ export const FolderItem = React.memo(function FolderItem({
               : 'text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200'
           )}
         />
-        <span className="truncate">{folder.displayName}</span>
+        {!isCompact && <span className="truncate">{folder.displayName}</span>}
       </div>
 
-      {folder.unreadCount > 0 && (
+      {badgeValue > 0 && !isCompact && (
         <span
           className={cn(
             'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors',
@@ -114,8 +128,11 @@ export const FolderItem = React.memo(function FolderItem({
               : 'text-neutral-500 dark:text-neutral-400'
           )}
         >
-          {folder.displayName === 'Notes' ? `[${folder.unreadCount}]` : folder.unreadCount}
+          {folder.displayName === 'Notes' ? `[${badgeValue}]` : badgeValue}
         </span>
+      )}
+      {badgeValue > 0 && isCompact && (
+        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#0078d4]" />
       )}
     </button>
   );

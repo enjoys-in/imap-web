@@ -3,6 +3,8 @@
 import React from 'react';
 import { Eye, Star, Paperclip, Send } from 'lucide-react';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
+import { getDesignStylePreset } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 const HEADER_THEME_GRADIENTS: Record<HeaderTheme, string> = {
@@ -15,7 +17,6 @@ const HEADER_THEME_GRADIENTS: Record<HeaderTheme, string> = {
 
 export function AppearanceLivePreview() {
   const density = useGeneralSettingsStore((s) => s.density || 'comfortable');
-  const accentColor = useGeneralSettingsStore((s) => s.accentColor || '#0078d4');
   const previewLines = useGeneralSettingsStore((s) => s.previewLines ?? 1);
   const showAvatars = useGeneralSettingsStore((s) => s.showAvatars ?? true);
   const headerTheme = useGeneralSettingsStore((s) => s.headerTheme || 'classic');
@@ -25,53 +26,94 @@ export function AppearanceLivePreview() {
   const dateDisplayFormat = useGeneralSettingsStore((s) => s.dateDisplayFormat || 'relative');
   const unreadIndicatorStyle = useGeneralSettingsStore((s) => s.unreadIndicatorStyle || 'dot');
 
+  const { preset, designStyle, surfaceEffect, accentColor, accentTokens } = useResolvedTheme();
+  const stylePreset = getDesignStylePreset(designStyle);
+
   const isCompact = density === 'compact';
+  const isMinimalHeader = designStyle === 'apple' || designStyle === 'google' || designStyle === 'proton';
   const headerGradient = HEADER_THEME_GRADIENTS[headerTheme] || HEADER_THEME_GRADIENTS.classic;
 
   const fontClass =
     fontFamily === 'serif' ? 'font-serif' : fontFamily === 'mono' ? 'font-mono' : 'font-sans';
-
   const textScaleClass =
     fontSize === 'small' ? 'text-[11px]' : fontSize === 'large' ? 'text-sm' : 'text-xs';
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-1.5">
-        <Eye className="w-3.5 h-3.5 text-neutral-500" />
-        <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
-          Live Interactive Preview
-        </h3>
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <Eye className="w-3.5 h-3.5 text-neutral-500" />
+          <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs">
+            Live Interactive Preview
+          </h3>
+        </div>
+        <div className="flex items-center gap-1.5 text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">
+            Style: {stylePreset.label}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">
+            Theme: {preset.label}
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium capitalize">
+            {surfaceEffect}
+          </span>
+        </div>
       </div>
 
-      <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-100/60 dark:bg-[#151515] p-3 space-y-2">
+      <div
+        className="p-3 space-y-2 border transition-all"
+        style={{
+          backgroundColor: preset.bgSurface,
+          borderColor: preset.border,
+          borderRadius: stylePreset.preview.cardRadius,
+        }}
+      >
         {/* Header Preview Strip */}
         <div
           className={cn(
-            'h-6 rounded-md bg-gradient-to-r flex items-center px-2.5 gap-2 text-white shadow-xs transition-colors duration-300',
-            headerGradient
+            'h-7 flex items-center justify-between px-2.5 gap-2 shadow-xs transition-all duration-300',
+            !isMinimalHeader && `bg-gradient-to-r text-white ${headerGradient}`
           )}
+          style={{
+            borderRadius: stylePreset.preview.buttonRadius,
+            backgroundColor: isMinimalHeader ? preset.bgElevated : undefined,
+            color: isMinimalHeader ? preset.textPrimary : '#ffffff',
+            border: isMinimalHeader ? `1px solid ${preset.border}` : undefined,
+          }}
         >
-          <Send className="w-2.5 h-2.5 -rotate-12" />
-          <span className="text-[10px] font-semibold tracking-tight">AirSend Top Navigation</span>
+          <div className="flex items-center gap-1.5">
+            <Send className="w-2.5 h-2.5 -rotate-12" />
+            <span className="text-[10px] font-semibold tracking-tight">
+              AirSend · {stylePreset.label}
+            </span>
+          </div>
+          <span
+            className="text-[9px] font-semibold px-2 py-0.5"
+            style={{
+              backgroundColor: accentColor,
+              color: accentTokens.contrast,
+              borderRadius: designStyle === 'google' || designStyle === 'apple' ? '9999px' : stylePreset.preview.buttonRadius,
+            }}
+          >
+            New mail
+          </span>
         </div>
 
         {/* Message Item Preview */}
         <div
-          className={cn(
-            'rounded-md border bg-white dark:bg-[#202020] shadow-xs transition-all relative overflow-hidden',
-            fontClass,
-            isCompact ? 'p-2' : 'p-3'
-          )}
-          style={
-            unreadIndicatorStyle === 'border'
-              ? { borderLeftWidth: '3px', borderLeftColor: accentColor }
-              : undefined
-          }
+          className={cn('border shadow-xs transition-all relative overflow-hidden', fontClass, isCompact ? 'p-2' : 'p-3')}
+          style={{
+            backgroundColor: preset.bgBase,
+            borderColor: designStyle === 'proton' ? accentColor : preset.border,
+            borderRadius: stylePreset.preview.cardRadius,
+            borderLeftWidth: unreadIndicatorStyle === 'border' || designStyle === 'outlook' ? '3px' : '1px',
+            borderLeftColor: unreadIndicatorStyle === 'border' || designStyle === 'outlook' ? accentColor : preset.border,
+          }}
         >
           <div className="flex items-start gap-2.5">
             {unreadIndicatorStyle === 'dot' && (
               <span
-                className="w-2 h-2 rounded-full shrink-0 mt-1.5 animate-pulse"
+                className="w-2 h-2 rounded-full shrink-0 mt-1.5"
                 style={{ backgroundColor: accentColor }}
               />
             )}
@@ -79,10 +121,10 @@ export function AppearanceLivePreview() {
             {showAvatars && (
               <div
                 className={cn(
-                  'rounded-full flex items-center justify-center font-bold text-white shrink-0 shadow-xs',
+                  'rounded-full flex items-center justify-center font-bold shrink-0 shadow-xs',
                   isCompact ? 'w-6 h-6 text-[10px]' : 'w-8 h-8 text-xs'
                 )}
-                style={{ backgroundColor: accentColor }}
+                style={{ backgroundColor: accentColor, color: accentTokens.contrast }}
               >
                 AS
               </div>
@@ -93,15 +135,14 @@ export function AppearanceLivePreview() {
                 <span
                   className={cn(
                     textScaleClass,
-                    senderProminence === 'senderFirst'
-                      ? 'font-bold text-neutral-900 dark:text-neutral-100'
-                      : 'text-neutral-600 dark:text-neutral-400 font-normal',
+                    senderProminence === 'senderFirst' ? 'font-bold' : 'font-normal opacity-80',
                     'truncate'
                   )}
+                  style={{ color: preset.textPrimary }}
                 >
                   AirSend Product Team
                 </span>
-                <span className="text-[10px] text-neutral-500 shrink-0">
+                <span className="text-[10px] shrink-0" style={{ color: preset.textMuted }}>
                   {dateDisplayFormat === 'relative' ? '5m ago' : '10:42 AM'}
                 </span>
               </div>
@@ -110,29 +151,30 @@ export function AppearanceLivePreview() {
                 <span
                   className={cn(
                     textScaleClass,
-                    senderProminence === 'subjectFirst'
-                      ? 'font-bold text-neutral-900 dark:text-neutral-100'
-                      : 'font-medium text-neutral-800 dark:text-neutral-200',
-                    unreadIndicatorStyle === 'bold' && 'font-bold text-neutral-950 dark:text-white',
+                    senderProminence === 'subjectFirst' || unreadIndicatorStyle === 'bold'
+                      ? 'font-bold'
+                      : 'font-medium',
                     'truncate'
                   )}
+                  style={{ color: preset.textSecondary }}
                 >
                   Welcome to your customized AirSend workspace
                 </span>
-                <Paperclip className="w-3 h-3 text-neutral-400 shrink-0" />
+                <Paperclip className="w-3 h-3 shrink-0" style={{ color: preset.textMuted }} />
                 <Star className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
               </div>
 
               {previewLines > 0 && (
                 <p
                   className={cn(
-                    'text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 leading-snug',
+                    'text-[11px] mt-0.5 leading-snug',
                     previewLines === 1 && 'line-clamp-1',
                     previewLines === 2 && 'line-clamp-2',
                     previewLines === 3 && 'line-clamp-3'
                   )}
+                  style={{ color: preset.textMuted }}
                 >
-                  Here is a preview of how your emails appear in the message list with your chosen density, accent highlight, typography, and preview lines.
+                  Preview of how messages render across your workspace with the selected Look/Style, theme palette, surface finish, accent color, density, and typography.
                 </p>
               )}
             </div>

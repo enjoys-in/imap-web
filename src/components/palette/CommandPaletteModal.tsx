@@ -3,16 +3,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Search, Mail, Inbox, Send, Archive, Trash2, FileEdit, FileText,
-  Sliders, ShieldCheck, HardDrive, Settings, Sun, RefreshCw,
-  Calendar, Users, CheckSquare
+  Search, Mail, Inbox, FileText, Settings, Sun, RefreshCw,
+  Calendar, CheckSquare, HardDrive, Palette, Layers
 } from 'lucide-react';
-import { useMailStore, useComposeStore, useToastStore } from '@/stores';
+import { useMailStore, useComposeStore, useToastStore, useUiStore } from '@/stores';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { DESIGN_STYLE_PRESETS, THEME_PRESETS } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 interface CommandItem {
   id: string;
-  category: 'Navigation' | 'Settings' | 'Actions';
+  category: 'Navigation' | 'Settings' | 'Actions' | 'Styles' | 'Themes';
   title: string;
   subtitle?: string;
   icon: React.ElementType;
@@ -29,6 +30,9 @@ export function CommandPaletteModal() {
   const fetchEmails = useMailStore((s) => s.fetchEmails);
   const openNew = useComposeStore((s) => s.openNew);
   const addToast = useToastStore((s) => s.addToast);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
+  const setTheme = useUiStore((s) => s.setTheme);
+  const updateGeneral = useGeneralSettingsStore((s) => s.updateSettings);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -51,17 +55,59 @@ export function CommandPaletteModal() {
     }
   }, [isOpen]);
 
+  const styleCommands: CommandItem[] = DESIGN_STYLE_PRESETS.map((style) => ({
+    id: `style-${style.id}`,
+    category: 'Styles',
+    title: `Look / Style: ${style.label}`,
+    subtitle: style.subtitle,
+    icon: Layers,
+    action: () => {
+      const gs = useGeneralSettingsStore.getState();
+      const isDark = document.documentElement.classList.contains('dark');
+      if (gs.matchStylePalette) {
+        updateGeneral({
+          designStyle: style.id,
+          colorTheme: isDark ? style.recommendedDarkTheme : style.recommendedLightTheme,
+          accentColor: style.accentHex,
+          headerTheme: style.recommendedHeaderTheme,
+          surfaceEffect: style.recommendedSurface,
+        });
+      } else {
+        updateGeneral({ designStyle: style.id });
+      }
+      addToast({ title: `Style: ${style.label}`, description: style.subtitle, type: 'info' });
+    },
+  }));
+
+  const themeCommands: CommandItem[] = THEME_PRESETS.map((preset) => ({
+    id: `theme-${preset.id}`,
+    category: 'Themes',
+    title: `Theme: ${preset.label}`,
+    subtitle: `${preset.description} · ${preset.isDark ? 'Dark' : 'Light'}`,
+    icon: Palette,
+    action: () => {
+      updateGeneral({ colorTheme: preset.id, accentColor: preset.accentDefault });
+      if (useUiStore.getState().theme !== 'scheduled') {
+        setTheme(preset.isDark ? 'dark' : 'light');
+      }
+      addToast({ title: `Theme: ${preset.label}`, description: preset.description, type: 'info' });
+    },
+  }));
+
   const commands: CommandItem[] = [
     { id: 'new-mail', category: 'Actions', title: 'New Message', subtitle: 'Compose a new email', icon: Mail, action: () => openNew() },
     { id: 'sync-mail', category: 'Actions', title: 'Sync Mailbox', subtitle: 'Fetch latest messages from IMAP', icon: RefreshCw, action: () => { fetchEmails(); addToast({ title: 'Synced', description: 'Folder refreshed', type: 'success' }); } },
-    { id: 'toggle-theme', category: 'Actions', title: 'Toggle Theme', subtitle: 'Switch light / dark mode', icon: Sun, action: () => document.documentElement.classList.toggle('dark') },
+    { id: 'toggle-theme', category: 'Actions', title: 'Toggle Theme', subtitle: 'Switch light / dark mode', icon: Sun, action: () => toggleTheme() },
     { id: 'nav-inbox', category: 'Navigation', title: 'Inbox', subtitle: 'Go to Inbox', icon: Inbox, action: () => { router.push('/mail/u/0#inbox'); } },
     { id: 'nav-files', category: 'Navigation', title: 'Cloud Files', subtitle: 'Mail attachments & storage hub', icon: HardDrive, action: () => router.push('/files') },
     { id: 'nav-cal', category: 'Navigation', title: 'Calendar', subtitle: 'Schedules & appointments', icon: Calendar, action: () => router.push('/calendar') },
     { id: 'nav-todo', category: 'Navigation', title: 'To Do', subtitle: 'Task lists & deadlines', icon: CheckSquare, action: () => router.push('/todo') },
     { id: 'nav-notes', category: 'Navigation', title: 'Notes', subtitle: 'Sticky notes & scratchpads', icon: FileText, action: () => router.push('/notes') },
+    { id: 'set-appearance', category: 'Settings', title: 'Appearance & Themes', subtitle: 'Look/Style, themes, accents & density', icon: Palette, action: () => router.push('/settings/general/appearance') },
     { id: 'set-storage', category: 'Settings', title: 'Storage & Quota', subtitle: 'Manage IMAP quota', icon: HardDrive, action: () => router.push('/settings/accounts/storage') },
     { id: 'set-accounts', category: 'Settings', title: 'Account Settings', subtitle: 'Manage credentials & server', icon: Settings, action: () => router.push('/settings/accounts') },
+    ...styleCommands,
+    ...themeCommands,
   ];
 
   const filtered = commands.filter((c) => {

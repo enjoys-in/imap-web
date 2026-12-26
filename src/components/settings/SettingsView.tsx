@@ -4,9 +4,11 @@ import React from 'react';
 import { Settings, Mail, Palette } from 'lucide-react';
 import { useAccounts } from '@/hooks/useEmailsQuery';
 import { useUiStore } from '@/stores';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 
 export function SettingsView() {
-  const { theme, toggleTheme } = useUiStore();
+  const { toggleTheme } = useUiStore();
+  const { isDark } = useResolvedTheme();
   const { data: accounts } = useAccounts();
   const currentAccount = accounts?.[0] || {
     displayName: '',
@@ -87,7 +89,7 @@ export function SettingsView() {
               onClick={toggleTheme}
               className="px-3 py-1.5 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white font-medium transition-colors cursor-pointer"
             >
-              {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+              {isDark ? 'Switch to Light' : 'Switch to Dark'}
             </button>
           </div>
         </div>

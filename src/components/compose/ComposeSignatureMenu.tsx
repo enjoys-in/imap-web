@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FileSignature, ChevronDown, Check, Settings, Edit3, X } from 'lucide-react';
 import { useComposeStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { useMailMetaStore } from '@/stores/useMailMetaStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { useSession } from '@/components/providers/SessionProvider';
 import { cn } from '@/lib/utils';
@@ -23,13 +24,18 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
   const body = useComposeStore((s) => s.body);
   const updateFields = useComposeStore((s) => s.updateFields);
   const settingsSig = useGeneralSettingsStore((s) => s.emailSignature);
+  const savedSignatures = useMailMetaStore((s) => s.signatures);
   const updateSettings = useGeneralSettingsStore((s) => s.updateSettings);
   const addToast = useToastStore((s) => s.addToast);
   const { account } = useSession();
 
   const signatureOptions = useMemo<SignatureOption[]>(() => {
-    const options: SignatureOption[] = [];
-    if (settingsSig.trim()) {
+    const options: SignatureOption[] = savedSignatures.map((s) => ({
+      id: s.id,
+      name: s.name,
+      body: s.text || s.html.replace(/<[^>]+>/g, ''),
+    }));
+    if (settingsSig.trim() && !options.some((o) => o.body.trim() === settingsSig.trim())) {
       options.push({ id: 'saved', name: 'Saved signature', body: settingsSig });
     }
     const identity = [account?.displayName, account?.email].filter(Boolean).join('\n');
@@ -37,7 +43,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
       options.push({ id: 'account', name: 'Account details', body: `--\n${identity}` });
     }
     return options;
-  }, [settingsSig, account?.displayName, account?.email]);
+  }, [savedSignatures, settingsSig, account?.displayName, account?.email]);
 
   const containerRef = useRef<HTMLDivElement>(null);
 

@@ -1,0 +1,493 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AirSend Theme Tokens, Dynamic Accent, Surface Finishes & Look/Style System
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-base: #ffffff;
+  --bg-surface: #f8f8f8;
+  --bg-elevated: #f0f0f0;
+  --bg-hover: #eaeaea;
+  --bg-active: #c7e0f4;
+  --border-subtle: #e5e5e5;
+  --border-strong: #cccccc;
+  --text-primary: #242424;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --accent: #0078d4;
+  --accent-color: #0078d4;
+  --accent-hover: #106ebe;
+  --accent-soft: rgba(0, 120, 212, 0.14);
+  --accent-soft-strong: rgba(0, 120, 212, 0.24);
+  --accent-contrast: #ffffff;
+  --link-color: #0078d4;
+  --selection-bg: rgba(0, 120, 212, 0.28);
+  --email-quote: #d1d5db;
+  --header-bg: linear-gradient(90deg, #004578, #005a9e, #003056);
+  --header-text: #ffffff;
+}
+
+.dark {
+  --bg-base: #1f1f1f;
+  --bg-surface: #181818;
+  --bg-elevated: #252525;
+  --bg-hover: #282828;
+  --bg-active: #333333;
+  --border-subtle: #2b2b2b;
+  --border-strong: #404040;
+  --text-primary: #f3f3f3;
+  --text-secondary: #d4d4d4;
+  --text-muted: #8e8e93;
+  --accent-soft: rgba(0, 120, 212, 0.22);
+  --accent-soft-strong: rgba(0, 120, 212, 0.34);
+  --link-color: #5599dd;
+  --email-quote: #404040;
+  --header-bg: linear-gradient(90deg, #092244, #0c3160, #091e38);
+}
+
+/* ── Selection follows active accent ─────────────────────────────────────── */
+::selection {
+  background-color: var(--selection-bg);
+  color: inherit;
+}
+
+/* ── Universal Dynamic Accent Bridge (recolors existing #0078d4 classes) ── */
+.bg-\[\#0078d4\] { background-color: var(--accent); color: var(--accent-contrast); }
+.hover\:bg-\[\#106ebe\]:hover,
+.hover\:bg-\[\#0078d4\]:hover { background-color: var(--accent-hover); }
+.text-\[\#0078d4\] { color: var(--accent); }
+.hover\:text-\[\#0078d4\]:hover,
+.group:hover .group-hover\:text-\[\#0078d4\] { color: var(--accent); }
+.border-\[\#0078d4\] { border-color: var(--accent); }
+.hover\:border-\[\#0078d4\]:hover,
+.focus\:border-\[\#0078d4\]:focus,
+.focus-within\:border-\[\#0078d4\]:focus-within { border-color: var(--accent); }
+.ring-\[\#0078d4\] { --tw-ring-color: var(--accent); }
+.accent-\[\#0078d4\] { accent-color: var(--accent); }
+.fill-\[\#0078d4\] { fill: var(--accent); }
+.peer:checked ~ .peer-checked\:bg-\[\#0078d4\] { background-color: var(--accent); }
+.bg-\[\#0078d4\]\/10,
+.bg-\[\#0078d4\]\/15,
+.bg-\[\#0078d4\]\/5 { background-color: var(--accent-soft); }
+.bg-\[\#c7e0f4\],
+.bg-\[\#c7e0f4\]\/50,
+.bg-\[\#c7e0f4\]\/80 { background-color: var(--accent-soft); }
+.dark .dark\:bg-\[\#003865\] { background-color: var(--accent-soft-strong); }
+.dark .dark\:text-blue-400,
+.dark .dark\:text-blue-300 { color: var(--link-color); }
+
+/* ── Non-Default Dark Themes: Semantic Surface, Border & Text Mapping ───── */
+:root.dark[data-theme]:not([data-theme="default-dark"]) body,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1f1f1f\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-neutral-900 {
+  background-color: var(--bg-base);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#181818\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#161616\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#141414\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#151515\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1a1a1a\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1b1b1b\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1c1c1c\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1a1a1a\]\/80,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#1a1a1a\]\/40 {
+  background-color: var(--bg-surface);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#202020\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#222222\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#252525\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#2b2b2b\],
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-neutral-800,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-neutral-800\/80,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-neutral-800\/40 {
+  background-color: var(--bg-elevated);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:hover\:bg-\[\#282828\]:hover,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:hover\:bg-\[\#333333\]:hover,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:hover\:bg-neutral-800:hover,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:hover\:bg-neutral-800\/60:hover {
+  background-color: var(--bg-hover);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:bg-\[\#333333\] {
+  background-color: var(--bg-active);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-neutral-800,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-neutral-800\/80,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-\[\#2b2b2b\] {
+  border-color: var(--border-subtle);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-neutral-700,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-neutral-700\/80,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:border-\[\#383838\] {
+  border-color: var(--border-strong);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-white,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-neutral-100 {
+  color: var(--text-primary);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-neutral-200,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-neutral-300 {
+  color: var(--text-secondary);
+}
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-neutral-400,
+:root.dark[data-theme]:not([data-theme="default-dark"]) .dark\:text-neutral-500 {
+  color: var(--text-muted);
+}
+
+/* ── Non-Default Light Themes: Semantic Surface, Border & Text Mapping ──── */
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) body,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-white {
+  background-color: var(--bg-base);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-\[\#f8f8f8\],
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-50,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-50\/70,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-50\/50 {
+  background-color: var(--bg-surface);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-\[\#f0f0f0\],
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-100,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-100\/70,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .bg-neutral-200\/40 {
+  background-color: var(--bg-elevated);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .hover\:bg-neutral-100\/90:hover,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .hover\:bg-neutral-200\/70:hover,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .hover\:bg-neutral-200\/60:hover {
+  background-color: var(--bg-hover);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .border-neutral-200,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .border-neutral-100 {
+  border-color: var(--border-subtle);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .border-neutral-300 {
+  border-color: var(--border-strong);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-900,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-800 {
+  color: var(--text-primary);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-700,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-600 {
+  color: var(--text-secondary);
+}
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-500,
+:root:not(.dark)[data-theme]:not([data-theme="default-light"]) .text-neutral-400 {
+  color: var(--text-muted);
+}
+
+/* ── Typography Scale & Family ───────────────────────────────────────────── */
+html[data-font-size="small"] { font-size: 14.5px; }
+html[data-font-size="medium"] { font-size: 16px; }
+html[data-font-size="large"] { font-size: 17.5px; }
+
+html[data-font-family="serif"] body {
+  font-family: Georgia, "Cambria", "Times New Roman", serif;
+}
+html[data-font-family="mono"] body {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ── Surface Finishes (Fluent Mica / Frosted Glass) ──────────────────────── */
+html[data-surface="mica"] body,
+html[data-surface="glass"] body {
+  background-image:
+    radial-gradient(at 12% 10%, var(--accent-soft) 0px, transparent 48%),
+    radial-gradient(at 88% 85%, color-mix(in srgb, var(--accent) 12%, transparent) 0px, transparent 52%);
+  background-attachment: fixed;
+}
+html[data-surface="mica"] [data-ui="rail"],
+html[data-surface="mica"] [data-ui="sidebar"],
+html[data-surface="mica"] [data-ui="command-bar"] {
+  background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+html[data-surface="glass"] [data-ui="rail"],
+html[data-surface="glass"] [data-ui="sidebar"],
+html[data-surface="glass"] [data-ui="command-bar"],
+html[data-surface="glass"] [data-ui="mail-list-header"] {
+  background-color: color-mix(in srgb, var(--bg-surface) 64%, transparent);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+/* ── LOOK / STYLE PRESETS ────────────────────────────────────────────────── */
+
+/* 1. Windows 11 / Fluent 2 */
+html[data-style="windows"] body {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", var(--font-geist-sans), sans-serif;
+}
+html[data-style="windows"] [data-ui="search"] {
+  border-radius: 6px;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+html[data-style="windows"] [data-ui="folder-item"],
+html[data-style="windows"] [data-ui="rail-item"],
+html[data-style="windows"] [data-ui="settings-nav-item"] {
+  border-radius: 6px;
+  position: relative;
+}
+html[data-style="windows"] [data-ui="folder-item"][data-active="true"]::before,
+html[data-style="windows"] [data-ui="settings-nav-item"][data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+}
+html[data-style="windows"] [data-ui="new-mail-btn"] {
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html[data-style="windows"] [data-ui="mail-row"] {
+  margin: 2px 6px;
+  border-radius: 6px;
+  border-bottom-color: transparent;
+}
+html[data-style="windows"] [data-ui="appearance-card"] {
+  border-radius: 10px;
+}
+
+/* 2. Apple (macOS Mail / Vibrancy) */
+html[data-style="apple"] body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", sans-serif;
+  letter-spacing: -0.006em;
+}
+html[data-style="apple"] [data-ui="header"] {
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: none;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+html[data-style="apple"] [data-ui="header"] * {
+  text-shadow: none;
+}
+html[data-style="apple"] [data-ui="header"] [data-ui="header-dots"] {
+  display: none;
+}
+html[data-style="apple"] [data-ui="header"] [data-ui="header-text"],
+html[data-style="apple"] [data-ui="header"] button,
+html[data-style="apple"] [data-ui="header"] a {
+  color: var(--text-primary);
+}
+html[data-style="apple"] [data-ui="search"] {
+  border-radius: 9999px;
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+html[data-style="apple"] [data-ui="search"]::placeholder {
+  color: var(--text-muted);
+}
+html[data-style="apple"] [data-ui="folder-item"],
+html[data-style="apple"] [data-ui="rail-item"],
+html[data-style="apple"] [data-ui="settings-nav-item"] {
+  border-radius: 8px;
+}
+html[data-style="apple"] [data-ui="folder-item"][data-active="true"] {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+html[data-style="apple"] [data-ui="folder-item"][data-active="true"] svg {
+  color: var(--accent-contrast);
+}
+html[data-style="apple"] [data-ui="rail-item"] span[data-ui="active-bar"],
+html[data-style="apple"] [data-ui="settings-nav-item"] span[data-ui="active-bar"] {
+  display: none;
+}
+html[data-style="apple"] [data-ui="new-mail-btn"] {
+  border-radius: 9999px;
+  padding-inline: 14px;
+}
+html[data-style="apple"] [data-ui="mail-row"] {
+  margin: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+html[data-style="apple"] [data-ui="mail-row"][data-active="true"] {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-left-width: 0;
+}
+html[data-style="apple"] [data-ui="mail-row"][data-active="true"] span,
+html[data-style="apple"] [data-ui="mail-row"][data-active="true"] p {
+  color: var(--accent-contrast);
+}
+html[data-style="apple"] [data-ui="appearance-card"] {
+  border-radius: 14px;
+}
+
+/* 3. Google (Gmail / Material You) */
+html[data-style="google"] body {
+  font-family: "Google Sans", "Roboto", var(--font-geist-sans), Arial, sans-serif;
+}
+html[data-style="google"] [data-ui="header"] {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+html[data-style="google"] [data-ui="header"] [data-ui="header-dots"] {
+  display: none;
+}
+html[data-style="google"] [data-ui="header"] [data-ui="header-text"],
+html[data-style="google"] [data-ui="header"] button,
+html[data-style="google"] [data-ui="header"] a {
+  color: var(--text-primary);
+}
+html[data-style="google"] [data-ui="search"] {
+  border-radius: 9999px;
+  height: 2.35rem;
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: transparent;
+}
+html[data-style="google"] [data-ui="search"]::placeholder {
+  color: var(--text-muted);
+}
+html[data-style="google"] [data-ui="folder-item"],
+html[data-style="google"] [data-ui="settings-nav-item"] {
+  border-radius: 9999px;
+  padding-inline: 14px;
+}
+html[data-style="google"] [data-ui="rail-item"] {
+  border-radius: 9999px;
+}
+html[data-style="google"] [data-ui="rail-item"] span[data-ui="active-bar"],
+html[data-style="google"] [data-ui="settings-nav-item"] span[data-ui="active-bar"] {
+  display: none;
+}
+html[data-style="google"] [data-ui="new-mail-btn"] {
+  border-radius: 16px;
+  height: 2.15rem;
+  padding-inline: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+html[data-style="google"] [data-ui="mail-row"] {
+  border-bottom-color: color-mix(in srgb, var(--border-subtle) 65%, transparent);
+}
+html[data-style="google"] [data-ui="mail-row"][data-active="true"] {
+  border-radius: 14px;
+  margin-inline: 6px;
+  border-left-width: 0;
+  background-color: var(--accent-soft);
+}
+html[data-style="google"] [data-ui="filter-pill"] {
+  border-radius: 8px;
+}
+html[data-style="google"] [data-ui="appearance-card"] {
+  border-radius: 16px;
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* 4. Outlook (Microsoft 365 Classic / Dense) */
+html[data-style="outlook"] body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+html[data-style="outlook"] [data-ui="search"],
+html[data-style="outlook"] [data-ui="new-mail-btn"],
+html[data-style="outlook"] [data-ui="folder-item"],
+html[data-style="outlook"] [data-ui="rail-item"],
+html[data-style="outlook"] [data-ui="settings-nav-item"],
+html[data-style="outlook"] [data-ui="appearance-card"] {
+  border-radius: 2px;
+}
+html[data-style="outlook"] [data-ui="filter-pill"] {
+  border-radius: 3px;
+}
+html[data-style="outlook"] [data-ui="mail-row"] {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--border-subtle);
+}
+html[data-style="outlook"] [data-ui="mail-row"][data-active="true"] {
+  border-left: 3px solid var(--accent);
+  background-color: var(--accent-soft);
+}
+html[data-style="outlook"] [data-ui="folder-item"][data-active="true"] {
+  border-left: 3px solid var(--accent);
+}
+
+/* 5. Proton (Proton Mail · Calm Indigo / Minimal) */
+html[data-style="proton"] body {
+  font-family: "Inter", var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html[data-style="proton"] [data-ui="header"] {
+  background: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+html[data-style="proton"] [data-ui="header"] [data-ui="header-dots"] {
+  display: none;
+}
+html[data-style="proton"] [data-ui="header"] [data-ui="header-text"],
+html[data-style="proton"] [data-ui="header"] button,
+html[data-style="proton"] [data-ui="header"] a {
+  color: var(--text-primary);
+}
+html[data-style="proton"] [data-ui="search"] {
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+html[data-style="proton"] [data-ui="search"]::placeholder {
+  color: var(--text-muted);
+}
+html[data-style="proton"] [data-ui="new-mail-btn"] {
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--accent-soft-strong);
+}
+html[data-style="proton"] [data-ui="folder-item"],
+html[data-style="proton"] [data-ui="rail-item"],
+html[data-style="proton"] [data-ui="settings-nav-item"] {
+  border-radius: 8px;
+}
+html[data-style="proton"] [data-ui="folder-item"][data-active="true"] {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+html[data-style="proton"] [data-ui="mail-row"] {
+  margin: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+html[data-style="proton"] [data-ui="mail-row"][data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background-color: var(--accent-soft);
+}
+html[data-style="proton"] [data-ui="appearance-card"] {
+  border-radius: 12px;
+}
+
+/* ── Accessibility: Reduce Motion & High Contrast ────────────────────────── */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-high-contrast="true"] {
+  --border-subtle: var(--border-strong);
+}
+html[data-high-contrast="true"] button,
+html[data-high-contrast="true"] a,
+html[data-high-contrast="true"] input,
+html[data-high-contrast="true"] select,
+html[data-high-contrast="true"] textarea {
+  border-color: var(--border-strong);
+}
+html[data-high-contrast="true"] :focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}

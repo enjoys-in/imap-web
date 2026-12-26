@@ -2,7 +2,8 @@
 
 import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { sanitizeEmailHtml } from '@/lib/sanitizeHtml';
-import { useUiStore } from '@/stores';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { Sun, Moon } from 'lucide-react';
 
 interface SandboxedEmailBodyProps {
@@ -19,15 +20,18 @@ export function SandboxedEmailBody({
   canvasLight = false,
 }: SandboxedEmailBodyProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const theme = useUiStore((s) => s.theme);
+  const { isDark: themeIsDark, preset, accentTokens } = useResolvedTheme();
+  const smartDarkInvert = useGeneralSettingsStore((s) => s.smartDarkInvert ?? true);
+  const fontFamily = useGeneralSettingsStore((s) => s.fontFamily || 'system');
+  const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
   const [invertLight, setInvertLight] = useState(canvasLight);
 
   useEffect(() => {
     setInvertLight(canvasLight);
   }, [canvasLight]);
 
-  // Sync properly with store theme
-  const isDark = theme === 'dark' ? !invertLight : invertLight;
+  const effectiveDarkDefault = themeIsDark && smartDarkInvert;
+  const isDark = effectiveDarkDefault ? !invertLight : invertLight;
 
   const sanitizedContent = useMemo(() => {
     if (bodyHtml) {
@@ -40,10 +44,17 @@ export function SandboxedEmailBody({
   }, [bodyHtml, bodyText, allowExternalImages]);
 
   const srcDoc = useMemo(() => {
-    const bg = isDark ? '#1f1f1f' : '#ffffff';
-    const text = isDark ? '#e5e5e5' : '#242424';
-    const link = isDark ? '#5599dd' : '#0078d4';
-    const quote = isDark ? '#404040' : '#d1d5db';
+    const bg = isDark ? preset.bgBase : (themeIsDark ? '#ffffff' : preset.bgBase);
+    const text = isDark ? preset.textPrimary : (themeIsDark ? '#242424' : preset.textPrimary);
+    const link = isDark ? preset.linkColor : (themeIsDark ? '#0078d4' : preset.linkColor);
+    const quote = isDark ? preset.emailQuote : (themeIsDark ? '#d1d5db' : preset.emailQuote);
+    const fontCss =
+      fontFamily === 'serif'
+        ? "Georgia, Cambria, 'Times New Roman', serif"
+        : fontFamily === 'mono'
+        ? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+        : "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+    const fontSizePx = fontSize === 'small' ? '12.5px' : fontSize === 'large' ? '15.5px' : '13.5px';
 
     return `
       <!DOCTYPE html>
@@ -58,8 +69,8 @@ export function SandboxedEmailBody({
               user-select: text !important;
             }
             html, body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-              font-size: 13.5px;
+              font-family: ${fontCss};
+              font-size: ${fontSizePx};
               line-height: 1.6;
               color: ${text} !important;
               background-color: ${bg} !important;
@@ -71,7 +82,7 @@ export function SandboxedEmailBody({
               user-select: text !important;
             }
             ::selection {
-              background-color: rgba(0, 120, 212, 0.28) !important;
+              background-color: ${accentTokens.softStrong} !important;
               color: inherit !important;
             }
             img { max-width: 100%; height: auto; }
@@ -87,7 +98,7 @@ export function SandboxedEmailBody({
         </body>
       </html>
     `;
-  }, [sanitizedContent, isDark]);
+  }, [sanitizedContent, isDark, themeIsDark, preset, accentTokens.softStrong, fontFamily, fontSize]);
 
   useEffect(() => {
     const iframe = iframeRef.current;

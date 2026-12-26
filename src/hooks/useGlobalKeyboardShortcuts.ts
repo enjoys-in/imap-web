@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useMailStore, useComposeStore } from '@/stores';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 
 export function useGlobalKeyboardShortcuts() {
@@ -21,8 +22,8 @@ export function useGlobalKeyboardShortcuts() {
         return;
       }
 
-      // If typing inside an input, don't trigger single-letter triage shortcuts
-      if (isInput) return;
+      // If typing inside an input or shortcuts disabled, don't trigger single-letter triage shortcuts
+      if (isInput || useGeneralSettingsStore.getState().keyboardShortcuts === false) return;
 
       const mailStore = useMailStore.getState();
       const composeStore = useComposeStore.getState();

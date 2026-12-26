@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
-import { Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Pipette } from 'lucide-react';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { isValidHexColor } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 export interface AccentOption {
@@ -13,6 +14,9 @@ export interface AccentOption {
 
 export const ACCENT_PALETTE: readonly AccentOption[] = [
   { id: 'blue', label: 'AirSend Blue', hex: '#0078d4' },
+  { id: 'apple', label: 'Apple Blue', hex: '#007aff' },
+  { id: 'google', label: 'Google Blue', hex: '#0b57d0' },
+  { id: 'proton', label: 'Proton Violet', hex: '#6d4aff' },
   { id: 'purple', label: 'Royal Purple', hex: '#5c2d91' },
   { id: 'teal', label: 'Teal', hex: '#008272' },
   { id: 'crimson', label: 'Crimson', hex: '#c30052' },
@@ -23,11 +27,20 @@ export const ACCENT_PALETTE: readonly AccentOption[] = [
 export function AccentColorPicker() {
   const accentColor = useGeneralSettingsStore((s) => s.accentColor || '#0078d4');
   const updateSettings = useGeneralSettingsStore((s) => s.updateSettings);
+  const [draftHex, setDraftHex] = useState<string | null>(null);
+  const hexInput = draftHex ?? accentColor;
 
   const handleSelect = (hex: string) => {
+    setDraftHex(null);
     updateSettings({ accentColor: hex });
-    if (typeof document !== 'undefined') {
-      document.documentElement.style.setProperty('--accent-color', hex);
+  };
+
+  const handleHexChange = (val: string) => {
+    const normalized = val.startsWith('#') ? val : `#${val}`;
+    setDraftHex(normalized);
+    if (isValidHexColor(normalized)) {
+      updateSettings({ accentColor: normalized.toLowerCase() });
+      setDraftHex(null);
     }
   };
 
@@ -38,11 +51,11 @@ export function AccentColorPicker() {
           Accent Color
         </h3>
         <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">
-          Choose a primary highlight tint for buttons, badges, and active selections.
+          Applies globally to buttons, active selections, links, badges, and focus rings — or pick any custom hex color.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2.5 items-center">
+      <div className="flex flex-wrap gap-2 items-center">
         {ACCENT_PALETTE.map((color) => {
           const isSelected = accentColor.toLowerCase() === color.hex.toLowerCase();
           return (
@@ -71,6 +84,29 @@ export function AccentColorPicker() {
             </button>
           );
         })}
+
+        {/* Custom Hex Picker */}
+        <div className="flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-full border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#222222]">
+          <Pipette className="w-3 h-3 text-neutral-400 shrink-0" />
+          <input
+            type="color"
+            value={isValidHexColor(accentColor) ? accentColor : '#0078d4'}
+            onChange={(e) => handleSelect(e.target.value)}
+            aria-label="Pick custom accent color"
+            className="w-5 h-5 rounded-full border-0 bg-transparent p-0 cursor-pointer shrink-0"
+          />
+          <input
+            type="text"
+            value={hexInput}
+            onChange={(e) => handleHexChange(e.target.value)}
+            onBlur={() => setDraftHex(null)}
+            maxLength={7}
+            spellCheck={false}
+            placeholder="#0078d4"
+            aria-label="Custom accent hex code"
+            className="w-16 bg-transparent text-[11px] font-mono text-neutral-800 dark:text-neutral-200 focus:outline-none"
+          />
+        </div>
       </div>
     </div>
   );

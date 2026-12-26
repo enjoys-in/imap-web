@@ -1,9 +1,10 @@
 'use client';
 
 import { create } from 'zustand';
+import { ThemeMode, resolveIsDarkMode } from '@/lib/themes/applyTheme';
 
 export type NavSection = 'mail' | 'calendar' | 'people' | 'todo' | 'notes' | 'settings';
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type { ThemeMode };
 
 interface UiState {
   activeSection: NavSection;
@@ -15,49 +16,42 @@ interface UiState {
   toggleTheme: () => void;
 }
 
+function readSchedule(): { light: string; dark: string } {
+  if (typeof window === 'undefined') return { light: '07:00', dark: '19:00' };
+  try {
+    const raw = localStorage.getItem('airsend_general_settings');
+    if (!raw) return { light: '07:00', dark: '19:00' };
+    const parsed = JSON.parse(raw);
+    return {
+      light: parsed.scheduleLightStart || '07:00',
+      dark: parsed.scheduleDarkStart || '19:00',
+    };
+  } catch {
+    return { light: '07:00', dark: '19:00' };
+  }
+}
+
 function getInitialTheme(): ThemeMode {
   if (typeof window !== 'undefined') {
     const saved = localStorage.getItem('airsend_theme') as ThemeMode | null;
-    if (saved === 'dark' || saved === 'light' || saved === 'system') return saved;
+    if (saved === 'dark' || saved === 'light' || saved === 'system' || saved === 'scheduled') {
+      return saved;
+    }
     if (document.documentElement.classList.contains('dark')) return 'dark';
   }
   return 'dark';
 }
 
-function resolveIsDark(theme: ThemeMode): boolean {
-  if (theme === 'dark') return true;
-  if (theme === 'light') return false;
-  if (typeof window !== 'undefined' && window.matchMedia) {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-  return false;
-}
-
-function applyThemeToDom(theme: ThemeMode) {
+function persistAndToggleClass(theme: ThemeMode) {
   if (typeof document === 'undefined') return;
-  const isDark = resolveIsDark(theme);
-  if (isDark) {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
+  const sched = readSchedule();
+  const isDark = resolveIsDarkMode(theme, sched.light, sched.dark);
+  document.documentElement.classList.toggle('dark', isDark);
+  document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   try {
     localStorage.setItem('airsend_theme', theme);
   } catch {
     // Ignore storage errors in restricted iframes or privacy mode
-  }
-}
-
-if (typeof window !== 'undefined' && window.matchMedia) {
-  try {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      const saved = localStorage.getItem('airsend_theme') as ThemeMode | null;
-      if (saved === 'system') {
-        applyThemeToDom('system');
-      }
-    });
-  } catch {
-    // Ignore unsupported browser environments
   }
 }
 
@@ -68,14 +62,15 @@ export const useUiStore = create<UiState>((set) => ({
   setActiveSection: (section) => set({ activeSection: section }),
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
   setTheme: (theme) => {
-    applyThemeToDom(theme);
+    persistAndToggleClass(theme);
     set({ theme });
   },
   toggleTheme: () => {
     set((s) => {
-      const isCurrentlyDark = resolveIsDark(s.theme);
+      const sched = readSchedule();
+      const isCurrentlyDark = resolveIsDarkMode(s.theme, sched.light, sched.dark);
       const nextTheme: ThemeMode = isCurrentlyDark ? 'light' : 'dark';
-      applyThemeToDom(nextTheme);
+      persistAndToggleClass(nextTheme);
       return { theme: nextTheme };
     });
   },

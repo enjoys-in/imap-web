@@ -1,0 +1,43 @@
+/**
+ * Pre-paint inline bootstrap script executed in <head> before hydration
+ * to prevent any flash of wrong theme, look/style, or font scale.
+ */
+export const THEME_BOOTSTRAP_SCRIPT = `try{
+  var m = localStorage.getItem('airsend_theme') || 'dark';
+  var raw = localStorage.getItem('airsend_general_settings');
+  var gs = raw ? JSON.parse(raw) : {};
+  var root = document.documentElement;
+  function parseMin(hhmm, fb) {
+    var p = String(hhmm || fb).split(':');
+    var h = parseInt(p[0], 10), mn = parseInt(p[1], 10);
+    return (isNaN(h) || isNaN(mn)) ? 0 : h * 60 + mn;
+  }
+  var isDark = true;
+  if (m === 'light') isDark = false;
+  else if (m === 'system') isDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : true;
+  else if (m === 'scheduled') {
+    var now = new Date();
+    var cur = now.getHours() * 60 + now.getMinutes();
+    var l = parseMin(gs.scheduleLightStart, '07:00');
+    var d = parseMin(gs.scheduleDarkStart, '19:00');
+    isDark = l < d ? (cur < l || cur >= d) : (cur >= d && cur < l);
+  }
+  if (isDark) root.classList.add('dark'); else root.classList.remove('dark');
+  root.style.colorScheme = isDark ? 'dark' : 'light';
+  var lightThemes = {'default-light':1,'sepia-light':1,'hc-light':1,'fluent-light':1,'apple-light':1,'google-light':1,'outlook-light':1,'proton-light':1,'catppuccin-latte':1,'solarized-light':1,'github-light':1};
+  var ct = gs.colorTheme || (isDark ? 'default-dark' : 'default-light');
+  var ctDark = !lightThemes[ct];
+  if (ctDark !== isDark) ct = isDark ? 'default-dark' : 'default-light';
+  root.dataset.theme = ct;
+  root.dataset.style = gs.designStyle || 'default';
+  root.dataset.surface = gs.surfaceEffect || 'solid';
+  root.dataset.fontSize = gs.fontSize || 'medium';
+  root.dataset.fontFamily = gs.fontFamily || 'system';
+  root.dataset.density = gs.density || 'comfortable';
+  root.dataset.reduceMotion = gs.reduceMotion ? 'true' : 'false';
+  root.dataset.highContrast = gs.highContrast ? 'true' : 'false';
+  if (gs.accentColor && /^#[0-9a-fA-F]{6}$/.test(gs.accentColor)) {
+    root.style.setProperty('--accent', gs.accentColor);
+    root.style.setProperty('--accent-color', gs.accentColor);
+  }
+}catch(_){}`;

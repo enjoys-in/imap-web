@@ -43,7 +43,7 @@ export function LeftNavigationRail() {
   }, [pathname]);
 
   return (
-    <aside className="hidden md:flex w-12 bg-neutral-100 dark:bg-[#181818] border-r border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none">
+    <aside data-ui="rail" className="hidden md:flex w-12 bg-neutral-100 dark:bg-[#181818] border-r border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors">
       <div className="flex-1 flex flex-col items-center gap-1.5 w-full">
         {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => {
           const targetHref = id === 'mail' ? mailHref : href;
@@ -53,6 +53,8 @@ export function LeftNavigationRail() {
               key={id}
               href={targetHref}
               title={label}
+              data-ui="rail-item"
+              data-active={isActive ? 'true' : 'false'}
               className={cn(
                 'w-9 h-9 flex items-center justify-center rounded transition-colors relative group cursor-pointer',
                 isActive
@@ -61,7 +63,7 @@ export function LeftNavigationRail() {
               )}
             >
               {isActive && (
-                <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[#0078d4] rounded-r" />
+                <span data-ui="active-bar" className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[#0078d4] rounded-r" />
               )}
               <Icon className="w-4 h-4" />
             </Link>

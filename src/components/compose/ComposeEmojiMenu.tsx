@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Smile } from 'lucide-react';
-import { useUiStore } from '@/stores/useUiStore';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { cn } from '@/lib/utils';
 
 const PICKER_WIDTH = 352;
@@ -21,7 +21,7 @@ export function ComposeEmojiMenu({ onSelect, className }: ComposeEmojiMenuProps)
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const theme = useUiStore((s) => s.theme);
+  const { isDark } = useResolvedTheme();
 
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
@@ -77,7 +77,7 @@ export function ComposeEmojiMenu({ onSelect, className }: ComposeEmojiMenuProps)
 
       picker = new Picker({
         data: emojiData.default,
-        theme: theme === 'dark' ? 'dark' : 'light',
+        theme: isDark ? 'dark' : 'light',
         previewPosition: 'none',
         skinTonePosition: 'search',
         autoFocus: true,
@@ -93,7 +93,7 @@ export function ComposeEmojiMenu({ onSelect, className }: ComposeEmojiMenuProps)
       cancelled = true;
       picker?.remove();
     };
-  }, [isOpen, theme]);
+  }, [isOpen, isDark]);
 
   return (
     <div className="relative inline-block shrink-0">

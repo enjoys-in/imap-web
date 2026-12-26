@@ -54,6 +54,8 @@ export function SettingsNavColumns() {
               <Link
                 key={cat.id}
                 href={cat.href}
+                data-ui="settings-nav-item"
+                data-active={isActive ? 'true' : 'false'}
                 className={`relative flex items-center gap-2.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
                   isActive
                     ? 'text-[#0078d4] font-semibold bg-[#c7e0f4]/50 dark:text-white dark:bg-[#252525]'
@@ -61,7 +63,7 @@ export function SettingsNavColumns() {
                 }`}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-r" />
+                  <span data-ui="active-bar" className="absolute left-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-r" />
                 )}
                 <Icon className={`w-4 h-4 ${isActive ? 'text-[#0078d4]' : 'text-neutral-500 dark:text-neutral-400'}`} />
                 <span>{cat.label}</span>
@@ -83,6 +85,8 @@ export function SettingsNavColumns() {
               <Link
                 key={sub.id}
                 href={sub.href}
+                data-ui="settings-nav-item"
+                data-active={isSubActive ? 'true' : 'false'}
                 className={`relative flex items-center px-3 py-1.5 rounded text-xs transition-colors whitespace-nowrap ${
                   isSubActive
                     ? 'text-[#0078d4] font-semibold bg-[#c7e0f4]/50 dark:text-white dark:bg-[#252525]'
@@ -90,7 +94,7 @@ export function SettingsNavColumns() {
                 }`}
               >
                 {isSubActive && (
-                  <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-r" />
+                  <span data-ui="active-bar" className="absolute left-0 top-1 bottom-1 w-0.5 bg-[#0078d4] rounded-r" />
                 )}
                 <span>{sub.label}</span>
               </Link>

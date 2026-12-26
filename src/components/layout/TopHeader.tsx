@@ -9,6 +9,7 @@ import { NotificationCenter } from '@/components/notifications/NotificationCente
 import { CalendarNotificationBell } from '@/components/notifications/CalendarNotificationBell';
 import { useSyncManager } from '@/hooks/useSyncManager';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { TopHeaderSearchBar } from './TopHeaderSearchBar';
 import { TopHeaderProfileMenu } from './TopHeaderProfileMenu';
 
@@ -21,7 +22,8 @@ const HEADER_THEME_GRADIENTS: Record<HeaderTheme, string> = {
 };
 
 export function TopHeader() {
-  const { theme, toggleTheme, toggleSidebar } = useUiStore();
+  const { toggleTheme, toggleSidebar } = useUiStore();
+  const { isDark } = useResolvedTheme();
   const headerTheme = useGeneralSettingsStore((s) => s.headerTheme || 'classic');
   const { isSyncing, isBlocked, formattedCooldown, triggerManualSync } = useSyncManager();
   const [mounted, setMounted] = useState(false);
@@ -36,15 +38,17 @@ export function TopHeader() {
 
   return (
     <header
+      data-ui="header"
       suppressHydrationWarning
       className={cn(
         'h-12 bg-gradient-to-r text-white flex items-center justify-between px-2.5 md:px-3 shrink-0 select-none shadow-sm z-40 relative transition-colors duration-300',
         themeGradient
       )}
     >
-      <div 
-        className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px] overflow-hidden" 
-        aria-hidden="true" 
+      <div
+        data-ui="header-dots"
+        className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:12px_12px] overflow-hidden"
+        aria-hidden="true"
       />
 
       <div className="flex items-center gap-2 md:gap-3 shrink-0 z-10">
@@ -61,7 +65,7 @@ export function TopHeader() {
           <div className="w-6 h-6 rounded-md bg-[#0078d4] flex items-center justify-center shrink-0 shadow-sm border border-white/20">
             <Send className="w-3.5 h-3.5 text-white transform -rotate-12" />
           </div>
-          <span className="font-semibold text-sm md:text-base tracking-tight text-white drop-shadow-sm">
+          <span data-ui="header-text" className="font-semibold text-sm md:text-base tracking-tight text-white drop-shadow-sm">
             AirSend
           </span>
         </Link>
@@ -73,10 +77,10 @@ export function TopHeader() {
         <button
           onClick={toggleTheme}
           className="p-1.5 hover:bg-white/15 rounded text-white transition-colors cursor-pointer"
-          title={mounted && theme === 'dark' ? 'Light Theme' : 'Dark Theme'}
-          aria-label={mounted && theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          title={mounted && isDark ? 'Light Theme' : 'Dark Theme'}
+          aria-label={mounted && isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
         >
-          {mounted && theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          {mounted && isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
         {/* Sync Button: 2-minute cooldown block on manual click + auto-sync every 5 minutes */}

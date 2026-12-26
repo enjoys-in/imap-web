@@ -7,6 +7,7 @@ import { CrossTabSyncProvider } from "@/components/providers/CrossTabSyncProvide
 import { ConfigProvider } from "@/components/providers/ConfigProvider";
 import { getClientSafeConfig } from "@/config/env";
 import { AppShell } from "@/components/layout/AppShell";
+import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/themes/themeBootstrap";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -24,8 +25,6 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
 };
 
-const THEME_SCRIPT = `try{const t=localStorage.getItem('airsend_theme')||'dark';if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(_){}`;
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -39,7 +38,7 @@ export default function RootLayout({
     >
       <head>
         <script src="/config.js" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         <link rel="canonical" href="https://airsend.in" />
       </head>
       <body

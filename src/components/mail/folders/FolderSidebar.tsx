@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, User } from 'lucide-react';
 import { useMailStore } from '@/stores';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useFolders, useAccounts } from '@/hooks/useEmailsQuery';
 import { FolderItem } from './FolderItem';
 import { FolderContextMenu } from './FolderContextMenu';
@@ -34,6 +35,8 @@ export function FolderSidebar({
   const storeFolderId = useMailStore((s) => s.selectedFolderId);
   const setStoreFolder = useMailStore((s) => s.setSelectedFolder);
   const moveEmailToFolder = useMailStore((s) => s.moveEmailToFolder);
+  const sidebarMode = useGeneralSettingsStore((s) => s.sidebarMode || 'expanded');
+  const isCompactRail = sidebarMode === 'compact';
   const addToast = useToastStore((s) => s.addToast);
 
   const [contextMenu, setContextMenu] = useState<{ folder: MailFolder; position: { x: number; y: number }; isFav: boolean } | null>(null);
@@ -69,47 +72,52 @@ export function FolderSidebar({
 
   return (
     <div
-      style={{ width: width ? `${width}px` : undefined }}
-      className="w-64 bg-[#f8f8f8] dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full shrink-0 transition-colors"
+      data-ui="sidebar"
+      style={{ width: isCompactRail ? '56px' : (width ? `${width}px` : undefined) }}
+      className={`${isCompactRail ? 'w-14' : 'w-64'} bg-[#f8f8f8] dark:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full shrink-0 transition-all`}
     >
-      <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+      <div className={`flex-1 overflow-y-auto ${isCompactRail ? 'px-1.5 py-2 space-y-2' : 'px-2 py-3 space-y-4'}`}>
         {/* Favorites Section */}
-        <div>
-          <button
-            onClick={() => setIsFavOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-2 py-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-          >
-            <div className="flex items-center gap-1.5">
-              {isFavOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-              <span>Favorites</span>
-            </div>
-          </button>
+        {!isCompactRail && (
+          <div>
+            <button
+              onClick={() => setIsFavOpen((v) => !v)}
+              className="w-full flex items-center justify-between px-2 py-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+            >
+              <div className="flex items-center gap-1.5">
+                {isFavOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                <span>Favorites</span>
+              </div>
+            </button>
 
-          {isFavOpen && notesFolder && (
-            <div className="space-y-0.5 mt-1 pl-2">
-              <FolderItem
-                folder={notesFolder}
-                isSelected={currentFolder === notesFolder.id}
-                onSelect={handleSelect}
-                onContextMenu={(e, f) => handleContextMenu(e, f, true)}
-                onDropEmail={handleDropEmail}
-              />
-            </div>
-          )}
-        </div>
+            {isFavOpen && notesFolder && (
+              <div className="space-y-0.5 mt-1 pl-2">
+                <FolderItem
+                  folder={notesFolder}
+                  isSelected={currentFolder === notesFolder.id}
+                  onSelect={handleSelect}
+                  onContextMenu={(e, f) => handleContextMenu(e, f, true)}
+                  onDropEmail={handleDropEmail}
+                />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Primary Account & Folder Tree */}
         <div>
-          <button
-            onClick={() => setIsPrimaryOpen((v) => !v)}
-            className="w-full flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white truncate transition-colors"
-          >
-            {isPrimaryOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
-            <span className="truncate">{primaryAccount.email}</span>
-          </button>
+          {!isCompactRail && (
+            <button
+              onClick={() => setIsPrimaryOpen((v) => !v)}
+              className="w-full flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white truncate transition-colors"
+            >
+              {isPrimaryOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
+              <span className="truncate">{primaryAccount.email}</span>
+            </button>
+          )}
 
-          {isPrimaryOpen && (
-            <div className="space-y-0.5 mt-1 pl-2">
+          {(isPrimaryOpen || isCompactRail) && (
+            <div className={isCompactRail ? 'space-y-1' : 'space-y-0.5 mt-1 pl-2'}>
               {foldersWithCounts.map((folder) => (
                 <FolderItem
                   key={folder.id}
@@ -124,24 +132,26 @@ export function FolderSidebar({
           )}
         </div>
 
-        <SidebarAccountsList accounts={accounts} otherAccounts={otherAccounts} />
+        {!isCompactRail && <SidebarAccountsList accounts={accounts} otherAccounts={otherAccounts} />}
 
-        <SidebarFolderActions activeAccId={activeAccId} />
+        {!isCompactRail && <SidebarFolderActions activeAccId={activeAccId} />}
       </div>
 
       {/* Upcoming Meetings Accordion Section */}
-      <SidebarUpcomingMeetings />
+      {!isCompactRail && <SidebarUpcomingMeetings />}
 
       {/* Docked Quota Section: Just above version footer */}
-      <SidebarQuota />
+      {!isCompactRail && <SidebarQuota />}
 
       {/* Docked Bottom Version Footer */}
-      <div title="AirSend IMAP Web v 1.0.0" className="py-2 px-3 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between text-[11px] text-neutral-500 shrink-0 select-none bg-neutral-200/40 dark:bg-[#1a1a1a]/40">
-        <span className="font-medium text-neutral-600 dark:text-neutral-400 tracking-tight">AirSend IMAP Web</span>
-        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700/60">
-          v 1.0.0
-        </span>
-      </div>
+      {!isCompactRail && (
+        <div title={`AirSend IMAP Web v ${appVersion}`} className="py-2 px-3 border-t border-neutral-200 dark:border-neutral-800/80 flex items-center justify-between text-[11px] text-neutral-500 shrink-0 select-none bg-neutral-200/40 dark:bg-[#1a1a1a]/40">
+          <span className="font-medium text-neutral-600 dark:text-neutral-400 tracking-tight">AirSend IMAP Web</span>
+          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700/60">
+            v {appVersion}
+          </span>
+        </div>
+      )}
 
       {contextMenu && (
         <FolderContextMenu

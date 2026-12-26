@@ -14,6 +14,7 @@ import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { GlobalAlertDialog } from '@/components/ui/AlertDialog';
 import { LiveEmailSyncBridge } from '@/components/layout/LiveEmailSyncBridge';
+import { ThemeSyncBridge } from '@/components/layout/ThemeSyncBridge';
 import { MailActionController } from '@/components/mail/MailActionController';
 import { ROUTES } from '@/constants';
 
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (isLoginPage) {
     return (
       <main className="flex-1 flex overflow-hidden relative w-full h-full bg-neutral-50 dark:bg-[#0a0a0a]">
+        <ThemeSyncBridge />
         {children}
         <ToastContainer />
         <GlobalAlertDialog />
@@ -34,6 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <ThemeSyncBridge />
       <MailActionController />
       <LiveEmailSyncBridge />
       <TopHeader />

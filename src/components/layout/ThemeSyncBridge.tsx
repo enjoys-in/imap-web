@@ -1,0 +1,57 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { useUiStore } from '@/stores/useUiStore';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { applyAppearanceToDom } from '@/lib/themes';
+
+export function ThemeSyncBridge() {
+  const mode = useUiStore((s) => s.theme);
+  const settings = useGeneralSettingsStore(
+    useShallow((s) => ({
+      colorTheme: s.colorTheme || 'default-dark',
+      designStyle: s.designStyle || 'default',
+      surfaceEffect: s.surfaceEffect || 'solid',
+      accentColor: s.accentColor || '#0078d4',
+      fontSize: s.fontSize || 'medium',
+      fontFamily: s.fontFamily || 'system',
+      density: s.density || 'comfortable',
+      reduceMotion: Boolean(s.reduceMotion),
+      highContrast: Boolean(s.highContrast),
+      scheduleLightStart: s.scheduleLightStart || '07:00',
+      scheduleDarkStart: s.scheduleDarkStart || '19:00',
+    }))
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      applyAppearanceToDom({ mode, ...settings });
+    };
+
+    sync();
+
+    const mq =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+
+    if (mode === 'system' && mq) {
+      mq.addEventListener('change', sync);
+    }
+
+    let timer: number | undefined;
+    if (mode === 'scheduled') {
+      timer = window.setInterval(sync, 60_000);
+      document.addEventListener('visibilitychange', sync);
+    }
+
+    return () => {
+      if (mq) mq.removeEventListener('change', sync);
+      if (timer) window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [mode, settings]);
+
+  return null;
+}
