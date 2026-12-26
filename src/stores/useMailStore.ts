@@ -130,6 +130,16 @@ function quietly(update: () => void): void {
   }
 }
 
+const REPEAT_SEARCH_MS = 15_000;
+
+let activeSearch: { key: string; controller: AbortController } | null = null;
+let lastSearch: { key: string; at: number } | null = null;
+
+function cancelSearch(): void {
+  activeSearch?.controller.abort();
+  activeSearch = null;
+}
+
 export const useMailStore = create<MailState>((set, get) => ({
   selectedAccountId: initialState.selectedAccountId,
   selectedAccountIndex: initialState.selectedAccountIndex,
@@ -308,6 +318,10 @@ export const useMailStore = create<MailState>((set, get) => ({
       get().clearSearch();
       return;
     }
+    if (activeSearch && !activeSearch.key.startsWith(`${searchQuery.trim()}|`)) {
+      cancelSearch();
+      set({ isSearchingServer: false });
+    }
     const stale = get().serverSearchQuery !== null && get().serverSearchQuery !== searchQuery.trim();
     set(stale ? { searchQuery, serverSearchResults: null, serverSearchQuery: null, selectedIds: [] } : { searchQuery });
   },
@@ -315,30 +329,51 @@ export const useMailStore = create<MailState>((set, get) => ({
     get().setSearchQuery(query);
     void get().executeServerSearch(query);
   },
-  clearSearch: () =>
-    set({ searchQuery: '', serverSearchResults: null, serverSearchQuery: null, isSearchingServer: false, selectedIds: [] }),
+  clearSearch: () => {
+    cancelSearch();
+    set({ searchQuery: '', serverSearchResults: null, serverSearchQuery: null, isSearchingServer: false, selectedIds: [] });
+  },
   executeServerSearch: async (query: string, folderId?: string) => {
     const q = query.trim();
     if (!hasSearchCriteria(q)) {
+      cancelSearch();
       set({ serverSearchResults: null, serverSearchQuery: null, isSearchingServer: false });
       return;
     }
     // An explicit folder wins; otherwise Settings > Search decides (all folders or current, Trash or not).
     const current = get().selectedFolderId || 'INBOX';
-    const folders = folderId ? [folderId] : resolveSearchFolders(current, get().selectedAccountId);
+    const scope = folderId ? [folderId] : resolveSearchFolders(current, get().selectedAccountId);
+    const folders = scope.length ? scope : [current];
+    const key = `${q}|${folders.join('|')}`;
+    if (activeSearch?.key === key) return;
+    const isRepeat = lastSearch?.key === key && Date.now() - lastSearch.at < REPEAT_SEARCH_MS;
+    if (isRepeat && get().serverSearchQuery === q) return;
+    cancelSearch();
+    const search = { key, controller: new AbortController() };
+    activeSearch = search;
     set({ isSearchingServer: true });
     try {
-      const results = await Promise.all((folders.length ? folders : [current]).map((f) => emailsApi.searchEmails(q, f)));
+      const found = await emailsApi.searchFolders(q, folders, search.controller.signal);
+      if (activeSearch !== search) return;
+      activeSearch = null;
       if (get().searchQuery.trim() === q) {
+        lastSearch = { key, at: Date.now() };
         set({
-          serverSearchResults: mergeSearchResults(results.map((r) => r.emails)),
+          serverSearchResults: mergeSearchResults([found]),
           serverSearchQuery: q,
           selectedIds: [],
           isSearchingServer: false,
         });
       }
     } catch {
-      if (get().searchQuery.trim() === q) set({ isSearchingServer: false });
+      if (activeSearch !== search) return;
+      activeSearch = null;
+      set({ isSearchingServer: false });
+      useToastStore.getState().addToast({
+        title: 'Search failed',
+        description: 'The mail server could not be searched. Only messages already loaded are shown.',
+        type: 'error',
+      });
     }
   },
 

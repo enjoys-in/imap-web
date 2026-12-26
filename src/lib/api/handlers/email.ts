@@ -400,31 +400,62 @@ export const handleCustomFlags = (
  * Search emails by IMAP search criteria or structured query string.
  * Supports: from:, to:, subject:, body:, has:attachment, file:, is:unread, is:flagged
  */
+interface SearchResponse {
+  emails?: (MailMessageMetadata & { folder?: string })[];
+  totalCount?: number;
+  folders?: string[];
+  failedFolders?: string[];
+}
+
+const postSearch = async (payload: Record<string, unknown>, signal?: AbortSignal): Promise<SearchResponse> => {
+  const data = await apiClient.post<{ result?: SearchResponse }>('/search-emails', payload, { signal });
+  return data?.result ?? {};
+};
+
 export async function searchEmails(
   query: string | EmailSearchQuery,
-  folder = 'INBOX'
+  folder = 'INBOX',
+  signal?: AbortSignal
 ): Promise<{ emails: MailMessageMetadata[]; totalCount: number }> {
   try {
     const folderPath = toFolderPath(folder) ?? folder;
     const payload = typeof query === 'string' ? { q: query, folder: folderPath } : { query, folder: folderPath };
-    const data = await apiClient.post<any>('/search-emails', payload);
-    const result = data?.result || data;
-    const emails: MailMessageMetadata[] = Array.isArray(result)
-      ? result
-      : Array.isArray(result?.emails)
-      ? result.emails
-      : Array.isArray(data?.emails)
-      ? data.emails
-      : [];
-    const totalCount = result?.totalCount ?? data?.totalCount ?? emails.length;
+    const { emails = [], totalCount } = await postSearch(payload, signal);
     const searched = getRegisteredFolder(folder);
     return {
       emails: searched ? emails.map((e) => ({ ...e, folderId: searched.id })) : emails,
-      totalCount,
+      totalCount: totalCount ?? emails.length,
     };
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error;
     return { emails: [], totalCount: 0 };
   }
+}
+
+const LEGACY_PARALLEL_SEARCHES = 3;
+
+export async function searchFolders(
+  query: string,
+  folderIds: string[],
+  signal: AbortSignal
+): Promise<MailMessageMetadata[]> {
+  if (folderIds.length < 2) return (await searchEmails(query, folderIds[0], signal)).emails;
+
+  const idByPath = new Map(folderIds.map((id) => [toFolderPath(id) ?? id, id]));
+  const folders = [...idByPath.keys()];
+  const { emails = [], folders: searched } = await postSearch({ q: query, folder: folders[0], folders }, signal);
+  if (searched) {
+    return emails.map(({ folder, ...email }) => ({ ...email, folderId: idByPath.get(folder ?? '') ?? email.folderId }));
+  }
+
+  const found: MailMessageMetadata[] = emails.map((email) => ({ ...email, folderId: folderIds[0] }));
+  const remaining = folderIds.slice(1);
+  while (remaining.length > 0) {
+    const batch = remaining.splice(0, LEGACY_PARALLEL_SEARCHES);
+    const results = await Promise.all(batch.map((id) => searchEmails(query, id, signal)));
+    found.push(...results.flatMap((result) => result.emails));
+  }
+  return found;
 }
 
 /**

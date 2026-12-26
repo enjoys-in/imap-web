@@ -7,7 +7,7 @@ import type { MailFolder, MailMessageMetadata } from '@/types';
  * current one, and whether Deleted Items (Trash) is included.
  */
 
-/** Keeps a server search to a sensible number of parallel folder requests. */
+/** Keeps a server search to a sensible number of folders. */
 const MAX_SEARCH_FOLDERS = 30;
 
 export interface SearchScopePrefs {
