@@ -8,6 +8,7 @@ import { useSession } from '@/components/providers/SessionProvider';
 import { getUserEmails } from '@/lib/recipientUtils';
 import { Conversation, formatParticipants, groupConversations } from '@/lib/conversations';
 import { MailMessage, MailMessageMetadata } from '@/types';
+import { useServerThreadIds } from './useServerThreadIds';
 
 type ListEmail = MailMessageMetadata | MailMessage;
 
@@ -33,10 +34,29 @@ export function useConversationViewEnabled(): boolean {
 export function useConversationRows(emails: readonly ListEmail[], enabled: boolean): ConversationRow[] {
   const { account, accounts } = useSession();
   const myEmails = useMemo(() => getUserEmails(account?.email, accounts), [account?.email, accounts]);
+  const folderId = useMailStore((s) => s.selectedFolderId);
+  // The server's conversation ids join messages the loaded rows alone cannot link.
+  const serverThreadIds = useServerThreadIds(folderId, enabled);
 
   return useMemo(() => {
+    // Server ids are used for grouping only: rows keep their own threadId,
+    // which other code uses to look conversations up in the local cache.
+    const originals = new Map<ListEmail, ListEmail>();
+    const threaded =
+      serverThreadIds.size === 0
+        ? emails
+        : emails.map((email) => {
+            const threadId = email.folderId === folderId ? serverThreadIds.get(email.id) : undefined;
+            if (!threadId) return email;
+            const copy = { ...email, threadId };
+            originals.set(copy, email);
+            return copy;
+          });
+    const restore = (email: ListEmail) => originals.get(email) ?? email;
     const conversations: Conversation<ListEmail>[] = enabled
-      ? groupConversations(emails)
+      ? groupConversations(threaded).map((c) =>
+          originals.size === 0 ? c : { ...c, members: c.members.map(restore), latest: restore(c.latest) }
+        )
       : emails.map((email) => ({
           key: email.id,
           members: [email],
@@ -69,5 +89,5 @@ export function useConversationRows(emails: readonly ListEmail[], enabled: boole
         memberIds: conversation.members.map((m) => m.id),
       };
     });
-  }, [emails, enabled, myEmails]);
+  }, [emails, enabled, myEmails, serverThreadIds, folderId]);
 }
