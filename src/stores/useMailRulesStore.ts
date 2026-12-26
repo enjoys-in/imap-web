@@ -11,6 +11,7 @@ interface MailRulesState {
   /** In the order they run. */
   rules: MailRule[];
   addRule: (rule: Omit<MailRule, 'id' | 'createdAt'>) => MailRule;
+  upsertRule: (rule: MailRule) => void;
   updateRule: (id: string, patch: Partial<Omit<MailRule, 'id'>>) => void;
   deleteRule: (id: string) => void;
   toggleRule: (id: string) => void;
@@ -46,6 +47,9 @@ export const useMailRulesStore = create<MailRulesState>((set) => {
       set((s) => commit([...s.rules, rule]));
       return rule;
     },
+
+    upsertRule: (rule) =>
+      set((s) => commit(s.rules.some((r) => r.id === rule.id) ? s.rules.map((r) => (r.id === rule.id ? rule : r)) : [...s.rules, rule])),
 
     updateRule: (id, patch) => set((s) => commit(s.rules.map((r) => (r.id === id ? { ...r, ...patch } : r)))),
 

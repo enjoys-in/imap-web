@@ -31,6 +31,8 @@ export function RuleListItem({ rule, isFirst, isLast, onToggle, onEdit, onDelete
               <span>{rule.conditions.map(describeCondition).join(joiner)}</span>
               <ArrowRight className="w-3 h-3 opacity-60" />
               <span className="font-medium text-[#0078d4]">{rule.actions.map(describeAction).join(', ')}</span>
+              {rule.allAccounts && <span className="text-neutral-400">· all inboxes</span>}
+              {rule.onlyWhenAutoReply && <span className="text-neutral-400">· only while automatic replies are on</span>}
               {rule.stopProcessing && <span className="text-neutral-400">· stops further rules</span>}
             </span>
           }

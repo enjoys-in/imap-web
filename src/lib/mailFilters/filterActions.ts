@@ -1,5 +1,5 @@
 import { emailsApi } from '@/lib/api';
-import { findRegisteredSpecialFolder, getRegisteredFolder } from '@/lib/folders';
+import { findRegisteredFolderByPath, findRegisteredSpecialFolder, getRegisteredFolder } from '@/lib/folders';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
@@ -20,7 +20,7 @@ function targetFolder(action: RuleAction, accountId: string): MailFolder | undef
     case 'junk':
       return findRegisteredSpecialFolder('Junk', accountId || undefined);
     case 'move':
-      return getRegisteredFolder(action.folderId);
+      return getRegisteredFolder(action.folderId) ?? findRegisteredFolderByPath(action.folderId ?? '', accountId || undefined);
     default:
       return undefined;
   }

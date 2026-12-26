@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { MailRule, RuleAction, RuleCondition } from '@/lib/mailFilters/ruleTypes';
+import { needsValue, OPERATORS_BY_FIELD, type MailRule, type RuleAction, type RuleCondition } from '@/lib/mailFilters/ruleTypes';
 import { validateRule } from '@/lib/mailFilters/ruleMatcher';
 
 export type RuleDraft = Omit<MailRule, 'id' | 'createdAt'>;
@@ -21,6 +21,37 @@ export function newRuleDraft(accountId?: string): RuleDraft {
   };
 }
 
+const splitAddresses = (values: readonly string[] = []): string[] => [
+  ...new Set(
+    values
+      .join(',')
+      .split(/[,;\s]+/)
+      .map((address) => address.trim().toLowerCase())
+      .filter(Boolean)
+  ),
+];
+
+function cleanAction(action: RuleAction): RuleAction {
+  switch (action.type) {
+    case 'move':
+      return { type: 'move', folderId: action.folderId };
+    case 'forward':
+      return { type: 'forward', forwardTo: splitAddresses(action.forwardTo) };
+    case 'reply':
+      return { type: 'reply', replyText: action.replyText?.trim() ?? '' };
+    default:
+      return { type: action.type };
+  }
+}
+
+function withValidOperator(condition: RuleCondition): RuleCondition {
+  const operators = OPERATORS_BY_FIELD[condition.field];
+  const operator = operators.includes(condition.operator) ? condition.operator : operators[0];
+  if (condition.field === 'every') return { ...condition, operator, value: '' };
+  if (condition.field === 'attachment') return { ...condition, operator, value: condition.value === 'no' ? 'no' : 'yes' };
+  return { ...condition, operator };
+}
+
 function replaceAt<T>(list: T[], index: number, patch: Partial<T>): T[] {
   return list.map((item, i) => (i === index ? { ...item, ...patch } : item));
 }
@@ -36,7 +67,7 @@ export function useRuleDraft(initial: RuleDraft) {
   }, []);
 
   const updateCondition = useCallback((index: number, patch: Partial<RuleCondition>) => {
-    setDraft((d) => ({ ...d, conditions: replaceAt(d.conditions, index, patch) }));
+    setDraft((d) => ({ ...d, conditions: replaceAt(d.conditions, index, withValidOperator({ ...d.conditions[index], ...patch })) }));
     setError(null);
   }, []);
 
@@ -66,8 +97,8 @@ export function useRuleDraft(initial: RuleDraft) {
       name: draft.name.trim(),
       conditions: draft.conditions
         .map((c) => ({ ...c, value: c.value.trim() }))
-        .filter((c) => c.value),
-      actions: draft.actions.map((a) => (a.type === 'move' ? a : { type: a.type })),
+        .filter((c) => c.value || !needsValue(c.field)),
+      actions: draft.actions.map(cleanAction),
     };
     const problem = validateRule(cleaned);
     setError(problem);

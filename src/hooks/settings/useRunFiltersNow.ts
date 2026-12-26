@@ -17,7 +17,7 @@ export function useRunFiltersNow(steps: FilterSteps, what: string) {
       addToast({
         title: `${what} applied`,
         description: checked
-          ? `Checked ${checked} Inbox message${checked === 1 ? '' : 's'}; ${acted} matched.`
+          ? `Checked ${checked} Inbox message${checked === 1 ? '' : 's'}; ${acted} matched. Forwards and replies only go out for new mail.`
           : 'There was nothing in the Inbox to check.',
         type: acted ? 'success' : 'info',
       });

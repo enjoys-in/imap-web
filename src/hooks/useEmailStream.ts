@@ -27,7 +27,7 @@ export type AirSendEventMap = {
   [EmailStreamEventType.MAILBOX_EXPUNGE]: MailboxExpungeEventPayload;
   [EmailStreamEventType.MESSAGE_FLAGS]: MessageFlagsEventPayload;
   [EmailStreamEventType.QUOTA_UPDATE]: QuotaUpdateEventPayload;
-  [EmailStreamEventType.WARNING]: { message: string; retry?: boolean; retryAfterMs?: number };
+  [EmailStreamEventType.WARNING]: { message: string; rule?: string; retry?: boolean; retryAfterMs?: number };
   [EmailStreamEventType.SYNC_START]: SyncStartEventPayload;
   [EmailStreamEventType.SYNC_FOLDER]: SyncFolderEventPayload;
   [EmailStreamEventType.SYNC_COMPLETE]: SyncCompleteEventPayload;

@@ -113,7 +113,7 @@ export interface EmailStreamHandlers {
   onMailboxExpunge?: (data: MailboxExpungeEventPayload) => void;
   onMessageFlags?: (data: MessageFlagsEventPayload) => void;
   onQuotaUpdate?: (data: QuotaUpdateEventPayload) => void;
-  onWarning?: (data: { message: string; retry?: boolean; retryAfterMs?: number }) => void;
+  onWarning?: (data: { message: string; rule?: string; retry?: boolean; retryAfterMs?: number }) => void;
   onSyncStart?: (data: SyncStartEventPayload) => void;
   onSyncFolder?: (data: SyncFolderEventPayload) => void;
   onSyncComplete?: (data: SyncCompleteEventPayload) => void;

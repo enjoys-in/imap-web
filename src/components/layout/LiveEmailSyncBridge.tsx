@@ -16,6 +16,7 @@ import { notifyNewMail } from '@/lib/notifications/newMailNotifier';
 import { applyIncomingFilters, predictIncomingFilters } from '@/lib/mailFilters/incomingFilters';
 import { refreshScreenerFromServer } from '@/lib/mailFilters/serverSync';
 import { useMailFilterSync } from '@/hooks/useMailFilterSync';
+import { useToastStore } from '@/stores/useToastStore';
 import { isServerFilteringActive } from '@/stores/useServerFilteringStore';
 
 /** Time the server gets to filter a new message before the screener queue is re-read. */
@@ -55,7 +56,8 @@ export function LiveEmailSyncBridge() {
       if (isAuthenticated) handleQuotaUpdate(data);
     },
     onWarning: (data) => {
-      console.warn('[AirSend Stream Warning]', data.message);
+      if (data.rule) useToastStore.getState().addToast({ title: `Rule "${data.rule}" failed`, description: data.message, type: 'error' });
+      else console.warn('[AirSend Stream Warning]', data.message);
     },
   });
 
