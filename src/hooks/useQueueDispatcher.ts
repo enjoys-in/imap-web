@@ -4,14 +4,15 @@ import { useEffect, useRef } from 'react';
 import { useOutboxStore, QueuedOutgoingMail } from '@/stores/useOutboxStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { emailsApi } from '@/lib/api';
+import { splitAddresses } from '@/lib/compose/addressList';
 
 export async function dispatchQueuedMail(item: QueuedOutgoingMail): Promise<boolean> {
-  const toRecipients = item.to.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
-  const ccRecipients = item.cc ? item.cc.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : undefined;
-  const bccRecipients = item.bcc ? item.bcc.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : undefined;
+  const toRecipients = splitAddresses(item.to);
+  const ccRecipients = item.cc ? splitAddresses(item.cc) : undefined;
+  const bccRecipients = item.bcc ? splitAddresses(item.bcc) : undefined;
 
   try {
-    await emailsApi.sendEmail({
+    const sent = await emailsApi.sendEmail({
       to: toRecipients.length > 0 ? toRecipients : item.to,
       cc: ccRecipients,
       bcc: bccRecipients,
@@ -20,6 +21,7 @@ export async function dispatchQueuedMail(item: QueuedOutgoingMail): Promise<bool
       bodyHtml: item.bodyHtml,
       replyToMessageId: item.replyToMessageId,
     });
+    if (!sent.success) throw new Error(sent.message);
     useOutboxStore.getState().removeItem(item.id);
     useToastStore.getState().addToast({
       title: item.status === 'scheduled' ? 'Scheduled mail sent' : 'Queued mail sent',
