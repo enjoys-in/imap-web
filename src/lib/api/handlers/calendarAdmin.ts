@@ -42,21 +42,11 @@ export interface AppPassword {
   scopes: string[];
   created_at: string;
   last_used_at: string | null;
-  /** Only in the response that generated it. */
-  password?: string;
 }
 
 export async function listAppPasswords(): Promise<AppPassword[]> {
   const list = resultOf<AppPassword[]>(await apiClient.get(api('/api/app-passwords/')));
   return Array.isArray(list) ? list : [];
-}
-
-export async function createAppPassword(label: string): Promise<AppPassword> {
-  return resultOf(await apiClient.post(api('/api/app-passwords/'), { label: label.trim() }));
-}
-
-export async function revokeAppPassword(id: string): Promise<void> {
-  await apiClient.delete(api(`/api/app-passwords/${encodeURIComponent(id)}`));
 }
 
 // ── ICS subscriptions (/api/subscriptions/) ──
