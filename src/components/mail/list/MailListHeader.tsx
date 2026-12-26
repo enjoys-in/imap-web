@@ -5,6 +5,7 @@ import {
   CheckSquare, MinusSquare, Square, Star, ArrowUpDown, ChevronDown, Paperclip, Pin, Flag, Mail
 } from 'lucide-react';
 import { useMailStore, MailFilterTab } from '@/stores';
+import { useInboxWorkflowStore, SplitInboxTab } from '@/stores/useInboxWorkflowStore';
 import { cn } from '@/lib/utils';
 import { getRegisteredFolder } from '@/lib/folders';
 
@@ -23,6 +24,8 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
   const setFilterTab = useMailStore((s) => s.setFilterTab);
   const selectAllIds = useMailStore((s) => s.selectAllIds);
   const clearSelectedIds = useMailStore((s) => s.clearSelectedIds);
+  const splitTab = useInboxWorkflowStore((s) => s.splitTab);
+  const setSplitTab = useInboxWorkflowStore((s) => s.setSplitTab);
 
   const isAllSelected = currentEmailIds.length > 0 && selectedIds.length === currentEmailIds.length;
   const isSomeSelected = selectedIds.length > 0 && !isAllSelected;
@@ -87,6 +90,31 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
             </button>
           );
         })}
+      </div>
+
+      {/* Split / Focused Inbox Category Tabs */}
+      <div className="px-3 pb-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none text-[11px] border-t border-neutral-100 dark:border-neutral-800/70 pt-1.5">
+        {([
+          { id: 'all', label: 'All Mail' },
+          { id: 'primary', label: 'Primary' },
+          { id: 'newsletters', label: 'Newsletters' },
+          { id: 'notifications', label: 'Notifications' },
+          { id: 'receipts', label: 'Receipts' },
+        ] as { id: SplitInboxTab; label: string }[]).map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => setSplitTab(cat.id)}
+            className={cn(
+              'px-2 py-0.5 rounded font-medium transition-colors cursor-pointer shrink-0',
+              splitTab === cat.id
+                ? 'text-[#0078d4] border-b-2 border-[#0078d4] font-semibold'
+                : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+            )}
+          >
+            {cat.label}
+          </button>
+        ))}
       </div>
 
       {/* Tabular Column Header Bar (For Wide Layouts: Fill screen / Popout only) */}

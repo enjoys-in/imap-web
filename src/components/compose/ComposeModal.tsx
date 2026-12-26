@@ -3,6 +3,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useComposeStore, useMailStore, useToastStore } from '@/stores';
 import { useUndoSendStore } from '@/stores/useUndoSendStore';
+import { useOutboxStore } from '@/stores/useOutboxStore';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { emailsApi } from '@/lib/api';
 import { findRegisteredSpecialFolder } from '@/lib/folders';
@@ -130,6 +131,24 @@ export function ComposeModal() {
         const ccRecipients = cc ? cc.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : undefined;
         const bccRecipients = bcc ? bcc.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : undefined;
 
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          useOutboxStore.getState().enqueueOutbox({
+            to,
+            cc: cc || undefined,
+            bcc: bcc || undefined,
+            subject: subject || '(No subject)',
+            bodyText: body,
+            bodyHtml: `<p>${body.replace(/\n/g, '<br/>')}</p>`,
+            replyToMessageId: isReplyOrForward ? originalMessageId : undefined,
+          });
+          useToastStore.getState().addToast({
+            title: 'Queued in Offline Outbox',
+            description: 'You are offline. Message will send automatically when reconnected.',
+            type: 'warning',
+          });
+          return;
+        }
+
         toOutgoingAttachments(attachments)
           .then((outgoingAttachments) =>
             emailsApi.sendEmail({
@@ -152,9 +171,19 @@ export function ComposeModal() {
           })
           .catch((err) => {
             console.error('[SendEmail error]', err);
+            useOutboxStore.getState().enqueueOutbox({
+              to,
+              cc: cc || undefined,
+              bcc: bcc || undefined,
+              subject: subject || '(No subject)',
+              bodyText: body,
+              bodyHtml: `<p>${body.replace(/\n/g, '<br/>')}</p>`,
+              replyToMessageId: isReplyOrForward ? originalMessageId : undefined,
+              lastError: err?.message || 'Failed to dispatch email.',
+            });
             useToastStore.getState().addToast({
-              title: 'Sending Failed',
-              description: err?.message || 'Failed to dispatch email.',
+              title: 'Saved to Outbox',
+              description: `${err?.message || 'Failed to dispatch email.'} Retry from the Outbox queue.`,
               type: 'error',
             });
           });
@@ -201,11 +230,22 @@ export function ComposeModal() {
     if (draftId) {
       useMailStore.getState().deleteEmail(draftId, findRegisteredSpecialFolder('Drafts', accountId)?.id);
     }
+    const isReplyOrForward = mode === 'reply' || mode === 'replyAll' || mode === 'forward';
+    useOutboxStore.getState().scheduleMail({
+      to,
+      cc: cc || undefined,
+      bcc: bcc || undefined,
+      subject: subject || '(No subject)',
+      bodyText: body,
+      bodyHtml: `<p>${body.replace(/\n/g, '<br/>')}</p>`,
+      replyToMessageId: isReplyOrForward ? originalMessageId : undefined,
+      scheduledFor: scheduledTime.toISOString(),
+    });
     close();
 
     useToastStore.getState().addToast({
       title: 'Email Scheduled',
-      description: `Your message to ${to || 'recipient'} will be sent on ${format(scheduledTime, 'EEEE, MMM d, yyyy h:mm a')}.`,
+      description: `Queued for ${to || 'recipient'} on ${format(scheduledTime, 'EEEE, MMM d, yyyy h:mm a')}. Manage it in Scheduled.`,
       type: 'success',
       duration: 5500,
     });

@@ -12,6 +12,7 @@ import { SidebarQuota } from './SidebarQuota';
 import { SidebarUpcomingMeetings } from './SidebarUpcomingMeetings';
 import { SidebarAccountsList } from './SidebarAccountsList';
 import { SidebarFolderActions } from './SidebarFolderActions';
+import { SidebarSmartFolders } from './SidebarSmartFolders';
 import { MailFolder } from '@/types';
 import { useToastStore } from '@/stores/useToastStore';
 import { getClientConfig } from '@/config/clientConfig';
@@ -133,6 +134,8 @@ export function FolderSidebar({
         </div>
 
         {!isCompactRail && <SidebarAccountsList accounts={accounts} otherAccounts={otherAccounts} />}
+
+        {!isCompactRail && <SidebarSmartFolders />}
 
         {!isCompactRail && <SidebarFolderActions activeAccId={activeAccId} />}
       </div>
