@@ -1,16 +1,14 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import {
-  CheckSquare, MinusSquare, Square, Star, ArrowUpDown, ChevronDown, Paperclip, Pin, Flag, Mail, Settings2
+  CheckSquare, MinusSquare, Square, Star, ArrowUpDown, ChevronDown, Paperclip, Pin, Flag, Mail
 } from '@/components/ui/icons';
 import { useMailStore, MailFilterTab } from '@/stores';
-import { useInboxWorkflowStore, SplitInboxTab } from '@/stores/useInboxWorkflowStore';
-import { BUILT_IN_TABS } from '@/lib/inboxTabs';
 import { cn } from '@/lib/utils';
 import { getRegisteredFolder } from '@/lib/folders';
 
+import { InboxCategoryTabs } from './InboxCategoryTabs';
 import { MailSortMenu } from './MailSortMenu';
 
 interface MailListHeaderProps {
@@ -26,10 +24,6 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
   const setFilterTab = useMailStore((s) => s.setFilterTab);
   const selectAllIds = useMailStore((s) => s.selectAllIds);
   const clearSelectedIds = useMailStore((s) => s.clearSelectedIds);
-  const splitTab = useInboxWorkflowStore((s) => s.splitTab);
-  const setSplitTab = useInboxWorkflowStore((s) => s.setSplitTab);
-  const customTabs = useInboxWorkflowStore((s) => s.customTabs);
-  const categoryTabs: { id: SplitInboxTab; label: string }[] = [{ id: 'all', label: 'All Mail' }, ...BUILT_IN_TABS, ...customTabs];
 
   const isAllSelected = currentEmailIds.length > 0 && selectedIds.length === currentEmailIds.length;
   const isSomeSelected = selectedIds.length > 0 && !isAllSelected;
@@ -96,32 +90,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
         })}
       </div>
 
-      {/* Split / Focused Inbox Category Tabs */}
-      <div className="px-3 pb-1.5 flex items-center gap-1 overflow-x-auto scrollbar-none text-[0.6875rem] border-t border-neutral-100 dark:border-neutral-800/70 pt-1.5">
-        {categoryTabs.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => setSplitTab(cat.id)}
-            className={cn(
-              'px-2 py-0.5 rounded font-medium transition-colors cursor-pointer shrink-0',
-              splitTab === cat.id
-                ? 'text-accent-fg border-b-2 border-accent font-semibold'
-                : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
-            )}
-          >
-            {cat.label}
-          </button>
-        ))}
-        <Link
-          href="/settings/mail/inbox-tabs"
-          title="Manage inbox tabs"
-          aria-label="Manage inbox tabs"
-          className="p-1 rounded shrink-0 text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200"
-        >
-          <Settings2 className="w-3.5 h-3.5" />
-        </Link>
-      </div>
+      <InboxCategoryTabs />
 
       {/* Tabular Column Header Bar (For Wide Layouts: Fill screen / Popout only) */}
       {isWideLayout && (
