@@ -166,7 +166,6 @@ export function CalendarDayView({
 
         {/* Day Column (Full Width) */}
         <div className="flex-1 relative w-full">
-          {/* Current Time Dotted Line with Live Glowing Dot */}
           {isToday && timeInfo && (
             <div
               className="absolute left-0 right-0 z-30 pointer-events-none flex items-center"
@@ -180,8 +179,7 @@ export function CalendarDayView({
                 </span>
               </div>
 
-              {/* Dotted horizontal line spanning across full day canvas */}
-              <div className="w-full border-b-2 border-dotted border-red-500/90 dark:border-red-400/90 ml-1.5" />
+              <div className="w-full border-b-2 border-solid border-red-500/90 dark:border-red-400/90 ml-1.5" />
             </div>
           )}
 

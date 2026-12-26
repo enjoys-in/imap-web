@@ -99,7 +99,7 @@ export function CalendarWeekGrid({
           {/* Current Time Floating Pill Badge */}
           {timeInfo && (
             <div className="absolute right-2 -translate-y-1/2 z-30 pointer-events-none" style={{ top: `${nowLineTop}px` }}>
-              <div className="px-2 py-0.5 rounded-md bg-[#2563eb] text-white font-mono text-[0.6875rem] font-bold shadow-md flex items-center gap-1.5">
+              <div className="px-2 py-0.5 rounded-md bg-accent text-white font-mono text-[0.6875rem] font-bold shadow-md flex items-center gap-1.5">
                 <span>{timeInfo.formattedTime}</span>
               </div>
             </div>
@@ -108,12 +108,16 @@ export function CalendarWeekGrid({
 
         {/* 7 Day Columns Canvas */}
         <div className="flex-1 grid grid-cols-7 relative">
-          {/* Current Live Time Indicator Across the 7 Days (Blue dashed line) */}
           {timeInfo && (
             <div className="absolute left-0 right-0 z-20 pointer-events-none grid grid-cols-7" style={{ top: `${nowLineTop}px` }}>
               {days.map((day) => (
                 <div key={day.dayIndex} className="relative flex items-center h-0">
-                  <div className="w-full border-b-2 border-dashed border-[#2563eb]/90 dark:border-accent/40" />
+                  <div
+                    className={cn(
+                      'w-full border-b-2',
+                      day.isToday ? 'border-solid border-accent' : 'border-dotted border-accent/50'
+                    )}
+                  />
                 </div>
               ))}
             </div>
