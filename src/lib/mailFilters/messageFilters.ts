@@ -9,7 +9,7 @@ import type { MailMessageMetadata } from '@/types';
 import { junkVerdict, type JunkCheckInput } from './junkMatcher';
 import { actionsFor } from './ruleMatcher';
 import { runFilterActions } from './filterActions';
-import { REMOVING_ACTIONS, type MailRule, type RuleAction } from './ruleTypes';
+import { REMOVING_ACTIONS, SERVER_ONLY_ACTIONS, type MailRule, type RuleAction } from './ruleTypes';
 
 /**
  * What happens to one new Inbox message, in order: muted conversation →
@@ -109,10 +109,12 @@ export async function filterMessage(
   }
 
   if (steps.rules) {
-    const matched = actionsFor(ctx.rules, message);
-    if (matched.length) {
-      if (!act) return matched.some((m) => m.actions.some((a) => REMOVING_ACTIONS.has(a.type))) ? 'removed' : 'changed';
-      return (await runFilterActions(message, matched.flatMap((m) => m.actions))) ? 'removed' : 'changed';
+    const actions = actionsFor(ctx.rules, message)
+      .flatMap((m) => m.actions)
+      .filter((a) => !SERVER_ONLY_ACTIONS.has(a.type));
+    if (actions.length) {
+      if (!act) return actions.some((a) => REMOVING_ACTIONS.has(a.type)) ? 'removed' : 'changed';
+      return (await runFilterActions(message, actions)) ? 'removed' : 'changed';
     }
   }
   return 'kept';

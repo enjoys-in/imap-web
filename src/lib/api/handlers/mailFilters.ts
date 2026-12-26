@@ -1,4 +1,4 @@
-import { apiClient } from '../client';
+import { apiClient, type ApiRequestOptions } from '../client';
 import type { MailRule } from '@/lib/mailFilters/ruleTypes';
 import type { JunkFilterSettings } from '@/stores/useJunkFilterStore';
 import type { MutedThread } from '@/stores/useMutedThreadsStore';
@@ -70,10 +70,17 @@ export async function getFilterSection<S extends FilterSection>(section: S): Pro
   }
 }
 
+export async function getRulesFor(token: string): Promise<MailRule[]> {
+  const rules = unwrap<MailRule[]>(await apiClient.get<unknown>('/settings/rules', { token }));
+  if (!Array.isArray(rules)) throw new Error('The rules could not be read.');
+  return rules;
+}
+
 /** Replaces a section (the server merges the screener queue); returns what it stored. */
 export async function putFilterSection<S extends FilterSection>(
   section: S,
-  data: FilterSectionData[S]
+  data: FilterSectionData[S],
+  options?: ApiRequestOptions
 ): Promise<FilterSectionData[S] | null> {
-  return unwrap<FilterSectionData[S]>(await apiClient.put<unknown>(`/settings/${section}`, data)) ?? null;
+  return unwrap<FilterSectionData[S]>(await apiClient.put<unknown>(`/settings/${section}`, data, options)) ?? null;
 }

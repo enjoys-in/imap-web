@@ -4,8 +4,8 @@
  * demand from Settings > Mail > Rules ("Run now").
  */
 
-export type RuleField = 'from' | 'to' | 'subject' | 'any';
-export type RuleOperator = 'contains' | 'notContains' | 'equals' | 'endsWith';
+export type RuleField = 'from' | 'domain' | 'to' | 'subject' | 'any' | 'attachment' | 'attachmentName' | 'every';
+export type RuleOperator = 'contains' | 'notContains' | 'equals' | 'endsWith' | 'matches';
 
 export interface RuleCondition {
   field: RuleField;
@@ -13,12 +13,14 @@ export interface RuleCondition {
   value: string;
 }
 
-export type RuleActionType = 'move' | 'archive' | 'delete' | 'junk' | 'markRead' | 'flag';
+export type RuleActionType = 'move' | 'archive' | 'delete' | 'junk' | 'markRead' | 'flag' | 'forward' | 'reply';
 
 export interface RuleAction {
   type: RuleActionType;
   /** Target folder id for 'move'. */
   folderId?: string;
+  forwardTo?: string[];
+  replyText?: string;
 }
 
 export interface MailRule {
@@ -27,20 +29,26 @@ export interface MailRule {
   enabled: boolean;
   /** Limits the rule to one account; undefined = every account. */
   accountId?: string;
+  allAccounts?: boolean;
   /** 'all': every condition must match; 'any': one is enough. */
   match: 'all' | 'any';
   conditions: RuleCondition[];
   actions: RuleAction[];
   /** Skip later rules once this one matched. */
   stopProcessing: boolean;
+  onlyWhenAutoReply?: boolean;
   createdAt: string;
 }
 
 export const RULE_FIELD_LABELS: Record<RuleField, string> = {
+  every: 'Every message',
   from: 'Sender',
+  domain: 'Sender domain',
   to: 'Recipients (To/Cc)',
   subject: 'Subject',
   any: 'Sender, subject or preview',
+  attachment: 'Attachment',
+  attachmentName: 'Attachment name',
 };
 
 export const RULE_OPERATOR_LABELS: Record<RuleOperator, string> = {
@@ -48,16 +56,34 @@ export const RULE_OPERATOR_LABELS: Record<RuleOperator, string> = {
   notContains: 'does not contain',
   equals: 'is exactly',
   endsWith: 'ends with',
+  matches: 'matches pattern (* = anything)',
 };
 
 export const RULE_ACTION_LABELS: Record<RuleActionType, string> = {
   move: 'Move to folder',
   archive: 'Archive',
-  delete: 'Delete (move to Trash)',
-  junk: 'Move to Junk',
+  delete: 'Block: delete (move to Trash)',
+  junk: 'Block: move to Junk',
   markRead: 'Mark as read',
   flag: 'Flag',
+  forward: 'Forward to',
+  reply: 'Send an automatic reply',
 };
+
+export const OPERATORS_BY_FIELD: Record<RuleField, readonly RuleOperator[]> = {
+  every: ['equals'],
+  from: ['contains', 'notContains', 'equals', 'endsWith', 'matches'],
+  domain: ['equals', 'notContains', 'matches'],
+  to: ['contains', 'notContains', 'equals', 'endsWith', 'matches'],
+  subject: ['contains', 'notContains', 'equals', 'endsWith', 'matches'],
+  any: ['contains', 'notContains', 'matches'],
+  attachment: ['equals'],
+  attachmentName: ['contains', 'notContains', 'equals', 'endsWith', 'matches'],
+};
+
+export const needsValue = (field: RuleField): boolean => field !== 'every' && field !== 'attachment';
+
+export const SERVER_ONLY_ACTIONS: ReadonlySet<RuleActionType> = new Set(['forward', 'reply']);
 
 /** Actions that take the message out of the Inbox. */
 export const REMOVING_ACTIONS: ReadonlySet<RuleActionType> = new Set(['move', 'archive', 'delete', 'junk']);

@@ -62,12 +62,12 @@ function apply<S extends FilterSection>(section: S, data: FilterSectionData[S]):
   lastSent.set(section, JSON.stringify(snapshot(section)));
 }
 
-async function push(section: FilterSection, run: number): Promise<void> {
+async function push(section: FilterSection, run: number, options?: { keepalive: boolean }): Promise<void> {
   const data = snapshot(section);
   const body = JSON.stringify(data);
   if (lastSent.get(section) === body) return;
   try {
-    const saved = await putFilterSection(section, data);
+    const saved = await putFilterSection(section, data, options);
     if (run !== generation) return;
     lastSent.set(section, body);
     // The server may have added mail it held meanwhile.
@@ -90,7 +90,24 @@ function schedule(section: FilterSection): void {
   );
 }
 
+function flushPending(): void {
+  for (const [section, timer] of timers) {
+    clearTimeout(timer);
+    void push(section, generation, { keepalive: true });
+  }
+  timers.clear();
+}
+
+async function refreshRules(): Promise<void> {
+  const isSaved = lastSent.get('rules') === JSON.stringify(snapshot('rules'));
+  if (document.visibilityState !== 'visible' || timers.has('rules') || !isSaved) return;
+  const run = generation;
+  const rules = await getFilterSection('rules');
+  if (rules && run === generation && !timers.has('rules')) apply('rules', rules);
+}
+
 export function stopFilterSync(): void {
+  flushPending();
   generation += 1;
   unsubscribers.forEach((off) => off());
   unsubscribers = [];
@@ -114,7 +131,11 @@ export async function startFilterSync(): Promise<void> {
   }
   useServerFilteringStore.getState().setStatus(remote.serverFiltering);
 
+  window.addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', refreshRules);
   unsubscribers = [
+    () => window.removeEventListener('pagehide', flushPending),
+    () => document.removeEventListener('visibilitychange', refreshRules),
     useMailRulesStore.subscribe(() => schedule('rules')),
     useJunkFilterStore.subscribe(() => schedule('junk')),
     useSenderScreenerStore.subscribe(() => schedule('screener')),

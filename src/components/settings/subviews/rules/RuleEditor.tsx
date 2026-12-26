@@ -8,9 +8,13 @@ import {
   SettingsCard,
   SettingsChoiceGrid,
   SettingsField,
+  SettingsSelect,
   SettingsToggle,
 } from '@/components/settings/ui';
 import { useRuleDraft, type RuleDraft } from '@/hooks/settings/useRuleDraft';
+import { scopeOf, scopePatch, type RuleScopeOption } from '@/lib/mailFilters/ruleScope';
+import { SERVER_ONLY_ACTIONS } from '@/lib/mailFilters/ruleTypes';
+import { useServerFilteringStore } from '@/stores/useServerFilteringStore';
 import type { MailFolder } from '@/types';
 import { cn } from '@/lib/utils';
 import { RuleActionRow, RuleConditionRow } from './RuleEditorRows';
@@ -19,6 +23,7 @@ interface RuleEditorProps {
   title: string;
   initial: RuleDraft;
   folders: readonly MailFolder[];
+  scopes: readonly RuleScopeOption[];
   onSave: (rule: RuleDraft) => void;
   onCancel: () => void;
 }
@@ -28,9 +33,11 @@ const MATCH_OPTIONS = [
   { value: 'any', label: 'Any condition', description: 'One matching condition is enough.' },
 ] as const;
 
-export function RuleEditor({ title, initial, folders, onSave, onCancel }: RuleEditorProps) {
+export function RuleEditor({ title, initial, folders, scopes, onSave, onCancel }: RuleEditorProps) {
   const rule = useRuleDraft(initial);
   const { draft } = rule;
+  const serverRuns = useServerFilteringStore((s) => Boolean(s.status?.enabled));
+  const usesServer = draft.onlyWhenAutoReply || draft.actions.some((a) => SERVER_ONLY_ACTIONS.has(a.type));
 
   const handleSave = () => {
     const cleaned = rule.finalize();
@@ -48,6 +55,17 @@ export function RuleEditor({ title, initial, folders, onSave, onCancel }: RuleEd
           className={cn(SETTINGS_INPUT_CLASS, 'w-full')}
         />
       </SettingsField>
+
+      {scopes.length > 1 && (
+        <SettingsField label="Applies to" description="One inbox, or the inbox of every account you are signed in to.">
+          <SettingsSelect
+            value={scopeOf(draft, scopes)}
+            options={scopes}
+            onChange={(scope) => rule.update(scopePatch(scope))}
+            className="min-w-52"
+          />
+        </SettingsField>
+      )}
 
       <SettingsField label="When a new message arrives in the Inbox and matches" stacked>
         <div className="space-y-2">
@@ -93,6 +111,22 @@ export function RuleEditor({ title, initial, folders, onSave, onCancel }: RuleEd
         checked={draft.stopProcessing}
         onChange={(stopProcessing) => rule.update({ stopProcessing })}
       />
+
+      <SettingsToggle
+        label="Only while automatic replies are on"
+        description="The rule is paused unless your automatic (vacation) replies are switched on and within their dates."
+        checked={Boolean(draft.onlyWhenAutoReply)}
+        onChange={(onlyWhenAutoReply) => rule.update({ onlyWhenAutoReply })}
+      />
+
+      {usesServer && (
+        <p className={cn('flex items-start gap-1.5', serverRuns ? 'text-neutral-500 dark:text-neutral-400' : 'text-amber-600 dark:text-amber-400')}>
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" />
+          {serverRuns
+            ? 'Forwarding and replies happen on the server for new mail only. Bounces, loops and mailing lists are skipped, and each sender gets one automatic reply a day.'
+            : 'Your mail server connection does not run rules right now, so forwarding and automatic replies in this rule will not happen.'}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {rule.error && (
