@@ -16,6 +16,9 @@ import {
   Edit2,
   FolderX,
 } from '@/components/ui/icons';
+import { activeSessionIndex } from '@/lib/accounts/switchAccount';
+import { getAccountMailPath } from '@/lib/accountRouter';
+import { isFavoriteFolder, useFavoriteFoldersStore } from '@/stores/useFavoriteFoldersStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useAlertStore } from '@/stores/useAlertStore';
@@ -25,19 +28,17 @@ interface FolderContextMenuProps {
   folder: MailFolder | null;
   position: { x: number; y: number } | null;
   onClose: () => void;
-  isFavorite?: boolean;
-  onToggleFavorite?: (folderId: string) => void;
 }
 
 export function FolderContextMenu({
   folder,
   position,
   onClose,
-  isFavorite = false,
-  onToggleFavorite,
 }: FolderContextMenuProps) {
   const addToast = useToastStore((s) => s.addToast);
   const markFolderAsRead = useMailStore((s) => s.markFolderAsRead);
+  const isFavorite = useFavoriteFoldersStore((s) => (folder ? isFavoriteFolder(folder, s.favoriteIds) : false));
+  const toggleFavorite = useFavoriteFoldersStore((s) => s.toggle);
 
   if (!folder || !position) return null;
 
@@ -49,20 +50,20 @@ export function FolderContextMenu({
       label: 'Open in new window',
       icon: ExternalLink,
       onClick: () => {
-        const slug = folderSlug(folder);
-        window.open(`/mail/u/0/#${slug}`, '_blank');
+        window.open(getAccountMailPath(activeSessionIndex(), folderSlug(folder)), '_blank');
       },
     },
     {
       label: 'Mark all as read',
       icon: MailCheck,
-      onClick: () => {
-        markFolderAsRead(folder.id);
-        addToast({
-          title: 'Marked as Read',
-          description: `All items in ${folder.displayName} marked as read.`,
-          type: 'success',
-        });
+      disabled: folder.unreadCount === 0,
+      onClick: async () => {
+        const ok = await markFolderAsRead(folder.id);
+        addToast(
+          ok
+            ? { title: 'Marked as read', description: `All items in ${folder.displayName} marked as read.`, type: 'success' }
+            : { title: 'Could not mark as read', description: 'The server did not accept the change.', type: 'error' }
+        );
       },
     },
     {
@@ -90,7 +91,7 @@ export function FolderContextMenu({
       label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
       icon: Star,
       onClick: () => {
-        if (onToggleFavorite) onToggleFavorite(folder.id);
+        toggleFavorite(folder.id);
         addToast({ title: isFavorite ? 'Removed from Favorites' : 'Added to Favorites', description: folder.displayName, type: 'info' });
       },
     },
@@ -128,7 +129,7 @@ export function FolderContextMenu({
       onClick: async () => {
         const confirm = await useAlertStore.getState().showConfirm({
           title: 'Delete Folder',
-          description: `Are you sure you want to delete folder "${folder.displayName}"? All items inside will be moved to Deleted items.`,
+          description: `Are you sure you want to delete folder "${folder.displayName}"? The ${folder.totalCount} message${folder.totalCount === 1 ? '' : 's'} inside will be permanently deleted. This cannot be undone.`,
           confirmText: 'Delete',
           cancelText: 'Cancel',
           type: 'warning',

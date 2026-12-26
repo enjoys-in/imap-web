@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ChevronDown, ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
@@ -16,7 +16,8 @@ import { useUnifiedInboxHash } from '../unified/useUnifiedInboxHash';
 import { SidebarFolderActions } from './SidebarFolderActions';
 import { SidebarSmartFolders } from './SidebarSmartFolders';
 import { MailFolder } from '@/types';
-import { useToastStore } from '@/stores/useToastStore';
+import { isFavoriteFolder, useFavoriteFoldersStore } from '@/stores/useFavoriteFoldersStore';
+import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { getClientConfig } from '@/config/clientConfig';
 
 const NO_FOLDERS: MailFolder[] = [];
@@ -37,12 +38,10 @@ export function FolderSidebar({
   const selectedAccountId = useMailStore((s) => s.selectedAccountId);
   const storeFolderId = useMailStore((s) => s.selectedFolderId);
   const setStoreFolder = useMailStore((s) => s.setSelectedFolder);
-  const moveEmailToFolder = useMailStore((s) => s.moveEmailToFolder);
   const sidebarMode = useGeneralSettingsStore((s) => s.sidebarMode || 'expanded');
   const isCompactRail = sidebarMode === 'compact';
-  const addToast = useToastStore((s) => s.addToast);
 
-  const [contextMenu, setContextMenu] = useState<{ folder: MailFolder; position: { x: number; y: number }; isFav: boolean } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ folder: MailFolder; position: { x: number; y: number } } | null>(null);
   const [isFavOpen, setIsFavOpen] = useState(true);
   const [isPrimaryOpen, setIsPrimaryOpen] = useState(true);
 
@@ -61,17 +60,17 @@ export function FolderSidebar({
 
   const foldersWithCounts = folders ?? NO_FOLDERS;
 
-  const notesFolder = foldersWithCounts.find((f) => f.displayName === 'Notes');
+  const favoriteIds = useFavoriteFoldersStore((s) => s.favoriteIds);
+  const favoriteFolders = foldersWithCounts.filter((f) => isFavoriteFolder(f, favoriteIds));
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
 
-  const handleContextMenu = (e: React.MouseEvent, folder: MailFolder, isFav = false) => {
+  const handleContextMenu = (e: React.MouseEvent, folder: MailFolder) => {
     e.preventDefault();
-    setContextMenu({ folder, position: { x: e.clientX, y: e.clientY }, isFav });
+    setContextMenu({ folder, position: { x: e.clientX, y: e.clientY } });
   };
 
   const handleDropEmail = (emailId: string, folderId: string) => {
-    moveEmailToFolder(emailId, folderId);
-    const target = folders?.find((f) => f.id === folderId);
-    addToast({ title: 'Email Moved', description: `Moved to ${target?.displayName || 'folder'}.`, type: 'success' });
+    dispatchMailAction({ action: 'move-to', targetEmailId: emailId, folderId });
   };
 
   return (
@@ -95,15 +94,18 @@ export function FolderSidebar({
               </div>
             </button>
 
-            {isFavOpen && notesFolder && (
+            {isFavOpen && favoriteFolders.length > 0 && (
               <div className="space-y-0.5 mt-1 pl-2">
-                <FolderItem
-                  folder={notesFolder}
-                  isSelected={currentFolder === notesFolder.id}
-                  onSelect={handleSelect}
-                  onContextMenu={(e, f) => handleContextMenu(e, f, true)}
-                  onDropEmail={handleDropEmail}
-                />
+                {favoriteFolders.map((folder) => (
+                  <FolderItem
+                    key={folder.id}
+                    folder={folder}
+                    isSelected={currentFolder === folder.id}
+                    onSelect={handleSelect}
+                    onContextMenu={handleContextMenu}
+                    onDropEmail={handleDropEmail}
+                  />
+                ))}
               </div>
             )}
           </div>
@@ -132,7 +134,7 @@ export function FolderSidebar({
                     folder={folder}
                     isSelected={currentFolder === folder.id}
                     onSelect={handleSelect}
-                    onContextMenu={(e, f) => handleContextMenu(e, f, false)}
+                    onContextMenu={handleContextMenu}
                     onDropEmail={handleDropEmail}
                   />
                 ))}
@@ -168,8 +170,7 @@ export function FolderSidebar({
         <FolderContextMenu
           folder={contextMenu.folder}
           position={contextMenu.position}
-          isFavorite={contextMenu.isFav}
-          onClose={() => setContextMenu(null)}
+          onClose={closeContextMenu}
         />
       )}
 
