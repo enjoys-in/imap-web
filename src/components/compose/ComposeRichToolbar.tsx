@@ -1,158 +1,178 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Undo2,
-  Clipboard,
   Paintbrush,
   Bold,
   Italic,
   Underline,
   Strikethrough,
-  Highlighter,
-  Baseline,
   Eraser,
   Quote,
   List,
   ListOrdered,
   Outdent,
   Indent,
-  AlignLeft,
-  MoveVertical,
   SpellCheck,
   Subscript,
   Superscript,
-  Paperclip,
   Link2,
-  FileSignature,
-  Mic,
-  Feather,
   Sun,
-  Lock,
   Printer,
-  MoreHorizontal,
-  ChevronDown,
-  ArrowDown,
 } from '@/components/ui/icons';
-import { useToastStore } from '@/stores/useToastStore';
+import type { EditorCommand, ToggleCommand } from '@/lib/compose/editorCommands';
 import { ComposeAttachMenu } from './ComposeAttachMenu';
 import { ComposeSignatureMenu } from './ComposeSignatureMenu';
 import { ComposeEmojiMenu } from './ComposeEmojiMenu';
+import { ComposeColorButton } from './ComposeColorButton';
+import { AlignMenu, LineSpacingMenu, MoreMenu, PasteMenu } from './ComposeToolbarMenus';
+import { ToolbarButton, ToolbarDivider } from './ComposeToolbarPrimitives';
+import type { ComposePaste } from './useComposePaste';
+import type { FormatPainter } from './useFormatPainter';
+import type { RichEditor } from './useRichEditor';
+
+const FONTS = ['Segoe UI', 'Calibri', 'Aptos', 'Arial', 'Georgia', 'Tahoma', 'Times New Roman', 'Verdana', 'Courier New'];
+const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
+
+type IconType = typeof Bold;
+const INLINE: { command: ToggleCommand; title: string; Icon: IconType }[] = [
+  { command: 'bold', title: 'Bold (Ctrl+B)', Icon: Bold },
+  { command: 'italic', title: 'Italic (Ctrl+I)', Icon: Italic },
+  { command: 'underline', title: 'Underline (Ctrl+U)', Icon: Underline },
+  { command: 'strikeThrough', title: 'Strikethrough', Icon: Strikethrough },
+];
+const SCRIPTS: { command: ToggleCommand; title: string; Icon: IconType }[] = [
+  { command: 'subscript', title: 'Subscript', Icon: Subscript },
+  { command: 'superscript', title: 'Superscript', Icon: Superscript },
+];
 
 interface ComposeRichToolbarProps {
-  onFormat: (command: string, value?: string) => void;
-  onAttachClick?: () => void;
-  onInsertSignature?: () => void;
-  onInsertEmoji?: (emoji: string) => void;
-  canvasLight?: boolean;
-  onToggleCanvas?: () => void;
-  importance?: 'normal' | 'high' | 'low';
-  onToggleImportance?: (level: 'high' | 'low') => void;
+  editor: RichEditor;
+  paste: ComposePaste;
+  painter: FormatPainter;
+  /** The account writes plain text: character formatting would be lost, so it is disabled. */
+  plainText: boolean;
+  spellcheck: boolean;
+  onToggleSpellcheck: () => void;
+  canvasLight: boolean;
+  onToggleCanvas: () => void;
+  onPrint: () => void;
 }
 
+const selectClass =
+  'h-6 px-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 font-medium shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+
 export function ComposeRichToolbar({
-  onFormat,
-  onAttachClick,
-  onInsertSignature,
-  onInsertEmoji,
-  canvasLight = false,
+  editor,
+  paste,
+  painter,
+  plainText,
+  spellcheck,
+  onToggleSpellcheck,
+  canvasLight,
   onToggleCanvas,
-  importance = 'normal',
-  onToggleImportance,
+  onPrint,
 }: ComposeRichToolbarProps) {
-  const addToast = useToastStore((s) => s.addToast);
-  const [fontFamily, setFontFamily] = useState('Segoe UI');
-  const [fontSize, setFontSize] = useState('11');
-  const [isDictating, setIsDictating] = useState(false);
-
-  const btnClass = 'p-1 hover:bg-neutral-200 dark:hover:bg-[#383838] rounded text-neutral-700 dark:text-neutral-300 transition-colors flex items-center gap-0.5 shrink-0 cursor-pointer';
-
-  const handleDictate = () => {
-    setIsDictating((v) => !v);
-    addToast({
-      title: !isDictating ? 'Dictation Active' : 'Dictation Stopped',
-      description: !isDictating ? 'Speak into your microphone to dictate text...' : 'Voice input paused.',
-      type: 'info',
-    });
-  };
+  const { format, run } = editor;
+  const on = (command: ToggleCommand) => Boolean(format?.toggles[command]);
+  const plainHint = plainText ? ' — off: this account sends plain text' : '';
+  const fontName = format?.fontName || 'Segoe UI';
+  const fontSize = format?.fontSizePt ?? 11;
+  const fonts = FONTS.some((f) => f.toLowerCase() === fontName.toLowerCase()) ? FONTS : [fontName, ...FONTS];
+  const sizes = SIZES.includes(fontSize) ? SIZES : [...SIZES, fontSize].sort((a, b) => a - b);
+  const btn = (command: EditorCommand, title: string, Icon: IconType, opts: { active?: boolean; disabled?: boolean; iconClass?: string } = {}) => (
+    <ToolbarButton key={command} title={title + (opts.disabled ? plainHint : '')} active={opts.active} disabled={opts.disabled} onClick={() => run(command)}>
+      <Icon className={`w-3.5 h-3.5 ${opts.iconClass ?? ''}`} />
+    </ToolbarButton>
+  );
 
   return (
-    <div className="h-9 border-b border-neutral-200 dark:border-neutral-800 px-2 flex items-center gap-0.5 select-none bg-neutral-100/90 dark:bg-[#202020] text-xs overflow-x-auto scrollbar-none shrink-0 transition-colors">
-      {/* Undo, Paste & Format Painter */}
-      <button type="button" onClick={() => onFormat('undo')} className={btnClass} title="Undo (Ctrl+Z)"><Undo2 className="w-3.5 h-3.5" /><ChevronDown className="w-2.5 h-2.5 opacity-60" /></button>
-      <button type="button" onClick={() => onFormat('paste')} className={btnClass} title="Paste (Ctrl+V)"><Clipboard className="w-3.5 h-3.5 text-amber-500" /><ChevronDown className="w-2.5 h-2.5 opacity-60" /></button>
-      <button type="button" onClick={() => onFormat('formatPainter')} className={btnClass} title="Format Painter"><Paintbrush className="w-3.5 h-3.5 text-amber-500" /></button>
+    <div
+      role="toolbar"
+      aria-label="Formatting"
+      className="h-9 border-b border-neutral-200 dark:border-neutral-800 px-2 flex items-center gap-0.5 select-none bg-neutral-100/90 dark:bg-[#202020] text-xs overflow-x-auto scrollbar-none shrink-0 transition-colors"
+    >
+      {btn('undo', 'Undo (Ctrl+Z)', Undo2)}
+      {btn('redo', 'Redo (Ctrl+Y)', Undo2, { iconClass: '-scale-x-100' })}
+      <PasteMenu paste={paste} plainOnly={plainText} />
+      <ToolbarButton
+        title={(painter.active ? 'Format Painter: select text to apply (Esc cancels)' : 'Format Painter') + (plainText ? plainHint : '')}
+        active={painter.active}
+        disabled={plainText}
+        onClick={painter.toggle}
+      >
+        <Paintbrush className="w-3.5 h-3.5 text-amber-500" />
+      </ToolbarButton>
 
-      <div className="w-px h-4 bg-neutral-300 dark:bg-neutral-700 mx-1 shrink-0" />
+      <ToolbarDivider />
 
-      {/* Font Family & Size Selectors */}
-      <select value={fontFamily} onChange={(e) => { setFontFamily(e.target.value); onFormat('fontName', e.target.value); }} className="h-6 px-1.5 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 font-medium shrink-0 cursor-pointer">
-        <option value="Segoe UI">Segoe UI</option><option value="Calibri">Calibri</option><option value="Aptos">Aptos (Body)</option><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option>
+      <select
+        aria-label="Font"
+        title={`Font${plainHint}`}
+        value={fonts.find((f) => f.toLowerCase() === fontName.toLowerCase()) ?? fontName}
+        disabled={plainText}
+        onChange={(e) => run('fontName', e.target.value)}
+        className={`${selectClass} max-w-[110px]`}
+      >
+        {fonts.map((f) => (
+          <option key={f} value={f}>
+            {f}
+          </option>
+        ))}
       </select>
-      <select value={fontSize} onChange={(e) => { setFontSize(e.target.value); onFormat('fontSize', e.target.value); }} className="h-6 px-1 text-[11px] rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 font-medium shrink-0 cursor-pointer">
-        <option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="24">24</option>
+      <select
+        aria-label="Font size"
+        title={`Font size (pt)${plainHint}`}
+        value={fontSize}
+        disabled={plainText}
+        onChange={(e) => run('fontSize', e.target.value)}
+        className={`${selectClass} ml-0.5`}
+      >
+        {sizes.map((s) => (
+          <option key={s} value={s}>
+            {s}
+          </option>
+        ))}
       </select>
 
-      {/* Bold, Italic, Underline, Strikethrough */}
-      <button type="button" onClick={() => onFormat('bold')} className={btnClass} title="Bold (Ctrl+B)"><Bold className="w-3.5 h-3.5 font-bold" /></button>
-      <button type="button" onClick={() => onFormat('italic')} className={btnClass} title="Italic (Ctrl+I)"><Italic className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('underline')} className={btnClass} title="Underline (Ctrl+U)"><Underline className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('strikethrough')} className={btnClass} title="Strikethrough"><Strikethrough className="w-3.5 h-3.5" /></button>
+      {INLINE.map(({ command, title, Icon }) => btn(command, title, Icon, { active: on(command), disabled: plainText }))}
+      <ComposeColorButton kind="highlight" disabled={plainText} onApply={(color) => run('hiliteColor', color)} />
+      <ComposeColorButton kind="font" disabled={plainText} onApply={(color) => run('foreColor', color)} />
+      {btn('removeFormat', 'Clear formatting', Eraser, { disabled: plainText })}
 
-      {/* Highlight & Font Color */}
-      <button type="button" onClick={() => onFormat('hiliteColor', '#fef08a')} className={btnClass} title="Highlight color">
-        <div className="relative flex flex-col items-center"><Highlighter className="w-3.5 h-3.5" /><span className="w-3 h-0.5 bg-yellow-400 rounded-full" /></div>
-        <ChevronDown className="w-2.5 h-2.5 opacity-60" />
-      </button>
-      <button type="button" onClick={() => onFormat('foreColor', '#ef4444')} className={btnClass} title="Font color">
-        <div className="relative flex flex-col items-center"><Baseline className="w-3.5 h-3.5" /><span className="w-3 h-0.5 bg-red-500 rounded-full" /></div>
-        <ChevronDown className="w-2.5 h-2.5 opacity-60" />
-      </button>
-      <button type="button" onClick={() => onFormat('removeFormat')} className={btnClass} title="Clear formatting"><Eraser className="w-3.5 h-3.5" /></button>
+      <ToolbarDivider />
 
-      {/* Lists, Quote, Indent */}
-      <button type="button" onClick={() => onFormat('quote')} className={btnClass} title="Quote"><Quote className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('insertUnorderedList')} className={btnClass} title="Bulleted list"><List className="w-3.5 h-3.5 text-blue-400" /></button>
-      <button type="button" onClick={() => onFormat('insertOrderedList')} className={btnClass} title="Numbered list"><ListOrdered className="w-3.5 h-3.5 text-blue-400" /></button>
-      <button type="button" onClick={() => onFormat('outdent')} className={btnClass} title="Decrease indent"><Outdent className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('indent')} className={btnClass} title="Increase indent"><Indent className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('align')} className={btnClass} title="Alignment"><AlignLeft className="w-3.5 h-3.5" /><ChevronDown className="w-2.5 h-2.5 opacity-60" /></button>
-      <button type="button" onClick={() => onFormat('lineSpacing')} className={btnClass} title="Line spacing"><MoveVertical className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('spellCheck')} className={btnClass} title="Spell check"><SpellCheck className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => onFormat('subscript')} className={btnClass} title="Subscript"><Subscript className="w-3.5 h-3.5 text-blue-400" /></button>
-      <button type="button" onClick={() => onFormat('superscript')} className={btnClass} title="Superscript"><Superscript className="w-3.5 h-3.5 text-blue-400" /></button>
+      {btn('quote', 'Quote', Quote)}
+      {btn('insertUnorderedList', 'Bulleted list', List, { active: on('insertUnorderedList'), iconClass: 'text-blue-400' })}
+      {btn('insertOrderedList', 'Numbered list', ListOrdered, { active: on('insertOrderedList'), iconClass: 'text-blue-400' })}
+      {btn('outdent', 'Decrease indent', Outdent)}
+      {btn('indent', 'Increase indent', Indent)}
+      <AlignMenu editor={editor} align={format?.align} disabled={plainText} />
+      <LineSpacingMenu editor={editor} disabled={plainText} />
+      {SCRIPTS.map(({ command, title, Icon }) => btn(command, title, Icon, { active: on(command), disabled: plainText, iconClass: 'text-blue-400' }))}
+      <ToolbarButton title={spellcheck ? 'Spell check as you type: on' : 'Spell check as you type: off'} active={spellcheck} onClick={onToggleSpellcheck}>
+        <SpellCheck className="w-3.5 h-3.5" />
+      </ToolbarButton>
 
-      <div className="w-px h-4 bg-neutral-300 dark:bg-neutral-700 mx-1 shrink-0" />
+      <ToolbarDivider />
 
-      {/* Attach, Link, Signature & Dictate */}
       <ComposeAttachMenu variant="icon" />
-      <button type="button" onClick={() => onFormat('createLink')} className={btnClass} title="Insert link (Ctrl+K)"><Link2 className="w-3.5 h-3.5" /><ChevronDown className="w-2.5 h-2.5 opacity-60" /></button>
+      <ToolbarButton title="Insert link (Ctrl+K)" onClick={editor.openLinkDialog}>
+        <Link2 className="w-3.5 h-3.5" />
+      </ToolbarButton>
       <ComposeSignatureMenu />
-      {onInsertEmoji && <ComposeEmojiMenu onSelect={onInsertEmoji} />}
-      <button type="button" onClick={handleDictate} className={`${btnClass} ${isDictating ? 'bg-red-100 dark:bg-red-950/50 text-red-600' : 'text-[#0078d4]'}`} title="Dictate audio"><Mic className="w-3.5 h-3.5" /></button>
+      <ComposeEmojiMenu onSelect={editor.insertText} />
 
-      <div className="w-px h-4 bg-neutral-300 dark:bg-neutral-700 mx-1 shrink-0" />
+      <ToolbarDivider />
 
-      {/* Editor, Canvas, Security & Importance */}
-      <button type="button" onClick={() => addToast({ title: 'Microsoft Editor', description: 'Grammar and clarity assistant active.', type: 'info' })} className={`${btnClass} gap-1`} title="Editor assistance">
-        <Feather className="w-3.5 h-3.5 text-[#0078d4]" />
-        <span className="text-[11px] font-medium hidden md:inline">Editor</span>
-        <ChevronDown className="w-2.5 h-2.5 opacity-60" />
-      </button>
-
-      <button type="button" onClick={onToggleCanvas} className={`${btnClass} ${canvasLight ? 'text-amber-500' : ''}`} title="Toggle light/dark canvas background"><Sun className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => addToast({ title: 'Message Encryption', description: 'Sensitivity set to Confidential.', type: 'info' })} className={btnClass} title="Encrypt message"><Lock className="w-3.5 h-3.5" /></button>
-
-      <button type="button" onClick={() => onToggleImportance?.('high')} className={`${btnClass} ${importance === 'high' ? 'bg-red-100 dark:bg-red-950/60 text-red-600 font-bold' : ''}`} title="High importance">
-        <span className="font-extrabold text-red-600 text-xs leading-none">!</span>
-      </button>
-
-      <button type="button" onClick={() => onToggleImportance?.('low')} className={`${btnClass} ${importance === 'low' ? 'bg-blue-100 dark:bg-blue-950/60 text-blue-600' : ''}`} title="Low importance">
-        <ArrowDown className="w-3.5 h-3.5 text-[#0078d4]" />
-      </button>
-
-      <button type="button" onClick={() => window.print()} className={btnClass} title="Print draft"><Printer className="w-3.5 h-3.5" /></button>
-      <button type="button" onClick={() => addToast({ title: 'More Options', description: 'Delivery options, voting buttons, and tracking.', type: 'info' })} className={btnClass} title="More options"><MoreHorizontal className="w-3.5 h-3.5" /></button>
+      <ToolbarButton title="Toggle light/dark canvas background" active={canvasLight} onClick={onToggleCanvas}>
+        <Sun className="w-3.5 h-3.5" />
+      </ToolbarButton>
+      <ToolbarButton title="Print draft" onClick={onPrint}>
+        <Printer className="w-3.5 h-3.5" />
+      </ToolbarButton>
+      <MoreMenu editor={editor} plainOnly={plainText} />
     </div>
   );
 }

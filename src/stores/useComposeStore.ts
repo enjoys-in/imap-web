@@ -5,6 +5,13 @@ import { MailMessage, MailMessageMetadata } from '@/types';
 
 export type DraftSyncStatus = 'idle' | 'countdown' | 'saving' | 'saved';
 
+/** The message being replied to or forwarded, so the server can thread it and flag it Answered/Forwarded. */
+export interface ComposeReplyTarget {
+  folderId: string;
+  uid: number;
+  kind: 'reply' | 'forward';
+}
+
 export interface ComposeState {
   isOpen: boolean;
   isMinimized: boolean;
@@ -14,8 +21,10 @@ export interface ComposeState {
   cc: string;
   bcc: string;
   subject: string;
+  /** Message body as HTML (the rich editor's content). Plain text from older callers is converted on load. */
   body: string;
   originalMessageId?: string;
+  replyTarget?: ComposeReplyTarget;
   /** Message-ID header of the message being replied to (sent as In-Reply-To). */
   inReplyTo?: string;
   /** References chain of the message being replied to. */
@@ -41,9 +50,13 @@ export interface ComposeState {
   removeAttachment: (index: number) => void;
 }
 
+const replyTargetOf = (msg: MailMessageMetadata | MailMessage, kind: ComposeReplyTarget['kind']): ComposeReplyTarget | undefined =>
+  msg.folderId && msg.uid > 0 ? { folderId: msg.folderId, uid: msg.uid, kind } : undefined;
+
 /** Everything that resets when a compose window opens or closes. */
 const SESSION_RESET = {
   originalMessageId: undefined,
+  replyTarget: undefined as ComposeReplyTarget | undefined,
   inReplyTo: undefined,
   references: undefined,
   threadId: undefined,
@@ -87,6 +100,7 @@ export const useComposeStore = create<ComposeState>((set) => ({
       subject: seed.subject,
       body: seed.body,
       originalMessageId: msg.id,
+      replyTarget: replyTargetOf(msg, 'reply'),
       inReplyTo: seed.inReplyTo ?? undefined,
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
@@ -104,6 +118,7 @@ export const useComposeStore = create<ComposeState>((set) => ({
       subject: seed.subject,
       body: seed.body,
       originalMessageId: msg.id,
+      replyTarget: replyTargetOf(msg, 'forward'),
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
     });

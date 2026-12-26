@@ -1,6 +1,7 @@
 import { emailsApi } from '@/lib/api';
+import type { SendEmailPayload } from '@/lib/api/handlers/email';
 import { toOutgoingAttachments } from '@/lib/attachmentFiles';
-import { findRegisteredSpecialFolder } from '@/lib/folders';
+import { findRegisteredSpecialFolder, getRegisteredFolder } from '@/lib/folders';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { isServerMessageId } from '@/lib/messageKey';
 import { useContactsStore } from '@/stores/useContactsStore';
@@ -10,7 +11,7 @@ import { useToastStore } from '@/stores/useToastStore';
 import type { ComposeSnapshot } from '@/stores/useUndoSendStore';
 import type { MailMessage } from '@/types';
 import type { AccountCompositionSettings } from '@/types/perAccountSettings';
-import { buildOutgoingBodies, previewHtml, type OutgoingBodies } from './composeBody';
+import { buildOutgoingBodies, composeBodyText, previewHtml, type OutgoingBodies } from './composeBody';
 import { bareAddress, getComposeIdentity, splitAddresses } from './composePreferences';
 
 /**
@@ -22,12 +23,20 @@ import { bareAddress, getComposeIdentity, splitAddresses } from './composePrefer
 const isReplyMode = (mode: ComposeSnapshot['mode']): boolean =>
   mode === 'reply' || mode === 'replyAll' || mode === 'forward';
 
+/** The original's folder path and UID, for the server to thread the reply and flag the original. */
+function replyToOf(snapshot: ComposeSnapshot): SendEmailPayload['replyTo'] {
+  const target = snapshot.replyTarget;
+  const folder = target ? getRegisteredFolder(target.folderId)?.fullName : undefined;
+  return target && folder ? { folder, uid: target.uid, kind: target.kind } : undefined;
+}
+
 const draftUidOf = (draftId?: string): number | undefined =>
   draftId && isServerMessageId(draftId) ? Number(draftId.replace(/^msg-/, '')) : undefined;
 
 function sentPreview(snapshot: ComposeSnapshot, bodies: OutgoingBodies, accountId: string): MailMessage {
   const me = getComposeIdentity();
   const isThreaded = isReplyMode(snapshot.mode) && Boolean(snapshot.threadId);
+  const text = bodies.bodyText ?? composeBodyText(snapshot.body);
   return {
     id: `sent-${Date.now()}`,
     folderId: findRegisteredSpecialFolder('Sent', accountId)?.id ?? '',
@@ -41,9 +50,9 @@ function sentPreview(snapshot: ComposeSnapshot, bodies: OutgoingBodies, accountI
     to: snapshot.to,
     cc: snapshot.cc || undefined,
     date: new Date().toISOString(),
-    size: snapshot.body.length + 1024,
-    preview: snapshot.body.slice(0, 80),
-    bodyText: snapshot.body,
+    size: (bodies.bodyHtml?.length ?? 0) + text.length + 1024,
+    preview: text.replace(/\s+/g, ' ').slice(0, 80),
+    bodyText: text,
     bodyHtml: previewHtml(bodies),
     isRead: true,
     isFlagged: false,
@@ -131,6 +140,7 @@ export async function deliverMessage(
       attachments: await toOutgoingAttachments(snapshot.attachments),
       replyToMessageId: snapshot.inReplyTo,
       references: snapshot.references,
+      replyTo: replyToOf(snapshot),
       draftUid: draftUidOf(snapshot.draftId),
     });
     if (!res.success) throw new Error(res.message);

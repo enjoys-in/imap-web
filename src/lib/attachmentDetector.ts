@@ -1,3 +1,5 @@
+import { composeBodyText } from '@/lib/compose/composeBody';
+
 /**
  * Utility to detect if an email draft mentions attachments while none are actually attached.
  */
@@ -24,10 +26,15 @@ export function keywordPatterns(keywords = ''): RegExp[] {
     .map((word) => new RegExp(`\\b${escapeRegExp(word)}\\b`, 'i'));
 }
 
-/** Only what the sender wrote: drops the quoted original below a reply/forward separator and "> " lines. */
+/**
+ * Only what the sender wrote, as plain text: the compose HTML without its
+ * quoted original, then (for older plain-text bodies) without anything below
+ * a reply/forward separator or on "> " lines.
+ */
 function ownText(body: string): string {
-  const cut = body.search(/^_{10,}\s*$/m);
-  const written = cut >= 0 ? body.slice(0, cut) : body;
+  const text = composeBodyText(body, true);
+  const cut = text.search(/^_{10,}\s*$/m);
+  const written = cut >= 0 ? text.slice(0, cut) : text;
   return written
     .split('\n')
     .filter((line) => !line.trimStart().startsWith('>'))

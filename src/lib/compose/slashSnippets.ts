@@ -9,6 +9,7 @@ export interface SnippetContext {
   /** First recipient's display name or local part, for {{name}}. */
   recipientName: string;
   senderName: string;
+  /** The default signature as HTML. */
   signature: string;
   /** Free-time paragraph from the calendar (only computed for /meet). */
   meetingTimes: () => Promise<string>;
@@ -18,6 +19,8 @@ export interface SlashSnippet {
   trigger: string;
   label: string;
   description: string;
+  /** True when `resolve` returns HTML; otherwise it returns plain text. */
+  html?: boolean;
   resolve: (ctx: SnippetContext) => string | Promise<string>;
 }
 
@@ -34,7 +37,7 @@ const BUILT_INS: readonly SlashSnippet[] = [
     description: 'Introduce yourself',
     resolve: (c) => `Hi ${c.recipientName},\n\nI'm ${c.senderName}. I'm reaching out because `,
   },
-  { trigger: 'sig', label: 'Signature', description: 'Your default signature', resolve: (c) => c.signature },
+  { trigger: 'sig', label: 'Signature', description: 'Your default signature', html: true, resolve: (c) => c.signature },
   {
     trigger: 'meet',
     label: 'Meeting times',

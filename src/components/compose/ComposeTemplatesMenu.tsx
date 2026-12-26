@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { LayoutTemplate, Plus, Trash2, Check, Sparkles, FileText, X } from '@/components/ui/icons';
+import { LayoutTemplate, Plus, Trash2, Sparkles, X } from '@/components/ui/icons';
 import { useEmailTemplatesStore, replaceTemplateVariables, EmailTemplate } from '@/stores/useEmailTemplatesStore';
 import { useComposeStore } from '@/stores';
 import { useSession } from '@/components/providers/SessionProvider';
 import { useToastStore } from '@/stores/useToastStore';
+import { composeBodyText } from '@/lib/compose/composeBody';
+import { insertHtmlIntoCompose } from '@/lib/compose/editorBridge';
+import { textToHtml } from '@/lib/compose/htmlText';
 
 export function ComposeTemplatesMenu() {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,7 +23,9 @@ export function ComposeTemplatesMenu() {
 
   const to = useComposeStore((s) => s.to);
   const subject = useComposeStore((s) => s.subject);
+  /** Templates are plain text; the message's text decides whether it can be saved as one. */
   const body = useComposeStore((s) => s.body);
+  const bodyText = composeBodyText(body, true).trim();
   const updateFields = useComposeStore((s) => s.updateFields);
 
   const { user, account } = useSession();
@@ -49,11 +54,8 @@ export function ComposeTemplatesMenu() {
       subject: subject || undefined,
     });
 
-    const newBody = body ? `${body.trimEnd()}\n\n${filledBody}` : filledBody;
-    updateFields({
-      body: newBody,
-      subject: subject || tmpl.subject || subject,
-    });
+    insertHtmlIntoCompose(textToHtml(filledBody));
+    if (!subject && tmpl.subject) updateFields({ subject: tmpl.subject });
 
     addToast({
       title: 'Template inserted',
@@ -66,9 +68,9 @@ export function ComposeTemplatesMenu() {
 
   const handleSaveCustom = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customName.trim() || !body.trim()) return;
+    if (!customName.trim() || !bodyText) return;
 
-    addTemplate(customName.trim(), body, customDesc.trim(), subject);
+    addTemplate(customName.trim(), bodyText, customDesc.trim(), subject);
     addToast({
       title: 'Template saved',
       description: `Saved "${customName}" to your template library.`,
@@ -104,8 +106,8 @@ export function ComposeTemplatesMenu() {
               <button
                 type="button"
                 onClick={() => setIsSavingCustom(true)}
-                disabled={!body.trim()}
-                title={body.trim() ? 'Save current message as template' : 'Type message first to save'}
+                disabled={!bodyText}
+                title={bodyText ? 'Save current message as template' : 'Type message first to save'}
                 className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-40"
               >
                 <Plus className="w-3 h-3" />

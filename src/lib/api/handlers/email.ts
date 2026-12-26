@@ -25,6 +25,12 @@ export interface SendEmailPayload {
   replyToMessageId?: string;
   /** References chain of the message replied to. */
   references?: string;
+  /**
+   * The original being replied to or forwarded: the server reads its
+   * Message-ID/References itself and flags it \Answered or $Forwarded.
+   * replyToMessageId/references above stay as the fallback.
+   */
+  replyTo?: { folder: string; uid: number; kind: 'reply' | 'forward' };
   /** UID of the draft this was written from; the server deletes it once sent. */
   draftUid?: number;
 }

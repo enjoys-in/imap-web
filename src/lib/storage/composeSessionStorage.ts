@@ -1,16 +1,20 @@
 import type { ComposeState } from '@/stores/useComposeStore';
+import { isBodyEmpty } from '@/lib/compose/composeBody';
+import { toEditorHtml } from '@/lib/compose/htmlText';
 
 /**
  * The open compose window, kept in localStorage so Settings > Start up >
  * "Reopen unsent messages" can bring it back after a reload or restart.
  * Attachments (File objects) cannot be stored; only whether there were any.
+ * The body is the editor's HTML; windows saved before the rich editor hold
+ * plain text, which is converted when restored.
  */
 
 const STORAGE_KEY = 'airsend_open_compose_v1';
 
 export type SavedCompose = Pick<
   ComposeState,
-  'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'originalMessageId' | 'inReplyTo' | 'references' | 'threadId' | 'draftId'
+  'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'originalMessageId' | 'replyTarget' | 'inReplyTo' | 'references' | 'threadId' | 'draftId'
 > & { attachmentCount: number; savedAt: number };
 
 export function saveComposeSession(state: ComposeState): void {
@@ -23,6 +27,7 @@ export function saveComposeSession(state: ComposeState): void {
     subject: state.subject,
     body: state.body,
     originalMessageId: state.originalMessageId,
+    replyTarget: state.replyTarget,
     inReplyTo: state.inReplyTo,
     references: state.references,
     threadId: state.threadId,
@@ -58,7 +63,7 @@ export function clearComposeSession(): void {
 
 /** True when the saved window holds something worth reopening. */
 export const hasComposeContent = (saved: SavedCompose): boolean =>
-  Boolean(saved.to.trim() || saved.subject.trim() || saved.body.trim() || saved.attachmentCount);
+  Boolean(saved.to.trim() || saved.subject.trim() || !isBodyEmpty(saved.body) || saved.attachmentCount);
 
 /** The compose-store fields of a saved window. */
 export function toComposeFields(saved: SavedCompose): Partial<ComposeState> {
@@ -68,8 +73,9 @@ export function toComposeFields(saved: SavedCompose): Partial<ComposeState> {
     cc: saved.cc,
     bcc: saved.bcc,
     subject: saved.subject,
-    body: saved.body,
+    body: toEditorHtml(saved.body),
     originalMessageId: saved.originalMessageId,
+    replyTarget: saved.replyTarget,
     inReplyTo: saved.inReplyTo,
     references: saved.references,
     threadId: saved.threadId,

@@ -23,6 +23,7 @@ function snapshotCompose(): ComposeSnapshot {
     body: s.body,
     attachments: s.attachments,
     originalMessageId: s.originalMessageId,
+    replyTarget: s.replyTarget,
     inReplyTo: s.inReplyTo,
     references: s.references,
     threadId: s.threadId,

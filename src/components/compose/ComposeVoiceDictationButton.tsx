@@ -1,44 +1,55 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Mic, MicOff, Loader2 } from '@/components/ui/icons';
-import { useComposeStore } from '@/stores';
+import React, { useState, useRef, useCallback } from 'react';
+import { Mic } from '@/components/ui/icons';
+import { insertTextIntoCompose } from '@/lib/compose/editorBridge';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';
 
+/** The parts of the Web Speech API used here (not in TypeScript's DOM lib). */
+interface SpeechResultList {
+  length: number;
+  [index: number]: { isFinal: boolean; 0: { transcript: string } };
+}
+interface Recognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onstart: (() => void) | null;
+  onresult: ((event: { resultIndex: number; results: SpeechResultList }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+type RecognitionCtor = new () => Recognition;
+
+const recognitionCtor = (): RecognitionCtor | undefined => {
+  if (typeof window === 'undefined') return undefined;
+  const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
+  return w.SpeechRecognition || w.webkitSpeechRecognition;
+};
+
+/** Voice dictation: final phrases are inserted at the caret in the compose editor. */
 export function ComposeVoiceDictationButton() {
   const [isListening, setIsListening] = useState(false);
-  const [isSupported, setIsSupported] = useState(true);
-  const recognitionRef = useRef<any>(null);
-  const body = useComposeStore((s) => s.body);
-  const updateFields = useComposeStore((s) => s.updateFields);
+  const recognitionRef = useRef<Recognition | null>(null);
   const addToast = useToastStore((s) => s.addToast);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        setIsSupported(false);
-      }
-    }
-  }, []);
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch {}
+      } catch {
+        // Already stopped.
+      }
       recognitionRef.current = null;
     }
     setIsListening(false);
   }, []);
 
   const startListening = () => {
-    if (typeof window === 'undefined') return;
-
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = recognitionCtor();
 
     if (!SpeechRecognition) {
       addToast({
@@ -65,7 +76,7 @@ export function ComposeVoiceDictationButton() {
         });
       };
 
-      recognition.onresult = (event: any) => {
+      recognition.onresult = (event) => {
         let transcript = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           if (event.results[i].isFinal) {
@@ -73,15 +84,11 @@ export function ComposeVoiceDictationButton() {
           }
         }
 
-        if (transcript.trim()) {
-          const currentBody = useComposeStore.getState().body;
-          const trailingSpace = currentBody.length > 0 && !currentBody.endsWith(' ') && !currentBody.endsWith('\n');
-          const appended = currentBody + (trailingSpace ? ' ' : '') + transcript.trim();
-          updateFields({ body: appended });
-        }
+        // Dictated words go in at the caret, followed by a space for the next phrase.
+        if (transcript.trim()) insertTextIntoCompose(`${transcript.trim()} `);
       };
 
-      recognition.onerror = (event: any) => {
+      recognition.onerror = (event) => {
         console.warn('[SpeechRecognition error]', event.error);
         if (event.error !== 'no-speech') {
           addToast({
@@ -99,10 +106,10 @@ export function ComposeVoiceDictationButton() {
 
       recognitionRef.current = recognition;
       recognition.start();
-    } catch (err: any) {
+    } catch (err) {
       addToast({
         title: 'Could not start microphone',
-        description: err?.message || 'Permission denied or microphone error.',
+        description: err instanceof Error ? err.message : 'Permission denied or microphone error.',
         type: 'error',
       });
       setIsListening(false);

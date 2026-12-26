@@ -1,14 +1,15 @@
 import { emailsApi } from '@/lib/api';
 import { downloadMessageAttachments } from '@/lib/attachmentFiles';
-import { resolveDraftBody } from '@/lib/draftUtils';
+import { messageBodyToEditorHtml } from '@/lib/compose/composeBody';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { useToastStore } from '@/stores/useToastStore';
 import type { MailMessage, MailMessageMetadata } from '@/types';
 
+/** The draft body as compose-editor HTML (its HTML part when it has one, so formatting survives). */
 async function loadDraftBody(message: MailMessageMetadata | MailMessage): Promise<string> {
-  const inline = 'bodyText' in message || 'bodyHtml' in message ? resolveDraftBody(message) : '';
+  const inline = 'bodyText' in message || 'bodyHtml' in message ? messageBodyToEditorHtml(message) : '';
   if (inline) return inline;
-  return resolveDraftBody(await emailsApi.getEmailBody(message.id, message.folderId));
+  return messageBodyToEditorHtml(await emailsApi.getEmailBody(message.id, message.folderId));
 }
 
 export async function openDraftForEditing(

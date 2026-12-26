@@ -3,7 +3,8 @@ import { useAccountSettingsStore } from '@/stores/useAccountSettingsStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useMailMetaStore, type RichSignature } from '@/stores/useMailMetaStore';
-import { resolveDefaultSignature, type SignatureUse } from '@/lib/signatures';
+import { cleanSignatureHtml, resolveDefaultSignature, type SignatureUse } from '@/lib/signatures';
+import { textToHtml } from './htmlText';
 import type { AccountCompositionSettings } from '@/types/perAccountSettings';
 
 /**
@@ -22,7 +23,7 @@ export function useComposePreferences(): AccountCompositionSettings {
   return useAccountSettingsStore((s) => s.settingsByAccount[accountId]?.composition ?? DEFAULT_COMPOSITION);
 }
 
-/** A stored signature as text for the plain-text compose editor (formatting markup is rendered on send). */
+/** A stored signature as plain text (menu previews, plain-text fallbacks). */
 export function signatureText(sig: Pick<RichSignature, 'text' | 'html'>): string {
   if (sig.text?.trim()) return sig.text.trim();
   return sig.html
@@ -37,19 +38,25 @@ export function signatureText(sig: Pick<RichSignature, 'text' | 'html'>): string
     .trim();
 }
 
+/** A stored signature as HTML for the rich editor: its HTML version, else its text. */
+export function signatureHtml(sig: Pick<RichSignature, 'text' | 'html'>): string {
+  const html = sig.html?.trim() ? cleanSignatureHtml(sig.html).trim() : '';
+  return html || textToHtml(sig.text?.trim() ?? '');
+}
+
 /**
- * The signature added automatically: the account's default for new mail or
- * for replies/forwards (Accounts > Signatures). Accounts that never picked a
- * default fall back to the signature in Settings > Compose.
+ * The signature added automatically, as HTML: the account's default for new
+ * mail or for replies/forwards (Accounts > Signatures). Accounts that never
+ * picked a default fall back to the (plain-text) signature in Settings > Compose.
  */
 export function getAutoSignature(accountId: string, use: SignatureUse): string {
   const meta = useMailMetaStore.getState();
   const defaults = use === 'new' ? meta.defaultNewSigByAccount : meta.defaultReplySigByAccount;
   if (accountId && Object.prototype.hasOwnProperty.call(defaults, accountId)) {
     const sig = resolveDefaultSignature(accountId, use);
-    return sig ? signatureText(sig) : '';
+    return sig ? signatureHtml(sig) : '';
   }
-  return useGeneralSettingsStore.getState().emailSignature.trim();
+  return textToHtml(useGeneralSettingsStore.getState().emailSignature.trim());
 }
 
 /** Who is writing, set from the session so non-React code (the compose store) can use it. */

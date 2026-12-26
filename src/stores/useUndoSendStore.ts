@@ -1,10 +1,14 @@
 import { create } from 'zustand';
 import type { ComposeState } from './useComposeStore';
 
-/** The compose window as it was when Send was pressed, so Undo can reopen it intact. */
+/**
+ * The compose window as it was when Send was pressed, so Undo can reopen it
+ * intact (`body` is the editor's HTML; the text part is derived when sending).
+ */
 export type ComposeSnapshot = Pick<
   ComposeState,
-  'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'attachments' | 'originalMessageId' | 'inReplyTo' | 'references' | 'threadId' | 'draftId' | 'remindNoReplyDays'
+  | 'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'attachments' | 'originalMessageId' | 'replyTarget'
+  | 'inReplyTo' | 'references' | 'threadId' | 'draftId' | 'remindNoReplyDays'
 >;
 
 export interface PendingSendEmail {

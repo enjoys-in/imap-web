@@ -3,8 +3,10 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { FileSignature, ChevronDown, Check, Settings, Edit3, X } from '@/components/ui/icons';
-import { useComposeStore, useMailStore } from '@/stores';
-import { signatureText } from '@/lib/compose/composePreferences';
+import { useMailStore } from '@/stores';
+import { signatureHtml } from '@/lib/compose/composePreferences';
+import { insertHtmlIntoCompose } from '@/lib/compose/editorBridge';
+import { htmlToText, textToHtml } from '@/lib/compose/htmlText';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useMailMetaStore } from '@/stores/useMailMetaStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -14,6 +16,7 @@ import { cn } from '@/lib/utils';
 interface SignatureOption {
   id: string;
   name: string;
+  /** Signature HTML. */
   body: string;
 }
 
@@ -22,8 +25,6 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
   const [isEditing, setIsEditing] = useState(false);
   const [customSig, setCustomSig] = useState('');
 
-  const body = useComposeStore((s) => s.body);
-  const updateFields = useComposeStore((s) => s.updateFields);
   const settingsSig = useGeneralSettingsStore((s) => s.emailSignature);
   const savedSignatures = useMailMetaStore((s) => s.signatures);
   const accountId = useMailStore((s) => s.selectedAccountId);
@@ -35,13 +36,14 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
     // This account's signatures (Accounts > Signatures), plus any not tied to an account.
     const options: SignatureOption[] = savedSignatures
       .filter((s) => !s.accountId || !accountId || s.accountId === accountId)
-      .map((s) => ({ id: s.id, name: s.name, body: signatureText(s) }));
-    if (settingsSig.trim() && !options.some((o) => o.body.trim() === settingsSig.trim())) {
-      options.push({ id: 'saved', name: 'Saved signature', body: settingsSig });
+      .map((s) => ({ id: s.id, name: s.name, body: signatureHtml(s) }));
+    const savedHtml = textToHtml(settingsSig.trim());
+    if (savedHtml && !options.some((o) => htmlToText(o.body) === settingsSig.trim())) {
+      options.push({ id: 'saved', name: 'Saved signature', body: savedHtml });
     }
     const identity = [account?.displayName, account?.email].filter(Boolean).join('\n');
     if (identity) {
-      options.push({ id: 'account', name: 'Account details', body: `--\n${identity}` });
+      options.push({ id: 'account', name: 'Account details', body: textToHtml(`--\n${identity}`) });
     }
     return options;
   }, [savedSignatures, accountId, settingsSig, account?.displayName, account?.email]);
@@ -60,9 +62,12 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
     }
   }, [isOpen]);
 
-  const handleSelectSignature = (sigText: string, sigName: string) => {
-    const formatted = `\n\n${sigText}`;
-    updateFields({ body: body + formatted });
+  /** Inserts at the caret in the editor (above the quoted original when there is no caret). */
+  const insertSignature = (html: string) =>
+    insertHtmlIntoCompose(`<div><br></div><div class="airsend-signature">${html}</div>`);
+
+  const handleSelectSignature = (sigHtml: string, sigName: string) => {
+    insertSignature(sigHtml);
     setIsOpen(false);
     addToast({ title: 'Signature Inserted', description: `Added ${sigName} signature.`, type: 'info' });
   };
@@ -76,7 +81,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
   const handleSaveCustomSig = () => {
     updateSettings({ emailSignature: customSig });
     setIsEditing(false);
-    updateFields({ body: body + `\n\n${customSig}` });
+    if (customSig.trim()) insertSignature(textToHtml(customSig.trim()));
     addToast({ title: 'Signature Updated', description: 'Saved as your default signature.', type: 'success' });
   };
 
@@ -113,7 +118,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
                 className="w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-between text-neutral-800 dark:text-neutral-200 cursor-pointer transition-colors"
               >
                 <span className="font-medium">{sig.name}</span>
-                <span className="text-[10px] text-neutral-400 truncate max-w-[90px]">{sig.body.split('\n')[0]}</span>
+                <span className="text-[10px] text-neutral-400 truncate max-w-[90px]">{htmlToText(sig.body).split('\n')[0]}</span>
               </button>
             ))}
           </div>

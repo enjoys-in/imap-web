@@ -8,7 +8,7 @@ import { emailsApi } from '@/lib/api';
 import { findRegisteredSpecialFolder } from '@/lib/folders';
 import { toOutgoingAttachments } from '@/lib/attachmentFiles';
 import { useSession } from '@/components/providers/SessionProvider';
-import { plainTextToHtml } from '@/lib/compose/composeBody';
+import { buildDraftBodies, isBodyEmpty } from '@/lib/compose/composeBody';
 import { useComposePreferences } from '@/lib/compose/composePreferences';
 import { MailMessage } from '@/types';
 
@@ -32,7 +32,7 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
   }, [to, cc, bcc, subject, body, attachments]);
 
   const hasContent = useCallback(() => {
-    return Boolean(to.trim() || subject.trim() || body.trim() || attachments.length > 0);
+    return Boolean(to.trim() || subject.trim() || !isBodyEmpty(body) || attachments.length > 0);
   }, [to, subject, body, attachments]);
 
   const hashSeededRef = useRef(false);
@@ -59,6 +59,7 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
     updateFields({ draftStatus: 'saving' });
     const isReplyOrForward = mode === 'reply' || mode === 'replyAll' || mode === 'forward';
     const currentDraftId = draftId || `draft-${Date.now()}`;
+    const { bodyText, bodyHtml } = buildDraftBodies(body);
 
     const accountId = useMailStore.getState().selectedAccountId;
     const draftMsg: MailMessage = {
@@ -75,10 +76,10 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
       cc: cc.trim() || undefined,
       bcc: bcc.trim() || undefined,
       date: new Date().toISOString(),
-      size: (body?.length || 0) + attachments.reduce((acc, a) => acc + a.size, 0) + 512,
-      preview: body ? body.slice(0, 80) : '(Draft message)',
-      bodyText: body,
-      bodyHtml: plainTextToHtml(body),
+      size: bodyHtml.length + bodyText.length + attachments.reduce((acc, a) => acc + a.size, 0) + 512,
+      preview: bodyText ? bodyText.replace(/\s+/g, ' ').slice(0, 80) : '(Draft message)',
+      bodyText,
+      bodyHtml,
       isRead: true,
       isFlagged: false,
       isPinned: false,
@@ -115,8 +116,8 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
         cc: cc.trim(),
         bcc: bcc.trim(),
         subject: subject.trim(),
-        bodyText: body,
-        bodyHtml: plainTextToHtml(body),
+        bodyText,
+        bodyHtml,
         attachments: await toOutgoingAttachments(attachments),
       });
       // The server replaces the previous version itself (PUT /drafts/:uid).
