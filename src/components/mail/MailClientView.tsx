@@ -101,8 +101,8 @@ export function MailClientView({
     if (activeFolder && typeof window !== 'undefined') window.location.hash = `#${folderSlug(activeFolder)}`;
   };
 
-  const handleMailChange = (mailId: string) => {
-    setSelectedMail(mailId);
+  const handleMailChange = (mailId: string, folderId?: string) => {
+    setSelectedMail(mailId, folderId);
     if (readingPaneLayout === 'popoutOnly') setPopoutMailId(mailId);
   };
 

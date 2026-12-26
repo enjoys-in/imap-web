@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useMailStore } from '@/stores';
 import { getRegisteredFolder } from '@/lib/folders';
 import type { ExportSource } from '@/lib/export';
+import { visibleRows } from '@/lib/mailRows';
 
 export interface ExportSourceOption {
   id: 'folder' | 'selection' | 'search';
@@ -23,7 +24,7 @@ export function useExportSources(): ExportSourceOption[] {
   return useMemo(() => {
     const folder = getRegisteredFolder(selectedFolderId);
     const ids = new Set(selectedIds);
-    const selected = localEmails.filter((m) => ids.has(m.id));
+    const selected = visibleRows({ localEmails, serverSearchResults: searchResults }).filter((m) => ids.has(m.id));
     const query = searchQuery.trim();
     const results = query && searchResults ? searchResults : [];
 

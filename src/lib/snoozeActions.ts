@@ -1,22 +1,30 @@
 import { emailsApi } from '@/lib/api';
+import { refsForIds, rowsForRefs } from '@/lib/mailRows';
 import { useMailStore } from '@/stores/useMailStore';
+import type { MailMessageMetadata } from '@/types';
 import { useSnoozeStore, type SnoozedItem } from '@/stores/useSnoozeStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { formatSnoozeTime, parseSnoozeUntil, readSnooze, snoozeKeyword, toSnoozedItem } from './snooze';
 
 
 /** Snooze messages until a time (Date, ISO, preset or menu label). */
-export async function snoozeMessages(ids: readonly string[], untilInput: string | Date | undefined): Promise<void> {
+export async function snoozeMessages(
+  targets: readonly string[] | readonly MailMessageMetadata[],
+  untilInput: string | Date | undefined
+): Promise<void> {
   const until = parseSnoozeUntil(untilInput);
   const keyword = snoozeKeyword(until);
   const mail = useMailStore.getState();
-  const messages = mail.localEmails.filter((m) => ids.includes(m.id));
+  const messages =
+    typeof targets[0] === 'string'
+      ? rowsForRefs(mail, refsForIds(mail, targets as string[], mail.selectedFolderId))
+      : (targets as MailMessageMetadata[]);
   const snoozeStore = useSnoozeStore.getState();
 
   for (const message of messages) {
     const previous = readSnooze(message)?.keyword ?? snoozeStore.items.find((i) => i.id === message.id)?.keyword;
     snoozeStore.upsert(toSnoozedItem(message, until, keyword));
-    mail.snoozeEmail(message.id, until.toISOString());
+    mail.snoozeEmail(message.id, message.folderId);
     void emailsApi.handleCustomFlags([message.id], [keyword], previous && previous !== keyword ? [previous] : [], message.folderId);
   }
   if (messages.length > 0) {

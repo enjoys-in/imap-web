@@ -9,7 +9,7 @@ import { getRegisteredFolder } from '@/lib/folders';
 import type { MailMessageMetadata, SpecialFolder } from '@/types';
 import { getSpecialFolder } from './mailActionFolders';
 import { undoMove } from './mailActionUndo';
-import { moveWithUndo } from './mailActionBulk';
+import { moveWithUndo, targetsFromRows } from './mailActionBulk';
 
 /** Folders a muted conversation is not archived out of. */
 const KEEP_IN_PLACE: SpecialFolder[] = ['Sent', 'Drafts', 'Trash', 'Junk', 'Archive'];
@@ -44,7 +44,7 @@ export function toggleConversationMute(email: MailMessageMetadata): void {
     ? members.filter((m) => !KEEP_IN_PLACE.includes(getRegisteredFolder(m.folderId)?.special ?? 'Custom'))
     : [];
   const store = useMailStore.getState();
-  movable.forEach((m) => store.moveEmailToFolder(m.id, archive!.id));
+  if (archive) movable.forEach((m) => store.moveEmailToFolder(m.id, archive.id, m.folderId));
 
   toast({
     title: 'Conversation muted',
@@ -133,12 +133,11 @@ export function archiveAllFromSender(email: MailMessageMetadata): void {
     return;
   }
   const sender = email.fromAddress.toLowerCase();
-  const ids = useMailStore
+  const rows = useMailStore
     .getState()
-    .localEmails.filter((m) => m.folderId === email.folderId && m.fromAddress?.toLowerCase() === sender)
-    .map((m) => m.id);
+    .localEmails.filter((m) => m.folderId === email.folderId && m.fromAddress?.toLowerCase() === sender);
   void moveWithUndo(
-    { ids: ids.length ? ids : [email.id], fromSelection: false, known: email },
+    targetsFromRows(rows.length ? rows : [email]),
     { folderId: archive.id, folderName: archive.displayName, verb: 'Archive', toastTitle: `Archived mail from ${email.fromAddress}` }
   );
 }

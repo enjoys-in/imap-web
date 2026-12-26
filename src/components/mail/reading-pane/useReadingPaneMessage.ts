@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useMailStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
+import { findRow } from '@/lib/mailRows';
+import { messageKey } from '@/lib/messageKey';
 import type { MailMessage, MailMessageMetadata } from '@/types';
 
 export interface MessageBody {
@@ -21,7 +23,9 @@ interface BodyState {
  * to the cache/server by id, and loads the body on demand.
  */
 export function useReadingPaneMessage(currentId: string | null | undefined) {
-  const emailInStore = useMailStore((s) => (currentId ? s.localEmails.find((e) => e.id === currentId) : undefined));
+  const emailInStore = useMailStore((s) => 
+    findRow(s, currentId, s.selectedMailId === currentId ? s.selectedMailFolderId : undefined)
+  );
   const [fallback, setFallback] = useState<{ id: string; email: MailMessage | null } | null>(null);
   const [bodyState, setBodyState] = useState<BodyState>({ id: null, body: null, error: false });
   const [reloadToken, setReloadToken] = useState(0);
@@ -47,20 +51,21 @@ export function useReadingPaneMessage(currentId: string | null | undefined) {
   const hasInlineBody = Boolean(inlineHtml || inlineText);
   const folderId = email?.folderId;
   const emailId = email?.id;
+  const bodyKey = emailId ? messageKey(folderId ?? '', emailId) : null;
 
   useEffect(() => {
     if (!emailId || hasInlineBody) return;
     let cancelled = false;
     emailsApi
       .getEmailBody(emailId, folderId)
-      .then((body) => !cancelled && setBodyState({ id: emailId, body, error: false }))
-      .catch(() => !cancelled && setBodyState({ id: emailId, body: null, error: true }));
+      .then((body) => !cancelled && setBodyState({ id: bodyKey, body, error: false }))
+      .catch(() => !cancelled && setBodyState({ id: bodyKey, body: null, error: true }));
     return () => {
       cancelled = true;
     };
-  }, [emailId, folderId, hasInlineBody, reloadToken]);
+  }, [emailId, folderId, bodyKey, hasInlineBody, reloadToken]);
 
-  const loaded = bodyState.id === emailId ? bodyState : null;
+  const loaded = bodyState.id === bodyKey ? bodyState : null;
   const body: MessageBody | null = hasInlineBody ? { bodyHtml: inlineHtml, bodyText: inlineText } : loaded?.body ?? null;
 
   const retryBody = useCallback(() => {

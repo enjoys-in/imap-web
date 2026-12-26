@@ -108,8 +108,16 @@ export async function getEmails(
   return rawList;
 }
 
-export async function getEmailById(messageId: string): Promise<MailMessage | null> {
-  const meta = await getCachedEmailById(messageId);
+async function findOnServer(messageId: string, folderId: string): Promise<MailMessageMetadata | null> {
+  const uid = serverUidOf(messageId);
+  if (!uid) return null;
+  const { emails } = await searchEmails({ uid: String(uid) }, folderId);
+  return emails.find((email) => email.id === messageId) ?? null;
+}
+
+export async function getEmailById(messageId: string, folderId?: string): Promise<MailMessage | null> {
+  const meta =
+    (await getCachedEmailById(messageId, folderId)) ?? (folderId ? await findOnServer(messageId, folderId) : null);
   if (!meta) return null;
   const body = await getCachedEmailBody(meta.folderId, messageId);
   return { ...meta, bodyHtml: body?.bodyHtml, bodyText: body?.bodyText };

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MailPlus, ChevronDown, X } from '@/components/ui/icons';
+import { findRow } from '@/lib/mailRows';
 import { useMailStore, useComposeStore } from '@/stores';
 import { MailCommandBarActions } from './MailCommandBarActions';
 import { MailboxToolbarActions } from './MailboxToolbarActions';
@@ -10,13 +11,11 @@ import { getRegisteredFolder, isTrashOrJunkFolder } from '@/lib/folders';
 
 export function MailCommandBar() {
   const selectedIds = useMailStore((s) => s.selectedIds);
-  const selectedMailId = useMailStore((s) => s.selectedMailId);
-  const localEmails = useMailStore((s) => s.localEmails);
+  const activeEmail = useMailStore((s) => findRow(s, s.selectedMailId, s.selectedMailFolderId));
   const selectedFolderId = useMailStore((s) => s.selectedFolderId);
   const clearSelectedIds = useMailStore((s) => s.clearSelectedIds);
   const openNew = useComposeStore((s) => s.openNew);
 
-  const activeEmail = localEmails.find((e) => e.id === selectedMailId);
   const hasEmailTarget = selectedIds.length > 0 || Boolean(activeEmail);
   const isMulti = selectedIds.length > 1;
   const isTrashOrJunk = isTrashOrJunkFolder(getRegisteredFolder(selectedFolderId));

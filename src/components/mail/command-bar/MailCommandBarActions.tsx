@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { findRow } from '@/lib/mailRows';
 import { useMailStore } from '@/stores';
 import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
 import { buildMailCommandBarActions } from './buildMailCommandBarActions';
@@ -12,11 +13,9 @@ import { cn } from '@/lib/utils';
 
 export function MailCommandBarActions() {
   const selectedIds = useMailStore((s) => s.selectedIds);
-  const selectedMailId = useMailStore((s) => s.selectedMailId);
-  const localEmails = useMailStore((s) => s.localEmails);
+  const activeEmail = useMailStore((s) => findRow(s, s.selectedMailId, s.selectedMailFolderId));
   const lastSnapshot = useMailStore((s) => s.lastSnapshot);
 
-  const activeEmail = localEmails.find((e) => e.id === selectedMailId);
   const hasSelected = selectedIds.length > 0;
   const hasTarget = hasSelected || Boolean(activeEmail);
   const isSingle = (hasSelected && selectedIds.length === 1) || (!hasSelected && Boolean(activeEmail));

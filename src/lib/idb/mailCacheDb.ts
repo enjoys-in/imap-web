@@ -28,9 +28,10 @@ export async function getCachedEmails(folderId?: string, accountId?: string): Pr
   }, []);
 }
 
-export async function getCachedEmailById(id: string): Promise<MailMessageMetadata | null> {
+export async function getCachedEmailById(id: string, folderId?: string): Promise<MailMessageMetadata | null> {
   return withDb(async (db) => {
-    const record = await db.emails.where('id').equals(id).first();
+    const matches = db.emails.where('id').equals(id);
+    const record = await (folderId ? matches.filter((row) => row.folderId === folderId) : matches).first();
     return record ? (stripCachedAt(record) as MailMessageMetadata) : null;
   }, null);
 }

@@ -83,7 +83,7 @@ export const useRightAppsStore = create<RightAppsState>((set, get) => {
 
     addTodo: (title, dueDate) => {
       const newTodo: TodoItem = {
-        id: `todo-${Date.now()}`,
+        id: `todo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         title: title.trim(),
         completed: false,
         starred: false,

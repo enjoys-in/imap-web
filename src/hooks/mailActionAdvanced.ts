@@ -3,7 +3,7 @@ import { requireSpecialFolder } from './mailActionFolders';
 import { moveWithUndo, resolveTargets } from './mailActionBulk';
 import { createTaskFromEmail, exportMessageAsEml, saveSenderToContacts, toggleConversationMute } from './mailActionMessageTools';
 import { openMessageInspector } from '@/stores/useMessageInspectorStore';
-import { allowSender, blockSender } from '@/lib/mailFilters/senderLists';
+import { allowSender, blockDomain, blockSender } from '@/lib/mailFilters/senderLists';
 import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
 import { MailMessage } from '@/types';
 
@@ -14,7 +14,7 @@ export function handleAdvancedMailAction(
 ): boolean {
   const mailStore = useMailStore.getState();
   const toastStore = useToastStore.getState();
-  const { setSearchQuery } = mailStore;
+  const { runSearch } = mailStore;
 
   switch (detail.action) {
     case 'report-junk':
@@ -22,7 +22,7 @@ export function handleAdvancedMailAction(
       if (!hasTarget) return true;
       const junk = requireSpecialFolder('Junk', 'Junk');
       if (!junk) return true;
-      void moveWithUndo(resolveTargets(detail, activeEmail?.id ?? null), {
+      void moveWithUndo(resolveTargets(detail, activeEmail), {
         folderId: junk.id,
         folderName: junk.displayName,
         verb: 'Move',
@@ -43,6 +43,17 @@ export function handleAdvancedMailAction(
       return true;
     }
 
+    case 'block-domain': {
+      const sender = detail.senderAddress || activeEmail?.fromAddress || '';
+      const result = blockDomain(sender, detail.targetEmail ?? activeEmail);
+      toastStore.addToast(
+        result
+          ? { title: 'Domain blocked', description: result, type: 'warning' }
+          : { title: 'Cannot block domain', description: 'This message has no valid sender address.', type: 'error' }
+      );
+      return true;
+    }
+
     case 'allow-sender': {
       const sender = detail.senderAddress || activeEmail?.fromAddress;
       const result = allowSender(sender, detail.targetEmail ?? activeEmail);
@@ -59,9 +70,9 @@ export function handleAdvancedMailAction(
       return true;
 
     case 'find-conversation': {
-      if (activeEmail) {
-        const cleanSubject = activeEmail.subject.replace(/^(re|fwd|fw):\s*/i, '').trim();
-        setSearchQuery(cleanSubject);
+      const cleanSubject = activeEmail?.subject.replace(/^\s*((re|fwd|fw)\s*:\s*)+/i, '').trim();
+      if (cleanSubject) {
+        runSearch(`subject:"${cleanSubject.replace(/"/g, ' ').trim()}"`);
         toastStore.addToast({ title: 'Filtering Conversation', description: `Showing messages related to: ${cleanSubject}`, type: 'info' });
       }
       return true;
@@ -70,7 +81,7 @@ export function handleAdvancedMailAction(
     case 'find-from-sender': {
       const sender = detail.senderAddress || activeEmail?.fromAddress;
       if (sender) {
-        setSearchQuery(`from:${sender}`);
+        runSearch(`from:${sender}`);
         toastStore.addToast({ title: 'Filtering Sender', description: `Showing messages from: ${sender}`, type: 'info' });
       }
       return true;

@@ -56,12 +56,12 @@ export function useMailClientHashSync(parsedUserIndex: number, folders: MailFold
     setSelectedFolder(folder.id);
 
     if (mailId) {
-      const exists = useMailStore.getState().localEmails.some((e) => e.id === mailId);
+      const exists = useMailStore.getState().localEmails.some((e) => e.id === mailId && e.folderId === folder.id);
       if (exists) {
-        setSelectedMail(mailId);
+        setSelectedMail(mailId, folder.id);
         saveOpenMailSession(parsedUserIndex, folder.id, slug, mailId);
       } else {
-        const fetched = await emailsApi.getEmailById(mailId);
+        const fetched = await emailsApi.getEmailById(mailId, folder.id);
         if (fetched) {
           addOrSelectEmail(fetched);
           saveOpenMailSession(parsedUserIndex, folder.id, slug, mailId);

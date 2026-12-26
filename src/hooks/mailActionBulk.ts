@@ -1,5 +1,6 @@
 import { useAlertStore, useMailStore, useToastStore } from '@/stores';
 import { getRegisteredFolder } from '@/lib/folders';
+import { findRow, refsForIds, rowsForRefs, type MessageRef } from '@/lib/mailRows';
 import type { MailActionEventDetail } from '@/lib/events/mailActionEvents';
 import type { MailMessageMetadata } from '@/types';
 import { getSpecialFolder } from './mailActionFolders';
@@ -9,28 +10,30 @@ import { offerUndo } from './mailActionUndo';
 export const BULK_CONFIRM_THRESHOLD = 20;
 
 export interface ActionTargets {
-  ids: string[];
-  /** True when the ids are the list selection (bulk store actions apply). */
+  refs: MessageRef[];
+  rows: MailMessageMetadata[];
   fromSelection: boolean;
-  /** The explicit target row, for messages not in the loaded list (e.g. search results). */
-  known?: MailMessageMetadata;
 }
 
-/** Which messages an action applies to: explicit target, then selection, then the open message. */
-export function resolveTargets(detail: MailActionEventDetail, activeEmailId: string | null): ActionTargets {
-  const { selectedIds } = useMailStore.getState();
+export function targetsFromRows(rows: MailMessageMetadata[], fromSelection = false): ActionTargets {
+  return { refs: rows.map(({ id, folderId }) => ({ id, folderId })), rows, fromSelection };
+}
+
+export function resolveTargets(detail: MailActionEventDetail, active: MailMessageMetadata | null): ActionTargets {
+  const store = useMailStore.getState();
+  if (detail.targetEmails?.length) return targetsFromRows(detail.targetEmails);
   if (detail.targetEmailId) {
-    const known = detail.targetEmail?.id === detail.targetEmailId ? (detail.targetEmail as MailMessageMetadata) : undefined;
-    return { ids: [detail.targetEmailId], fromSelection: false, known };
+    const known = detail.targetEmail?.id === detail.targetEmailId ? detail.targetEmail : undefined;
+    const folderId = known?.folderId ?? detail.targetFolderId;
+    const row = findRow(store, detail.targetEmailId, folderId) ?? known;
+    if (row) return targetsFromRows([row]);
+    return { refs: [{ id: detail.targetEmailId, folderId: folderId ?? store.selectedFolderId }], rows: [], fromSelection: false };
   }
-  if (selectedIds.length > 0) return { ids: [...selectedIds], fromSelection: true };
-  return { ids: activeEmailId ? [activeEmailId] : [], fromSelection: false };
-}
-
-function rowsFor({ ids, known }: ActionTargets): MailMessageMetadata[] {
-  const wanted = new Set(ids);
-  const rows = useMailStore.getState().localEmails.filter((m) => wanted.has(m.id));
-  return rows.length === 0 && known ? [known] : rows;
+  if (store.selectedIds.length > 0) {
+    const refs = refsForIds(store, store.selectedIds, store.selectedFolderId);
+    return { refs, rows: rowsForRefs(store, refs), fromSelection: true };
+  }
+  return targetsFromRows(active ? [active] : []);
 }
 
 const plural = (n: number, word = 'message') => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -60,19 +63,20 @@ export interface MoveOptions {
 
 /** Moves messages (with confirm for big batches) and offers a server-side Undo. */
 export async function moveWithUndo(targets: ActionTargets, options: MoveOptions): Promise<void> {
-  const { ids, fromSelection } = targets;
-  if (ids.length === 0) return;
-  if (!(await confirmBulk(ids.length, options.verb, options.folderName))) return;
-
-  const rows = rowsFor(targets);
-  const store = useMailStore.getState();
-  if (fromSelection) {
-    store.selectAllIds(ids);
-    store.bulkMoveToFolder(options.folderId);
-  } else {
-    ids.forEach((id) => store.moveEmailToFolder(id, options.folderId));
+  const refs = targets.refs.filter((ref) => ref.folderId !== options.folderId);
+  if (refs.length === 0) {
+    if (targets.refs.length > 0) {
+      useToastStore.getState().addToast({ title: 'Nothing to move', description: `Already in ${options.folderName}.`, type: 'info' });
+    }
+    return;
   }
-  const description = ids.length === 1 ? `Moved to ${options.folderName}` : `${plural(ids.length)} moved to ${options.folderName}`;
+  if (!(await confirmBulk(refs.length, options.verb, options.folderName))) return;
+
+  const store = useMailStore.getState();
+  const rows = targets.rows.filter((row) => row.folderId !== options.folderId);
+  store.bulkMoveToFolder(options.folderId, refs);
+  if (targets.fromSelection) store.clearSelectedIds();
+  const description = refs.length === 1 ? `Moved to ${options.folderName}` : `${plural(refs.length)} moved to ${options.folderName}`;
   offerUndo({ rows, target: options.folderId }, options.toastTitle, description, options.toastType);
 }
 
@@ -92,27 +96,23 @@ function confirmPermanent(count: number): Promise<boolean> {
  * (inside Trash, no Trash folder, or `permanent`, e.g. Shift+Delete): always confirm.
  */
 export async function deleteWithUndo(targets: ActionTargets, options: { permanent?: boolean } = {}): Promise<void> {
-  const { ids, fromSelection } = targets;
-  if (ids.length === 0) return;
-  const rows = rowsFor(targets);
+  const { refs, rows, fromSelection } = targets;
+  if (refs.length === 0) return;
   const trash = getSpecialFolder('Trash');
   const intoTrash =
     !options.permanent && Boolean(trash) && rows.length > 0 && rows.every((m) => m.folderId !== trash?.id);
   const ok = intoTrash
-    ? await confirmBulk(ids.length, 'Delete', trash?.displayName)
-    : await confirmPermanent(ids.length);
+    ? await confirmBulk(refs.length, 'Delete', trash?.displayName)
+    : await confirmPermanent(refs.length);
   if (!ok) return;
 
   const deleteOptions = { permanent: Boolean(options.permanent) };
   const store = useMailStore.getState();
-  if (fromSelection) {
-    store.selectAllIds(ids);
-    store.bulkDelete(deleteOptions);
-  } else {
-    ids.forEach((id) => store.deleteEmail(id, undefined, deleteOptions));
-  }
+  if (refs.length === 1) store.deleteEmail(refs[0].id, refs[0].folderId, deleteOptions);
+  else store.bulkDelete(deleteOptions, refs);
+  if (fromSelection) store.clearSelectedIds();
 
-  const description = ids.length === 1 ? 'Conversation deleted' : `${plural(ids.length, 'conversation')} deleted`;
+  const description = refs.length === 1 ? 'Message deleted' : `${plural(refs.length)} deleted`;
   if (intoTrash && trash) {
     offerUndo({ rows, target: trash.id }, 'Deleted', description, 'info');
   } else {
