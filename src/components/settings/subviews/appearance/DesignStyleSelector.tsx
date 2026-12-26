@@ -1,11 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, RotateCcw, Sparkles } from 'lucide-react';
 import {
   DESIGN_STYLE_PRESETS,
   DesignStyle,
   DesignStylePreset,
+  normalizeFontChoice,
 } from '@/lib/themes';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
@@ -130,7 +131,19 @@ export function DesignStyleSelector() {
   const designStyle = useGeneralSettingsStore((s) => s.designStyle || 'default');
   const matchStylePalette = useGeneralSettingsStore((s) => s.matchStylePalette ?? true);
   const updateSettings = useGeneralSettingsStore((s) => s.updateSettings);
+  const overrideCount = useGeneralSettingsStore(
+    (s) =>
+      [
+        normalizeFontChoice(s.fontFamily) !== 'auto',
+        s.cornerStyle && s.cornerStyle !== 'auto',
+        s.selectionStyle && s.selectionStyle !== 'auto',
+        s.listLayout && s.listLayout !== 'auto',
+      ].filter(Boolean).length
+  );
   const { isDark } = useResolvedTheme();
+
+  const resetOverrides = () =>
+    updateSettings({ fontFamily: 'auto', cornerStyle: 'auto', selectionStyle: 'auto', listLayout: 'auto' });
 
   const handleSelectStyle = (style: DesignStylePreset) => {
     if (!matchStylePalette) {
@@ -169,6 +182,23 @@ export function DesignStyleSelector() {
           <span>Match colors & finish</span>
         </label>
       </div>
+
+      {overrideCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md bg-[#0078d4]/10 text-[11px] text-neutral-700 dark:text-neutral-300">
+          <span>
+            {overrideCount} {overrideCount === 1 ? 'customization overrides' : 'customizations override'} this style (typeface,
+            corners, selection or list rows).
+          </span>
+          <button
+            type="button"
+            onClick={resetOverrides}
+            className="flex items-center gap-1 font-semibold text-[#0078d4] hover:underline cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Reset to style defaults
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {DESIGN_STYLE_PRESETS.map((style) => {

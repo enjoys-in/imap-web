@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Download, Upload, RotateCcw, BookmarkPlus, Trash2 } from 'lucide-react';
+import { Download, Upload, RotateCcw, BookmarkPlus, Trash2, Code2 } from 'lucide-react';
 import { useGeneralSettingsStore, SavedThemePreset } from '@/stores/useGeneralSettingsStore';
 import { useUiStore } from '@/stores/useUiStore';
 import { useToastStore } from '@/stores/useToastStore';
@@ -9,11 +9,13 @@ import {
   ExportedThemeConfig,
   downloadThemeJson,
   validateImportedTheme,
+  normalizeFontChoice,
 } from '@/lib/themes';
 
 export function ThemeImportExportCard() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [presetName, setPresetName] = useState('');
+  const [pendingCss, setPendingCss] = useState<{ css: string; source: string } | null>(null);
   const settings = useGeneralSettingsStore();
   const mode = useUiStore((s) => s.theme);
   const setMode = useUiStore((s) => s.setTheme);
@@ -31,6 +33,12 @@ export function ThemeImportExportCard() {
     density: settings.density,
     fontSize: settings.fontSize,
     fontFamily: settings.fontFamily,
+    customFontFamily: settings.customFontFamily,
+    lineHeight: settings.lineHeight,
+    cornerStyle: settings.cornerStyle,
+    selectionStyle: settings.selectionStyle,
+    listLayout: settings.listLayout,
+    customCss: settings.customCss || undefined,
     sidebarMode: settings.sidebarMode,
     folderBadgeStyle: settings.folderBadgeStyle,
     previewLines: settings.previewLines,
@@ -60,10 +68,18 @@ export function ThemeImportExportCard() {
         addToast({ title: 'Invalid theme file', description: 'No valid theme properties found.', type: 'error' });
         return;
       }
-      const { mode: importedMode, ...rest } = valid;
+      // Custom CSS from a file can load remote URLs, so it needs an explicit OK.
+      const { mode: importedMode, customCss, ...rest } = valid;
       if (importedMode) setMode(importedMode);
       settings.updateSettings(rest);
-      addToast({ title: 'Theme imported', description: `Applied settings from ${file.name}.`, type: 'success' });
+      setPendingCss(customCss ? { css: customCss, source: file.name } : null);
+      addToast({
+        title: 'Theme imported',
+        description: customCss
+          ? `Applied settings from ${file.name}. Review its custom CSS below.`
+          : `Applied settings from ${file.name}.`,
+        type: 'success',
+      });
     } catch {
       addToast({ title: 'Import failed', description: 'Could not parse JSON theme file.', type: 'error' });
     }
@@ -90,6 +106,7 @@ export function ThemeImportExportCard() {
     delete rest.mode;
     delete rest.schemaVersion;
     delete rest.name;
+    if (rest.fontFamily) rest.fontFamily = normalizeFontChoice(rest.fontFamily);
     if (pMode) setMode(pMode);
     settings.updateSettings(rest);
     addToast({ title: 'Preset applied', description: `Switched to "${preset.name}".`, type: 'info' });
@@ -151,6 +168,41 @@ export function ThemeImportExportCard() {
           </button>
         </div>
       </div>
+
+      {pendingCss && (
+        <div className="p-3 rounded-md border border-amber-300 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/30 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+            <Code2 className="w-3.5 h-3.5" />
+            <span>{pendingCss.source} includes custom CSS ({pendingCss.css.length.toLocaleString()} characters)</span>
+          </div>
+          <p className="text-[11px] text-amber-800 dark:text-amber-300/90">
+            Custom CSS can restyle anything and load images or fonts from other sites. Apply it only if you trust where this file came from.
+          </p>
+          <pre className="max-h-32 overflow-auto text-[10px] font-mono p-2 rounded bg-white/70 dark:bg-black/30 text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap">
+            {pendingCss.css.slice(0, 2000)}
+            {pendingCss.css.length > 2000 ? '\n…' : ''}
+          </pre>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                settings.updateSettings({ customCss: pendingCss.css });
+                setPendingCss(null);
+              }}
+              className="h-7 px-3 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-white text-xs font-semibold cursor-pointer"
+            >
+              Apply custom CSS
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingCss(null)}
+              className="h-7 px-3 rounded-md border border-neutral-300 dark:border-neutral-700 text-xs font-medium cursor-pointer"
+            >
+              Skip
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Save Current Combo */}
       <div className="flex items-center gap-2">

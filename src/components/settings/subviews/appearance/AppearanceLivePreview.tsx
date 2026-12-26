@@ -4,7 +4,7 @@ import React from 'react';
 import { Eye, Star, Paperclip, Send } from 'lucide-react';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
-import { getDesignStylePreset } from '@/lib/themes';
+import { CORNER_PRESETS, getDesignStylePreset, normalizeFontChoice, resolveEffectiveFont } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 const HEADER_THEME_GRADIENTS: Record<HeaderTheme, string> = {
@@ -21,7 +21,9 @@ export function AppearanceLivePreview() {
   const showAvatars = useGeneralSettingsStore((s) => s.showAvatars ?? true);
   const headerTheme = useGeneralSettingsStore((s) => s.headerTheme || 'classic');
   const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
-  const fontFamily = useGeneralSettingsStore((s) => s.fontFamily || 'system');
+  const fontFamily = useGeneralSettingsStore((s) => normalizeFontChoice(s.fontFamily));
+  const customFontFamily = useGeneralSettingsStore((s) => s.customFontFamily || '');
+  const cornerStyle = useGeneralSettingsStore((s) => s.cornerStyle || 'auto');
   const senderProminence = useGeneralSettingsStore((s) => s.senderProminence || 'senderFirst');
   const dateDisplayFormat = useGeneralSettingsStore((s) => s.dateDisplayFormat || 'relative');
   const unreadIndicatorStyle = useGeneralSettingsStore((s) => s.unreadIndicatorStyle || 'dot');
@@ -33,8 +35,9 @@ export function AppearanceLivePreview() {
   const isMinimalHeader = designStyle === 'apple' || designStyle === 'google' || designStyle === 'proton';
   const headerGradient = HEADER_THEME_GRADIENTS[headerTheme] || HEADER_THEME_GRADIENTS.classic;
 
-  const fontClass =
-    fontFamily === 'serif' ? 'font-serif' : fontFamily === 'mono' ? 'font-mono' : 'font-sans';
+  const previewFont = resolveEffectiveFont(fontFamily, customFontFamily, designStyle);
+  const cardRadius =
+    cornerStyle === 'auto' ? stylePreset.preview.cardRadius : CORNER_PRESETS[cornerStyle]['--r-row'];
   const textScaleClass =
     fontSize === 'small' ? 'text-[11px]' : fontSize === 'large' ? 'text-sm' : 'text-xs';
 
@@ -101,11 +104,12 @@ export function AppearanceLivePreview() {
 
         {/* Message Item Preview */}
         <div
-          className={cn('border shadow-xs transition-all relative overflow-hidden', fontClass, isCompact ? 'p-2' : 'p-3')}
+          className={cn('border shadow-xs transition-all relative overflow-hidden', isCompact ? 'p-2' : 'p-3')}
           style={{
+            fontFamily: previewFont,
             backgroundColor: preset.bgBase,
             borderColor: designStyle === 'proton' ? accentColor : preset.border,
-            borderRadius: stylePreset.preview.cardRadius,
+            borderRadius: cardRadius,
             borderLeftWidth: unreadIndicatorStyle === 'border' || designStyle === 'outlook' ? '3px' : '1px',
             borderLeftColor: unreadIndicatorStyle === 'border' || designStyle === 'outlook' ? accentColor : preset.border,
           }}

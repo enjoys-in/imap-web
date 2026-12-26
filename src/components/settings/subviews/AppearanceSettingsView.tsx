@@ -16,6 +16,8 @@ import { SidebarAppearanceSection } from './appearance/SidebarAppearanceSection'
 import { EmailReaderAppearanceSection } from './appearance/EmailReaderAppearanceSection';
 import { ReadingPaneQuickSelector } from './appearance/ReadingPaneQuickSelector';
 import { ThemeImportExportCard } from './appearance/ThemeImportExportCard';
+import { ShapeLayoutSelector } from './appearance/ShapeLayoutSelector';
+import { CustomCssCard } from './appearance/CustomCssCard';
 
 const CARD_CLASS =
   'p-4 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-[#1a1a1a]/80 transition-all';
@@ -28,7 +30,7 @@ export function AppearanceSettingsView() {
           Appearance & Themes
         </h2>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-          Switch Look/Style (Default, Windows, Apple, Google, Outlook, Proton), color themes, accents, surface finishes, typography, and layout styling across AirSend.
+          Pick a Look/Style (Default, Windows, Apple, Google, Outlook, Proton) with light and dark themes, then fine-tune typeface, corners, selection, list layout and colors — or add your own CSS.
         </p>
       </div>
 
@@ -75,6 +77,11 @@ export function AppearanceSettingsView() {
         <TypographySelector />
       </div>
 
+      {/* 8b. Corners, Selection & List Rows */}
+      <div data-ui="appearance-card" className={CARD_CLASS}>
+        <ShapeLayoutSelector />
+      </div>
+
       {/* 9. Message List Snippets & Avatars */}
       <div data-ui="appearance-card" className={CARD_CLASS}>
         <MessageListAppearanceSection />
@@ -100,7 +107,12 @@ export function AppearanceSettingsView() {
         <ReadingPaneQuickSelector />
       </div>
 
-      {/* 14. Import / Export / Save / Reset */}
+      {/* 14. Custom CSS */}
+      <div data-ui="appearance-card" className={CARD_CLASS}>
+        <CustomCssCard />
+      </div>
+
+      {/* 15. Import / Export / Save / Reset */}
       <div data-ui="appearance-card" className={CARD_CLASS}>
         <ThemeImportExportCard />
       </div>
