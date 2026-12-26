@@ -7,12 +7,14 @@ import { AccountFormData, TransportSecurity } from '@/types';
 interface ImapServerFieldsProps {
   form: AccountFormData;
   onChange: (updates: Partial<AccountFormData>) => void;
+  /** Show the server and username read-only (an existing account can only change its password). */
+  lockServer?: boolean;
 }
 
-export function ImapServerFields({ form, onChange }: ImapServerFieldsProps) {
+export function ImapServerFields({ form, onChange, lockServer = false }: ImapServerFieldsProps) {
   const [showPass, setShowPass] = useState(false);
   const inputClass =
-    'w-full h-8 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#252525] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-xs focus:outline-none focus:border-[#0078d4] transition-colors';
+    'w-full h-8 px-2.5 rounded border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#252525] text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-xs focus:outline-none focus:border-[#0078d4] transition-colors disabled:opacity-60 disabled:cursor-not-allowed';
 
   return (
     <div className="space-y-2.5 pt-3 border-t border-neutral-200 dark:border-neutral-800">
@@ -29,6 +31,7 @@ export function ImapServerFields({ form, onChange }: ImapServerFieldsProps) {
             required
             value={form.imapHost}
             onChange={(e) => onChange({ imapHost: e.target.value })}
+            disabled={lockServer}
             placeholder="imap.domain.com"
             className={inputClass}
           />
@@ -39,6 +42,7 @@ export function ImapServerFields({ form, onChange }: ImapServerFieldsProps) {
             type="number"
             value={form.imapPort}
             onChange={(e) => onChange({ imapPort: Number(e.target.value) })}
+            disabled={lockServer}
             className={inputClass}
           />
         </div>
@@ -50,6 +54,7 @@ export function ImapServerFields({ form, onChange }: ImapServerFieldsProps) {
           <select
             value={form.imapSecurity}
             onChange={(e) => onChange({ imapSecurity: e.target.value as TransportSecurity })}
+            disabled={lockServer}
             className={inputClass}
           >
             <option value="SslOnConnect">SSL/TLS (Port 993)</option>
@@ -63,6 +68,7 @@ export function ImapServerFields({ form, onChange }: ImapServerFieldsProps) {
             type="text"
             value={form.imapUsername}
             onChange={(e) => onChange({ imapUsername: e.target.value })}
+            disabled={lockServer}
             placeholder="Username / Email"
             className={inputClass}
           />

@@ -110,11 +110,16 @@ export function createTaskFromEmail(email: MailMessageMetadata | null): void {
   toast({ title: 'Task created', description: `“${title}” is due ${tomorrow.toLocaleDateString()}.`, type: 'success' });
 }
 
-/** Downloads the message as .eml, fetching its body first when needed. */
+/** Downloads the message as .eml: the original source, attachments included. */
 export async function exportMessageAsEml(email: MailMessageMetadata): Promise<void> {
   try {
-    await downloadMessageAsEml(email);
-    toast({ title: 'Saved as EML', description: `“${email.subject || '(No subject)'}” downloaded.`, type: 'success' });
+    const { incomplete } = await downloadMessageAsEml(email);
+    const subject = `“${email.subject || '(No subject)'}”`;
+    toast(
+      incomplete
+        ? { title: 'Saved as EML, incomplete', description: `${subject} downloaded without some of its content or attachments.`, type: 'warning' }
+        : { title: 'Saved as EML', description: `${subject} downloaded.`, type: 'success' }
+    );
   } catch (err) {
     toast({ title: 'Export failed', description: err instanceof Error ? err.message : 'Could not load the message body.', type: 'error' });
   }

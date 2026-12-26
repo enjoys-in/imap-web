@@ -20,8 +20,8 @@ const IDLE: ProvisioningState = { isRunning: false, progress: 0, message: null, 
 
 /**
  * Connects an account through imap-api's setup stream: verifies IMAP and SMTP,
- * stores the credentials and issues a session for that mailbox. The same call
- * updates the server settings of an account that already exists.
+ * stores the credentials and issues a session for that mailbox. Settings of an
+ * existing account are changed with PATCH /accounts/:id (useAccountServer).
  */
 export function useAccountProvisioning() {
   const queryClient = useQueryClient();

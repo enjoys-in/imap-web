@@ -16,7 +16,7 @@ import { CreateScheduleModal } from '@/components/calendar/CreateScheduleModal';
 import { useToastStore } from '@/stores/useToastStore';
 import { useRightAppsStore } from '@/stores/useRightAppsStore';
 import { useContactsStore } from '@/stores/useContactsStore';
-import { downloadMessageAsEml } from '@/lib/emlExport';
+import { exportMessageAsEml } from '@/hooks/mailActionMessageTools';
 import { useSession } from '@/components/providers/SessionProvider';
 import { formatRecipientsWithYou, getUserEmails } from '@/lib/recipientUtils';
 import { ReadingPaneHeaderDetails } from './ReadingPaneHeaderDetails';
@@ -86,7 +86,7 @@ export function ReadingPaneHeader({
     { id: 'remind', label: 'Remind me if no reply in 3 days', icon: Hourglass, onSelect: () => followUp.remind(3), hidden: !followUp.available || followUp.isTracked, divider: true },
     { id: 'stop-remind', label: 'Stop waiting for a reply', icon: BellOff, onSelect: followUp.stop, hidden: !followUp.isTracked, divider: true },
     { id: 'source', label: 'View headers & authentication', icon: ShieldCheck, onSelect: () => openMessageInspector(email), divider: true },
-    { id: 'eml', label: 'Download (.eml)', icon: Download, onSelect: () => void downloadMessageAsEml(bodyHtml || bodyText ? { ...email, bodyHtml, bodyText } : email) },
+    { id: 'eml', label: 'Download (.eml)', icon: Download, onSelect: () => void exportMessageAsEml(bodyHtml || bodyText ? { ...email, bodyHtml, bodyText } : email) },
     { id: 'print', label: 'Print', icon: Printer, onSelect: () => window.print() },
     { id: 'flag', label: email.isFlagged ? 'Clear flag' : 'Flag message', icon: Flag, onSelect: onToggleFlag },
     { id: 'delete', label: 'Delete', icon: Trash2, onSelect: onDelete, tone: 'danger', divider: true },

@@ -31,7 +31,7 @@ export function RawSource({ raw, subject }: RawSourceProps) {
     <section className="flex flex-col min-h-0 flex-1">
       <div className="flex items-center justify-between mb-2 gap-2">
         <p className="text-[11px] text-neutral-500">
-          Complete header block as stored on the IMAP server. The server does not expose the raw message body.
+          Complete header block as stored on the IMAP server. The Source tab has the full message, body and attachments included.
         </p>
         <div className="flex items-center gap-1 shrink-0">
           <button type="button" onClick={copy} className="h-7 px-2 rounded border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-1 text-xs cursor-pointer">

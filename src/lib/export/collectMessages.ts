@@ -1,6 +1,5 @@
 import { emailsApi } from '@/lib/api';
 import type { MailFolder, MailMessageMetadata } from '@/types';
-import type { MessageBody } from '@/lib/emlExport';
 
 const PAGE_SIZE = 100;
 
@@ -56,14 +55,4 @@ export async function mapWithConcurrency<T, R>(
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
   throwIfAborted(signal);
   return results;
-}
-
-/** Fetches a body, falling back to the preview so one failure does not sink the export. */
-export async function fetchBodySafely(message: MailMessageMetadata): Promise<{ body: MessageBody; failed: boolean }> {
-  try {
-    const body = await emailsApi.getEmailBody(message.id, message.folderId);
-    return { body: { bodyHtml: body.bodyHtml, bodyText: body.bodyText }, failed: !body.bodyHtml && !body.bodyText };
-  } catch {
-    return { body: { bodyText: message.preview }, failed: true };
-  }
 }

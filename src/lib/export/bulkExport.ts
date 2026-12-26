@@ -1,9 +1,10 @@
 import type { MailFolder, MailMessageMetadata } from '@/types';
-import { buildEmlMessage, emlFileName } from '@/lib/emlExport';
+import { emlFileName } from '@/lib/emlExport';
 import { buildZip, uniqueNames } from './zip';
 import { buildMbox } from './mbox';
 import { saveBlob, safeFileName, localDateStamp } from './download';
-import { fetchBodySafely, listFolderMessages, mapWithConcurrency } from './collectMessages';
+import { listFolderMessages, mapWithConcurrency } from './collectMessages';
+import { fetchMessageForExport } from './messageBytes';
 
 export type ExportFormat = 'mbox' | 'zip';
 export type ExportPhase = 'listing' | 'fetching' | 'packing';
@@ -21,7 +22,7 @@ export interface ExportProgress {
 export interface ExportOutcome {
   fileName: string;
   exported: number;
-  /** Messages exported with only their preview because the body fetch failed. */
+  /** Messages exported without their body (preview only) or without some attachments because a fetch failed. */
   incomplete: number;
 }
 
@@ -49,11 +50,11 @@ export async function runBulkExport(
   let incomplete = 0;
   onProgress({ phase: 'fetching', done, total: messages.length });
   const built = await mapWithConcurrency(messages, CONCURRENCY, signal, async (message) => {
-    const { body, failed } = await fetchBodySafely(message);
-    if (failed) incomplete++;
+    const { bytes, incomplete: partial } = await fetchMessageForExport(message, signal);
+    if (partial) incomplete++;
     done++;
     onProgress({ phase: 'fetching', done, total: messages.length });
-    return { message, eml: buildEmlMessage(message, body) };
+    return { message, eml: bytes };
   });
 
   onProgress({ phase: 'packing', done: messages.length, total: messages.length });

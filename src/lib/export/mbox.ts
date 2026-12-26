@@ -7,8 +7,8 @@ export interface MboxMessage {
   /** Envelope sender for the separator line. */
   sender: string;
   date: Date;
-  /** Full RFC 5322 message (CRLF or LF line endings). */
-  eml: string;
+  /** Full RFC 5322 message (CRLF or LF line endings), as text or as the raw bytes. */
+  eml: string | Uint8Array;
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -35,10 +35,30 @@ export function escapeMboxrd(eml: string): string {
     .join('\n');
 }
 
+/** Bytes as a string of U+0000..U+00FF, so line handling never alters 8-bit content. */
+function bytesToBinary(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return binary;
+}
+
+function binaryToBytes(binary: string): Uint8Array {
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i) & 0xff;
+  return bytes;
+}
+
 export function buildMbox(messages: MboxMessage[]): Blob {
-  const chunks = messages.map((message) => {
-    const body = escapeMboxrd(message.eml).replace(/\n*$/, '\n');
-    return `${separator(message)}\n${body}\n`;
+  const chunks: BlobPart[] = messages.flatMap((message): BlobPart[] => {
+    if (typeof message.eml === 'string') {
+      const body = escapeMboxrd(message.eml).replace(/\n*$/, '\n');
+      return [`${separator(message)}\n${body}\n`];
+    }
+    // Raw source: escape on the byte level and keep the bytes as they are.
+    const body = escapeMboxrd(bytesToBinary(message.eml)).replace(/\n*$/, '\n');
+    return [`${separator(message)}\n`, binaryToBytes(`${body}\n`) as BlobPart];
   });
   return new Blob(chunks, { type: 'application/mbox' });
 }
