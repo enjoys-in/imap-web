@@ -77,12 +77,12 @@ interface MailState {
   markAsRead: (id: string, isRead?: boolean) => void;
   markFolderAsRead: (folderId: string) => void;
   emptyFolder: (folderId: string) => Promise<{ success: boolean; message: string }>;
-  deleteEmail: (id: string, folderId?: string) => void;
+  deleteEmail: (id: string, folderId?: string, options?: { permanent?: boolean }) => void;
   moveEmailToFolder: (emailId: string, folderId: string) => void;
   copyEmailToFolder: (emailId: string, folderId: string) => void;
   categorizeEmail: (emailId: string, category: string | null) => void;
   snoozeEmail: (id: string, untilText: string) => void;
-  bulkDelete: () => void;
+  bulkDelete: (options?: { permanent?: boolean }) => void;
   bulkMarkAsRead: (isRead: boolean) => void;
   bulkMoveToFolder: (folderId: string) => void;
   bulkToggleFlag: (isFlagged?: boolean) => void;
@@ -386,7 +386,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     }
     return { success: result.success, message: result.message };
   },
-  deleteEmail: (id, folderId) => {
+  deleteEmail: (id, folderId, options) => {
     const email = get().localEmails.find((m) => m.id === id && (!folderId || m.folderId === folderId));
     const folder = folderId || email?.folderId || get().selectedFolderId;
     set((s) => {
@@ -417,7 +417,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     void runRemoval({
       items: [{ folderId: folder, id }],
       rows: email ? [email] : [],
-      send: (from, ids) => emailsApi.bulkDeleteEmails(ids, from),
+      send: (from, ids) => emailsApi.bulkDeleteEmails(ids, from, options),
       failureTitle: 'Could not delete',
     });
   },
@@ -504,7 +504,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     localEmails: s.localEmails.filter((m) => m.id !== id),
     selectedMailId: s.selectedMailId === id ? null : s.selectedMailId,
   })),
-  bulkDelete: () => {
+  bulkDelete: (options) => {
     const ids = get().selectedIds;
     if (ids.length === 0) return;
     const fallbackFolder = get().selectedFolderId;
@@ -522,7 +522,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     void runRemoval({
       items: ids.map((id) => ({ folderId: folderOf.get(id) || fallbackFolder, id })),
       rows: removed,
-      send: (from, group) => emailsApi.bulkDeleteEmails(group, from),
+      send: (from, group) => emailsApi.bulkDeleteEmails(group, from, options),
       failureTitle: 'Could not delete',
     });
   },

@@ -76,28 +76,48 @@ export async function moveWithUndo(targets: ActionTargets, options: MoveOptions)
   offerUndo({ rows, target: options.folderId }, options.toastTitle, description, options.toastType);
 }
 
-/** Deletes messages (with confirm for big batches); deletes into Trash can be undone. */
-export async function deleteWithUndo(targets: ActionTargets): Promise<void> {
+/** Asks before anything is deleted for good, however few messages. */
+function confirmPermanent(count: number): Promise<boolean> {
+  return useAlertStore.getState().showConfirm({
+    title: count === 1 ? 'Delete permanently?' : `Delete ${plural(count)} permanently?`,
+    description: `${count === 1 ? 'This message' : plural(count)} will be deleted for good. This cannot be undone.`,
+    type: 'warning',
+    confirmText: 'Delete permanently',
+    cancelText: 'Cancel',
+  });
+}
+
+/**
+ * Deletes messages. Into Trash: confirm for big batches, with Undo. For good
+ * (inside Trash, no Trash folder, or `permanent`, e.g. Shift+Delete): always confirm.
+ */
+export async function deleteWithUndo(targets: ActionTargets, options: { permanent?: boolean } = {}): Promise<void> {
   const { ids, fromSelection } = targets;
   if (ids.length === 0) return;
   const rows = rowsFor(targets);
   const trash = getSpecialFolder('Trash');
-  const intoTrash = Boolean(trash) && rows.length > 0 && rows.every((m) => m.folderId !== trash?.id);
-  if (!(await confirmBulk(ids.length, 'Delete', intoTrash ? trash?.displayName : undefined))) return;
+  const intoTrash =
+    !options.permanent && Boolean(trash) && rows.length > 0 && rows.every((m) => m.folderId !== trash?.id);
+  const ok = intoTrash
+    ? await confirmBulk(ids.length, 'Delete', trash?.displayName)
+    : await confirmPermanent(ids.length);
+  if (!ok) return;
 
+  const deleteOptions = { permanent: Boolean(options.permanent) };
   const store = useMailStore.getState();
   if (fromSelection) {
     store.selectAllIds(ids);
-    store.bulkDelete();
+    store.bulkDelete(deleteOptions);
   } else {
-    ids.forEach((id) => store.deleteEmail(id));
+    ids.forEach((id) => store.deleteEmail(id, undefined, deleteOptions));
   }
 
   const description = ids.length === 1 ? 'Conversation deleted' : `${plural(ids.length, 'conversation')} deleted`;
   if (intoTrash && trash) {
     offerUndo({ rows, target: trash.id }, 'Deleted', description, 'info');
   } else {
-    const permanent = rows.length > 0 && (!trash || rows.some((m) => m.folderId === trash.id));
+    const permanent =
+      options.permanent || (rows.length > 0 && (!trash || rows.some((m) => m.folderId === trash.id)));
     useToastStore.getState().addToast({ title: permanent ? 'Deleted permanently' : 'Deleted', description, type: 'info' });
   }
 }

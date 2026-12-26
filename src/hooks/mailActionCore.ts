@@ -26,6 +26,11 @@ export function handleCoreMailAction(
       void deleteWithUndo(resolveTargets(detail, activeEmail?.id ?? null));
       return true;
 
+    case 'delete-permanent':
+      if (!hasTarget) return true;
+      void deleteWithUndo(resolveTargets(detail, activeEmail?.id ?? null), { permanent: true });
+      return true;
+
     case 'archive': {
       if (!hasTarget) return true;
       const archive = requireSpecialFolder('Archive', 'Archive');

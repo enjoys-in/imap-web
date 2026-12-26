@@ -6,7 +6,6 @@ import { useMailStore } from '@/stores/useMailStore';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { emailsApi } from '@/lib/api';
 import { findRegisteredSpecialFolder } from '@/lib/folders';
-import { isServerMessageId } from '@/lib/messageKey';
 import { toOutgoingAttachments } from '@/lib/attachmentFiles';
 import { useSession } from '@/components/providers/SessionProvider';
 import { plainTextToHtml } from '@/lib/compose/composeBody';
@@ -120,11 +119,8 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
         bodyHtml: plainTextToHtml(body),
         attachments: await toOutgoingAttachments(attachments),
       });
+      // The server replaces the previous version itself (PUT /drafts/:uid).
       savedId = res?.id ?? currentDraftId;
-      const draftsFolderId = findRegisteredSpecialFolder('Drafts', accountId)?.id;
-      if (draftsFolderId && isServerMessageId(currentDraftId) && currentDraftId !== savedId) {
-        void emailsApi.deleteEmail(currentDraftId, draftsFolderId);
-      }
     } catch (err) {
       console.warn('[Draft sync error, persisted locally]', err);
     }

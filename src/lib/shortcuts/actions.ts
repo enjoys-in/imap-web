@@ -13,6 +13,7 @@ export interface ShortcutContext {
 const MAIL_ACTIONS: Partial<Record<ShortcutActionId, MailActionType>> = {
   archive: 'archive',
   delete: 'delete',
+  'delete-permanent': 'delete-permanent',
   'toggle-flag': 'toggle-flag',
   'toggle-read': 'toggle-read',
   'mark-read': 'mark-read',

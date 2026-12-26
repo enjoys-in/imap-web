@@ -4,6 +4,7 @@ import { MailMessage, MailMessageMetadata } from '@/types';
 
 export type MailActionType =
   | 'delete'
+  | 'delete-permanent'
   | 'archive'
   | 'move-to'
   | 'copy-to'

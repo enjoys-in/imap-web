@@ -22,6 +22,7 @@ export type ShortcutActionId =
   | 'go-settings'
   | 'archive'
   | 'delete'
+  | 'delete-permanent'
   | 'toggle-flag'
   | 'toggle-read'
   | 'mark-read'

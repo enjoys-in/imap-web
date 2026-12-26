@@ -1,6 +1,5 @@
 import { apiClient } from '../client';
 import { MailFolder, MailMessage, MailMessageMetadata, OutgoingAttachment, ThreadConversation } from '@/types';
-import { buildRawMessage } from '@/lib/mimeBuilder';
 import { getClientConfig } from '@/config/clientConfig';
 import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
 import { flagBody, folderQuery, mutate, toUids, transferBody, withQuery, type MutationResult } from './messageRequest';
@@ -235,25 +234,39 @@ export async function sendEmail(
   }
 }
 
+/** UID of a server draft id (`msg-123`), or undefined for a local one. */
+const serverUidOf = (id?: string): number | undefined => {
+  const uid = Number(String(id ?? '').replace(/^msg-/, ''));
+  return id?.startsWith('msg-') && Number.isInteger(uid) && uid > 0 ? uid : undefined;
+};
+
 /**
- * Save email draft to Drafts folder.
+ * Save a draft to the Drafts folder. The server composes it (HTML and
+ * attachments kept) and, when `payload.id` is a saved draft, replaces that
+ * version in place, so autosave never leaves old copies behind.
  */
 export async function saveDraft(payload: DraftPayload): Promise<{ id: string }> {
+  const body = {
+    to: payload.to,
+    cc: payload.cc,
+    bcc: payload.bcc,
+    subject: payload.subject,
+    bodyText: payload.bodyText,
+    bodyHtml: payload.bodyHtml,
+    attachments: payload.attachments,
+  };
+  const previous = serverUidOf(payload.id);
   try {
-    const raw = buildRawMessage({
-      to: payload.to,
-      cc: payload.cc,
-      bcc: payload.bcc,
-      subject: payload.subject,
-      bodyText: payload.bodyText || payload.bodyHtml || '',
-      attachments: payload.attachments,
-    });
-    const res = await apiClient.post<any>('/append-message', {
-      mailbox: findRegisteredSpecialFolder('Drafts')?.fullName ?? 'Drafts',
-      rawMessage: raw,
-      flags: ['\\Draft', '\\Seen'],
-    });
-    return { id: res?.result?.uid ? `msg-${res.result.uid}` : payload.id || `draft-${Date.now()}` };
+    const res = previous
+      ? await apiClient
+          .put<any>(`/drafts/${previous}`, body)
+          // The old version may already be gone (sent or deleted elsewhere).
+          .catch(() => apiClient.post<any>('/drafts', body))
+      : await apiClient.post<any>('/drafts', body);
+    const uid = res?.result?.uid;
+    // Without UIDPLUS the server cannot report the new UID: keep a local id so
+    // the next save creates a draft instead of replacing a removed one.
+    return { id: uid ? `msg-${uid}` : `draft-${Date.now()}` };
   } catch {
     return { id: payload.id || `draft-${Date.now()}` };
   }
@@ -283,15 +296,43 @@ export const bulkMoveEmails = (
 export const copyEmail = (messageId: string, targetFolderId: string, currentFolder = 'INBOX'): Promise<MutationResult | null> =>
   mutate(() => apiClient.patch('/copy-email', transferBody([messageId], targetFolderId, currentFolder)));
 
-export const bulkDeleteEmails = (messageIds: readonly string[], folder?: string): Promise<MutationResult | null> =>
+export interface DeleteOptions {
+  /** Delete for good instead of moving to Trash. */
+  permanent?: boolean;
+}
+
+/** Drafts are housekeeping (autosave versions, sent or discarded drafts): never fill Trash with them. */
+function isDraftsFolder(folder?: string): boolean {
+  if (!folder) return false;
+  const drafts = findRegisteredSpecialFolder('Drafts');
+  return Boolean(drafts) && (folder === drafts?.id || folder === drafts?.fullName);
+}
+
+/**
+ * Delete messages. The server moves them to Trash unless they are already in
+ * Trash, the account has no Trash folder, or `permanent` is set.
+ */
+export const bulkDeleteEmails = (
+  messageIds: readonly string[],
+  folder?: string,
+  options: DeleteOptions = {}
+): Promise<MutationResult | null> =>
   mutate(() =>
-    apiClient.delete(withQuery('/delete-email', folderQuery(folder)), {
-      body: JSON.stringify({ uids: toUids(messageIds) }),
-    })
+    apiClient.delete(
+      withQuery(
+        '/delete-email',
+        folderQuery(folder),
+        options.permanent || isDraftsFolder(folder) ? 'permanent=true' : ''
+      ),
+      { body: JSON.stringify({ uids: toUids(messageIds) }) }
+    )
   );
 
-export const deleteEmail = (messageId: string, folder?: string): Promise<MutationResult | null> =>
-  bulkDeleteEmails([messageId], folder);
+export const deleteEmail = (
+  messageId: string,
+  folder?: string,
+  options?: DeleteOptions
+): Promise<MutationResult | null> => bulkDeleteEmails([messageId], folder, options);
 
 const patchFlag = (flag: string, messageIds: readonly string[], folder?: string): Promise<MutationResult | null> =>
   mutate(() =>
