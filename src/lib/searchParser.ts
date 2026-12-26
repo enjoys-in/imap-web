@@ -3,7 +3,12 @@ import { MailMessage, MailMessageMetadata } from '@/types';
 export interface ParsedEmailFilter {
   raw: string;
   from?: string;
+  domain?: string;
   to?: string;
+  cc?: string;
+  bcc?: string;
+  since?: number;
+  before?: number;
   subject?: string;
   body?: string;
   hasAttachment?: boolean;
@@ -23,6 +28,7 @@ export interface SearchOperatorHint {
 
 export const SEARCH_OPERATOR_HINTS: SearchOperatorHint[] = [
   { label: 'From sender', prefix: 'from:', example: 'from:alex', description: 'Sender name or address' },
+  { label: 'From domain', prefix: 'domain:', example: 'domain:example.com', description: 'Everyone at a domain' },
   { label: 'To recipient', prefix: 'to:', example: 'to:sarah@example.com', description: 'Recipient address' },
   { label: 'Subject line', prefix: 'subject:', example: 'subject:"quarterly review"', description: 'Words in subject' },
   { label: 'Has file attachment', prefix: 'has:attachment', example: 'has:attachment', description: 'Emails with attached files' },
@@ -30,7 +36,13 @@ export const SEARCH_OPERATOR_HINTS: SearchOperatorHint[] = [
   { label: 'Unread emails', prefix: 'is:unread', example: 'is:unread', description: 'Only unread messages' },
   { label: 'Flagged / Starred', prefix: 'is:flagged', example: 'is:flagged', description: 'Starred or flagged messages' },
   { label: 'Message body', prefix: 'body:', example: 'body:"budget proposal"', description: 'Words in message body' },
+  { label: 'After a date', prefix: 'since:', example: 'since:2026-01-31', description: 'Received on or after a date' },
+  { label: 'Before a date', prefix: 'before:', example: 'before:2026-12-31', description: 'Received before a date' },
 ];
+
+const DAY_MS = 86_400_000;
+const UNFINISHED_OPERATOR =
+  /\b(?:from|domain|to|cc|bcc|subject|body|has|is|file|attachment|since|before|on):"?(?=\s|$)/gi;
 
 /**
  * Parses user search query string into structured operators and free-text terms.
@@ -46,7 +58,7 @@ export function parseEmailSearchQuery(queryString: string): ParsedEmailFilter {
 
   // Regex matches operator:value or operator:"quoted value"
   const operatorRegex =
-    /(?:(from|to|cc|bcc|subject|body|has|is|file|attachment):(?:"([^"]+)"|(\S+)))/gi;
+    /\b(from|domain|to|cc|bcc|subject|body|has|is|file|attachment|since|before|on):(?:"([^"]+)"|([^\s"]\S*))/gi;
 
   let match: RegExpExecArray | null;
   let remaining = query;
@@ -59,9 +71,28 @@ export function parseEmailSearchQuery(queryString: string): ParsedEmailFilter {
       case 'from':
         filter.from = val.toLowerCase();
         break;
+      case 'domain':
+        filter.domain = val.toLowerCase().replace(/^@/, '');
+        break;
       case 'to':
         filter.to = val.toLowerCase();
         break;
+      case 'cc':
+        filter.cc = val.toLowerCase();
+        break;
+      case 'bcc':
+        filter.bcc = val.toLowerCase();
+        break;
+      case 'since':
+      case 'before':
+      case 'on': {
+        const day = Date.parse(val);
+        if (Number.isNaN(day)) break;
+        if (key === 'since' || key === 'on') filter.since = day;
+        if (key === 'before') filter.before = day;
+        if (key === 'on') filter.before = day + DAY_MS;
+        break;
+      }
       case 'subject':
         filter.subject = val.toLowerCase();
         break;
@@ -96,11 +127,17 @@ export function parseEmailSearchQuery(queryString: string): ParsedEmailFilter {
 
   // Free terms after operators are extracted
   filter.freeTerms = remaining
+    .replace(UNFINISHED_OPERATOR, ' ')
     .split(/\s+/)
     .map((t) => t.trim().toLowerCase())
     .filter((t) => t.length > 0);
 
   return filter;
+}
+
+export function hasSearchCriteria(query: string): boolean {
+  const { raw, freeTerms, ...criteria } = parseEmailSearchQuery(query);
+  return raw.length > 0 && (freeTerms.length > 0 || Object.values(criteria).some((value) => value !== undefined));
 }
 
 /**
@@ -120,6 +157,16 @@ export function matchesEmailFilter(
       return false;
     }
   }
+
+  if (filter.domain) {
+    const address = (email.fromAddress || '').toLowerCase();
+    const host = address.slice(address.lastIndexOf('@') + 1);
+    if (host !== filter.domain && !host.endsWith(`.${filter.domain}`)) return false;
+  }
+  if (filter.cc && !(email.cc || '').toLowerCase().includes(filter.cc)) return false;
+  if (filter.bcc) return false;
+  if (filter.since !== undefined && new Date(email.date).getTime() < filter.since) return false;
+  if (filter.before !== undefined && new Date(email.date).getTime() >= filter.before) return false;
 
   // Operator check: to
   if (filter.to) {
@@ -158,7 +205,7 @@ export function matchesEmailFilter(
     const attachments = (email as any).attachments;
     if (Array.isArray(attachments)) {
       const matchFile = attachments.some((att: any) =>
-        (att.filename || '').toLowerCase().includes(filter.fileName!)
+        (att.fileName || '').toLowerCase().includes(filter.fileName!)
       );
       if (!matchFile) return false;
     } else if (!email.hasAttachments) {
@@ -192,7 +239,7 @@ export function matchesEmailFilter(
     // Check attachment filenames if available
     const attNames =
       'attachments' in email && Array.isArray((email as any).attachments)
-        ? (email as any).attachments.map((a: any) => (a.filename || '').toLowerCase()).join(' ')
+        ? (email as any).attachments.map((a: any) => (a.fileName || '').toLowerCase()).join(' ')
         : '';
 
     const combinedSearchable = `${subject} ${fromName} ${fromAddr} ${toStr} ${preview} ${attNames}`;

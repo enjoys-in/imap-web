@@ -33,7 +33,7 @@ export function CommandPaletteModal() {
   const fetchEmails = useMailStore((s) => s.fetchEmails);
   const localEmails = useMailStore((s) => s.localEmails);
   const setSelectedMail = useMailStore((s) => s.setSelectedMail);
-  const setSearchQuery = useMailStore((s) => s.setSearchQuery);
+  const runSearch = useMailStore((s) => s.runSearch);
   const contacts = useContactsStore((s) => s.contacts);
   const savedSearches = useInboxWorkflowStore((s) => s.savedSearches);
   const openQueues = useOutboxStore((s) => s.openModal);
@@ -132,7 +132,7 @@ export function CommandPaletteModal() {
     title: `Smart Folder: ${sf.name}`,
     subtitle: sf.query,
     icon: Bookmark,
-    action: () => { setSearchQuery(sf.query); router.push('/mail'); },
+    action: () => { runSearch(sf.query); router.push('/mail'); },
   }));
 
   const commands: CommandItem[] = [

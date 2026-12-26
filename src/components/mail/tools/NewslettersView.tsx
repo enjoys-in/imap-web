@@ -19,7 +19,7 @@ const ago = (iso: string) => formatDistanceToNow(new Date(iso), { addSuffix: tru
 export function NewslettersView() {
   const { senders, isLoading } = useNewsletterSenders();
   const setSenderCategory = useInboxWorkflowStore((s) => s.setSenderCategory);
-  const setSearchQuery = useMailStore((s) => s.setSearchQuery);
+  const runSearch = useMailStore((s) => s.runSearch);
   const close = useMailToolsStore((s) => s.close);
   const addToast = useToastStore((s) => s.addToast);
   const [busy, setBusy] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function NewslettersView() {
                 className={TOOL_BUTTON}
                 title="Show this sender's emails"
                 onClick={() => {
-                  setSearchQuery(`from:${sender.address}`);
+                  runSearch(`from:${sender.address}`);
                   close();
                 }}
               >

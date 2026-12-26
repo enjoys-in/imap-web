@@ -70,8 +70,7 @@ export function TopHeaderSearchBar() {
   };
 
   const handleInsertOperator = (prefix: string) => {
-    const nextVal = searchQuery ? `${searchQuery.trim()} ${prefix}` : prefix;
-    setSearchQuery(nextVal);
+    handleSearchChange(searchQuery.trim() ? `${searchQuery.trim()} ${prefix}` : prefix);
     searchInputRef.current?.focus();
   };
 
