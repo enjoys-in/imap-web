@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Sparkles, ChevronDown, CheckSquare, ListOrdered, Copy, Check } from 'lucide-react';
+import { Sparkles, ChevronDown, CheckSquare, ListOrdered, Copy, Check, Languages, Loader2 } from 'lucide-react';
 import { extractThreadSummary, ThreadSummaryResult } from '@/lib/threadSummary';
+import { useAiSettingsStore } from '@/stores/useAiSettingsStore';
+import { runAiCompletion } from '@/lib/aiClient';
 import { useToastStore } from '@/stores/useToastStore';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +25,32 @@ export function ReadingPaneThreadSummary({
 }: ReadingPaneThreadSummaryProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [aiResult, setAiResult] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const aiEnabled = useAiSettingsStore((s) => s.enabled && Boolean(s.apiKey.trim()));
   const addToast = useToastStore((s) => s.addToast);
+
+  const runAi = async (mode: 'summary' | 'translate') => {
+    setIsExpanded(true);
+    setAiLoading(true);
+    try {
+      const content = bodyText || bodyHtml?.replace(/<[^>]+>/g, ' ') || subject || '';
+      const sys =
+        mode === 'summary'
+          ? 'Summarize this email into 3 concise bullet points and list any action items.'
+          : 'Translate this email cleanly into clear English. Return only the translation.';
+      const text = await runAiCompletion(sys, content);
+      setAiResult(text);
+    } catch (err) {
+      addToast({
+        title: 'AI Assist Error',
+        description: err instanceof Error ? err.message : 'Request failed.',
+        type: 'error',
+      });
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const summary = useMemo<ThreadSummaryResult | null>(() => {
     return extractThreadSummary(subject, bodyText, bodyHtml);
@@ -75,6 +102,29 @@ export function ReadingPaneThreadSummary({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {aiEnabled && (
+            <>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={(e) => { e.stopPropagation(); void runAi('summary'); }}
+                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
+                title="Generate AI summary using your BYO API key"
+              >
+                {aiLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                <span className="hidden sm:inline">AI</span>
+              </button>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={(e) => { e.stopPropagation(); void runAi('translate'); }}
+                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer px-1.5 py-1 rounded disabled:opacity-50"
+                title="Translate email using your BYO API key"
+              >
+                <Languages className="w-3 h-3" />
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={(e) => {
@@ -99,6 +149,11 @@ export function ReadingPaneThreadSummary({
       {/* Collapsible Content */}
       {isExpanded && (
         <div className="px-3 pb-3 pt-1 border-t border-indigo-100/80 dark:border-indigo-900/40 space-y-3 animate-in fade-in duration-150">
+          {aiResult && (
+            <div className="p-2.5 rounded-lg bg-white/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap leading-relaxed">
+              {aiResult}
+            </div>
+          )}
           {summary.summaryPoints.length > 0 && (
             <div>
               <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-400 uppercase tracking-wider mb-1">

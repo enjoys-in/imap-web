@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { ShieldCheck, Download, Trash2, Save, Lock } from 'lucide-react';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useToastStore } from '@/stores/useToastStore';
+import { SecurityTrustCard } from './SecurityTrustCard';
+import { AiAssistSettingsCard } from './AiAssistSettingsCard';
 
 export function PrivacySettingsView() {
   const settings = useGeneralSettingsStore();
@@ -128,6 +130,10 @@ export function PrivacySettingsView() {
           </div>
         </div>
       </div>
+
+      <SecurityTrustCard />
+
+      <AiAssistSettingsCard />
     </div>
   );
 }
