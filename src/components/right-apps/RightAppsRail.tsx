@@ -23,13 +23,15 @@ export function RightAppsRail() {
   const toggleApp = useRightAppsStore((s) => s.toggleApp);
 
   return (
-    <aside className="hidden md:flex w-10 bg-neutral-100 dark:bg-surface border-l border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors z-20">
+    <aside data-ui="right-rail" className="hidden md:flex w-10 bg-neutral-100 dark:bg-surface border-l border-neutral-200 dark:border-neutral-800 flex-col items-center py-2 shrink-0 select-none transition-colors z-20">
       <div className="flex flex-col items-center gap-2 w-full">
         {APPS.map(({ id, label, icon: Icon }) => {
           const isActive = activeApp === id;
           return (
             <button
               key={id}
+              data-ui="right-rail-item"
+              data-active={isActive ? 'true' : 'false'}
               onClick={() => toggleApp(id)}
               title={label}
               className={cn(
@@ -40,7 +42,7 @@ export function RightAppsRail() {
               )}
             >
               {isActive && (
-                <span className="absolute right-0 top-1 bottom-1 w-0.5 bg-accent rounded-l" />
+                <span data-ui="active-bar" className="absolute right-0 top-1 bottom-1 w-0.5 bg-accent rounded-l" />
               )}
               <Icon className="w-4 h-4 transition-transform group-hover:scale-105" />
             </button>

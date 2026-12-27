@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { ChevronDown, ChevronRight } from '@/components/ui/icons';
+import { ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useFolders, useAccounts } from '@/hooks/useEmailsQuery';
@@ -85,27 +85,38 @@ export function FolderSidebar({
         {!isCompactRail && (
           <div>
             <button
+              type="button"
+              aria-expanded={isFavOpen}
               onClick={() => setIsFavOpen((v) => !v)}
-              className="w-full flex items-center justify-between px-2 py-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+              className="w-full flex items-center justify-between px-2 py-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-1.5">
-                {isFavOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                <ChevronRight className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out ${isFavOpen ? 'rotate-90' : ''}`} />
                 <span>Favorites</span>
               </div>
             </button>
 
-            {isFavOpen && favoriteFolders.length > 0 && (
-              <div className="space-y-0.5 mt-1 pl-2">
-                {favoriteFolders.map((folder) => (
-                  <FolderItem
-                    key={folder.id}
-                    folder={folder}
-                    isSelected={currentFolder === folder.id}
-                    onSelect={handleSelect}
-                    onContextMenu={handleContextMenu}
-                    onDropEmail={handleDropEmail}
-                  />
-                ))}
+            {favoriteFolders.length > 0 && (
+              <div
+                aria-hidden={!isFavOpen}
+                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                  isFavOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-0.5 mt-1 pl-2">
+                    {favoriteFolders.map((folder) => (
+                      <FolderItem
+                        key={folder.id}
+                        folder={folder}
+                        isSelected={currentFolder === folder.id}
+                        onSelect={handleSelect}
+                        onContextMenu={handleContextMenu}
+                        onDropEmail={handleDropEmail}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -115,19 +126,21 @@ export function FolderSidebar({
         <div>
           {!isCompactRail && (
             <button
+              type="button"
+              aria-expanded={isPrimaryOpen}
               onClick={() => setIsPrimaryOpen((v) => !v)}
-              className="w-full flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white truncate transition-colors"
+              className="w-full flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white truncate transition-colors cursor-pointer"
             >
-              {isPrimaryOpen ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
+              <ChevronRight className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out ${isPrimaryOpen ? 'rotate-90' : ''}`} />
               <span className="truncate">{primaryAccount.email}</span>
             </button>
           )}
 
-          {(isPrimaryOpen || isCompactRail) && (
+          {isCompactRail ? (
             foldersLoading && !folders ? (
-              <FolderListSkeleton compact={isCompactRail} />
+              <FolderListSkeleton compact />
             ) : (
-              <div className={isCompactRail ? 'space-y-1' : 'space-y-0.5 mt-1 pl-2'}>
+              <div className="space-y-1">
                 {foldersWithCounts.map((folder) => (
                   <FolderItem
                     key={folder.id}
@@ -140,6 +153,32 @@ export function FolderSidebar({
                 ))}
               </div>
             )
+          ) : (
+            <div
+              aria-hidden={!isPrimaryOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                isPrimaryOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+              }`}
+            >
+              <div className="overflow-hidden">
+                {foldersLoading && !folders ? (
+                  <FolderListSkeleton compact={false} />
+                ) : (
+                  <div className="space-y-0.5 mt-1 pl-2">
+                    {foldersWithCounts.map((folder) => (
+                      <FolderItem
+                        key={folder.id}
+                        folder={folder}
+                        isSelected={currentFolder === folder.id}
+                        onSelect={handleSelect}
+                        onContextMenu={handleContextMenu}
+                        onDropEmail={handleDropEmail}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
 

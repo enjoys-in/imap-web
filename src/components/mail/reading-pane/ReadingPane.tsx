@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { CornerUpLeft, ReplyAll, CornerUpRight } from '@/components/ui/icons';
 import { useMailStore, useComposeStore } from '@/stores';
 import { getRegisteredFolder } from '@/lib/folders';
 import { isDraftMessage } from '@/lib/draftUtils';
@@ -118,20 +119,20 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
 
       {isDraftMessage(email) && <ReadingPaneDraftBanner isLoading={isOpeningDraft} onEdit={handleEditDraft} />}
 
-      <ReadingPaneSecurityBanner
-        isContentAllowed={security.allowImages}
-        senderAddress={email.fromAddress}
-        trackerCount={security.trackerInfo.count}
-        trackerDomains={security.trackerInfo.domains}
-        cryptoStatus={security.cryptoStatus}
-        hasKnownKey={security.hasKnownKey}
-        onShowBlockedContent={security.showBlockedContent}
-        onAlwaysTrustSender={security.alwaysTrustSender}
-      />
+      <div key={`${email.folderId}|${email.id}`} className="animate-content flex-1 min-h-0 overflow-y-auto">
+        <ReadingPaneSecurityBanner
+          isContentAllowed={security.allowImages}
+          senderAddress={email.fromAddress}
+          trackerCount={security.trackerInfo.count}
+          trackerDomains={security.trackerInfo.domains}
+          cryptoStatus={security.cryptoStatus}
+          hasKnownKey={security.hasKnownKey}
+          onShowBlockedContent={security.showBlockedContent}
+          onAlwaysTrustSender={security.alwaysTrustSender}
+        />
 
-      <ReadingPaneAttachments attachments={email.attachments} folder={email.folderId} uid={email.uid || email.id} />
+        <ReadingPaneAttachments attachments={email.attachments} folder={email.folderId} uid={email.uid || email.id} />
 
-      <div key={`${email.folderId}|${email.id}`} className="animate-content flex-1 overflow-y-auto">
         <ReadingPaneBanners email={email} bodyHtml={bodyHtml} bodyText={bodyText} myEmails={myEmails} onReply={handleReply} />
         <ReadingPaneBody
           isLoading={message.isBodyLoading}
@@ -152,6 +153,34 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
           myEmails={myEmails}
           allowExternalImages={security.allowImages}
         />
+      </div>
+
+      {/* Sticky Bottom Reply / Reply All / Forward Action Bar */}
+      <div data-ui="reply-bar" className="shrink-0 px-4 py-2 border-t border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-canvas/95 backdrop-blur-xs flex items-center gap-2 select-none">
+        <button
+          type="button"
+          onClick={handleReply}
+          className="h-8 px-3.5 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+        >
+          <CornerUpLeft className="w-3.5 h-3.5" />
+          <span>Reply</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleReplyAll}
+          className="h-8 px-3 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated hover:bg-neutral-100 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <ReplyAll className="w-3.5 h-3.5" />
+          <span>Reply all</span>
+        </button>
+        <button
+          type="button"
+          onClick={handleForward}
+          className="h-8 px-3 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated hover:bg-neutral-100 dark:hover:bg-hover text-neutral-800 dark:text-neutral-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <CornerUpRight className="w-3.5 h-3.5" />
+          <span>Forward</span>
+        </button>
       </div>
     </div>
   );

@@ -72,7 +72,7 @@ export function MailListRows({
 
       {rows.length > 0 && (
         <div>
-          <div className="px-3 py-1.5 flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-white bg-neutral-100 dark:bg-elevated border-y border-neutral-200 dark:border-neutral-800">
+          <div data-ui="mail-section-header" className="px-3 py-1.5 flex items-center gap-1.5 text-xs font-bold text-neutral-800 dark:text-white bg-neutral-100 dark:bg-elevated border-y border-neutral-200 dark:border-neutral-800">
             <ChevronDown className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-300" />
             <span>Messages</span>
           </div>

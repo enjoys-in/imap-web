@@ -20,7 +20,7 @@ export function QuickReplyChips({ email }: QuickReplyChipsProps) {
   const openReply = useComposeStore((s) => s.openReply);
 
   return (
-    <div className="px-4 py-2 border-t border-neutral-100 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/30">
+    <div data-ui="quick-reply" className="px-4 py-2 border-t border-neutral-100 dark:border-neutral-800/80 bg-neutral-50/50 dark:bg-neutral-900/30">
       <div className="flex items-center gap-1.5 text-[0.6875rem] text-neutral-400 font-medium mb-1.5">
         <Sparkles className="w-3 h-3 text-accent-fg" />
         <span>Quick Reply:</span>

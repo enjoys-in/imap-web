@@ -84,6 +84,7 @@ export function SandboxedEmailBody({
               padding: 16px;
               word-break: break-word;
               overflow-x: auto;
+              overflow-y: hidden;
               -webkit-user-select: text !important;
               user-select: text !important;
             }
@@ -93,6 +94,7 @@ export function SandboxedEmailBody({
             }
             img { max-width: 100%; height: auto; }
             table { max-width: 100% !important; border-collapse: collapse; }
+            body > table, body > div { max-width: 100% !important; }
             pre { max-width: 100%; white-space: pre-wrap; word-break: break-word; }
             a { color: ${link} !important; text-decoration: underline; }
             blockquote { border-left: 3px solid ${quote}; margin-left: 0; padding-left: 12px; }
@@ -110,39 +112,91 @@ export function SandboxedEmailBody({
     const iframe = iframeRef.current;
     if (!iframe) return;
 
-    const handleLoad = () => {
+    let observer: ResizeObserver | null = null;
+    const imgCleanups: Array<() => void> = [];
+    const timers: number[] = [];
+
+    const updateHeight = () => {
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;
-        if (doc) {
-          const height = doc.documentElement.scrollHeight || doc.body.scrollHeight;
-          iframe.style.height = `${Math.max(height + 24, 180)}px`;
+        if (!doc) return;
+        const bodyH = doc.body?.scrollHeight || 0;
+        const docH = doc.documentElement?.scrollHeight || 0;
+        const height = Math.max(bodyH, docH);
+        if (height > 0) {
+          iframe.style.height = `${Math.max(height + 16, 120)}px`;
         }
       } catch {
-        // Fallback
+        // Fallback if sandbox restricts measurement
       }
     };
 
-    iframe.addEventListener('load', handleLoad);
-    return () => iframe.removeEventListener('load', handleLoad);
+    const attachObservers = () => {
+      updateHeight();
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow?.document;
+        if (!doc) return;
+
+        observer?.disconnect();
+        if (typeof ResizeObserver !== 'undefined' && doc.body) {
+          observer = new ResizeObserver(updateHeight);
+          observer.observe(doc.body);
+          observer.observe(doc.documentElement);
+        }
+
+        doc.querySelectorAll('img').forEach((img) => {
+          if (img.complete) return;
+          img.addEventListener('load', updateHeight);
+          img.addEventListener('error', updateHeight);
+          imgCleanups.push(() => {
+            img.removeEventListener('load', updateHeight);
+            img.removeEventListener('error', updateHeight);
+          });
+        });
+
+        // Catch late table/layout/font reflows after initial load
+        timers.push(window.setTimeout(updateHeight, 120));
+        timers.push(window.setTimeout(updateHeight, 450));
+      } catch {
+        // Ignore cross-origin restrictions
+      }
+    };
+
+    iframe.addEventListener('load', attachObservers);
+    window.addEventListener('resize', updateHeight);
+    if (iframe.contentDocument?.readyState === 'complete') {
+      attachObservers();
+    }
+
+    return () => {
+      iframe.removeEventListener('load', attachObservers);
+      window.removeEventListener('resize', updateHeight);
+      observer?.disconnect();
+      imgCleanups.forEach((fn) => fn());
+      timers.forEach((id) => window.clearTimeout(id));
+    };
   }, [srcDoc]);
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white dark:bg-canvas p-2 relative group select-text transition-colors">
+    <div data-ui="email-canvas" className="w-full min-w-0 bg-white dark:bg-canvas px-2 py-1 relative group select-text transition-colors">
       <button
+        type="button"
         onClick={() => setInvertLight((v) => !v)}
-        className="absolute top-3 right-4 z-10 px-2 py-1 text-[0.6875rem] bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300 dark:bg-elevated dark:hover:bg-hover dark:text-neutral-300 dark:border-neutral-700 rounded border shadow-xs flex items-center gap-1 transition-opacity opacity-70 hover:opacity-100 cursor-pointer select-none"
+        className="absolute top-2 right-3 z-10 px-2 py-1 text-[0.6875rem] bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300 dark:bg-elevated dark:hover:bg-hover dark:text-neutral-300 dark:border-neutral-700 rounded border shadow-xs flex items-center gap-1 transition-opacity opacity-70 hover:opacity-100 cursor-pointer select-none"
         title={isDark ? 'View on light background' : 'View on dark background'}
       >
         {isDark ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
         <span>{isDark ? 'Light' : 'Dark'}</span>
       </button>
 
+      {/* allow-same-origin WITHOUT allow-scripts keeps JS blocked while letting parent auto-size full height */}
       <iframe
         ref={iframeRef}
         title="Email content"
         srcDoc={srcDoc}
-        sandbox="allow-popups allow-popups-to-escape-sandbox"
-        className="w-full border-0 min-h-[260px] bg-white dark:bg-canvas transition-colors"
+        scrolling="no"
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        className="block w-full border-0 min-h-[120px] bg-white dark:bg-canvas transition-colors"
       />
     </div>
   );

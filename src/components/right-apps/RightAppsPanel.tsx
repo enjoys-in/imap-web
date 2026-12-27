@@ -38,6 +38,7 @@ export function RightAppsPanel() {
 
   return (
     <aside
+      data-ui="right-panel"
       aria-label="Side app panel"
       className={cn(
         'hidden md:flex h-full flex-col shrink-0 z-20 bg-white dark:bg-surface overflow-hidden',
@@ -54,7 +55,7 @@ export function RightAppsPanel() {
         )}
       >
         {/* Panel Top Header */}
-        <div className="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-neutral-50 dark:bg-surface shrink-0">
+        <div data-ui="right-panel-header" className="h-10 px-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between bg-neutral-50 dark:bg-surface shrink-0">
           <div className="flex items-center gap-2 text-xs font-bold text-neutral-900 dark:text-neutral-100">
             <Icon className="w-4 h-4 text-accent-fg" />
             <span>{appInfo?.title || 'App Panel'}</span>
