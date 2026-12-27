@@ -106,7 +106,7 @@ export function ConversationMessageStack({
           'border rounded-lg overflow-hidden shadow-2xs transition-colors',
           expanded
             ? 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-canvas'
-            : 'border-neutral-200/80 dark:border-neutral-800/80 bg-neutral-50/70 dark:bg-neutral-800/40'
+            : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-elevated'
         )}
       >
         <div

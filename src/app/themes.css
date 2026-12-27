@@ -189,13 +189,6 @@ html[data-surface="glass"] [data-ui="email-canvas"] {
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
-/* In cards layout, message cards stay solid and non-transparent over the themed list background. */
-html[data-list-layout="cards"] [data-ui="mail-row"][data-active="false"] {
-  background-color: var(--bg-base) !important;
-}
-html[data-list-layout="cards"] [data-ui="mail-row"][data-active="false"]:hover {
-  background-color: var(--bg-hover) !important;
-}
 html[data-surface="glass"] [data-ui="reading-pane"]:not(.fixed) {
   margin: 6px;
   border-radius: var(--r-card);
@@ -216,16 +209,34 @@ html[data-surface="glass"] [data-ui="reading-pane"][data-focus="true"] :is([data
   background-color: var(--bg-surface) !important;
 }
 
-/* Rows let the themed surface show through; hover and selection stay visible. */
+/* Solid mode (non-cards): rows let the themed list surface show through. */
 [data-ui="mail-row"][data-active="false"] {
   background-color: transparent !important;
 }
 [data-ui="mail-row"][data-active="false"]:hover {
   background-color: color-mix(in srgb, var(--bg-hover) 72%, transparent) !important;
 }
-html[data-surface="mica"] [data-ui="mail-row"][data-active="false"],
-html[data-surface="glass"] [data-ui="mail-row"][data-active="false"] {
-  border-bottom-color: color-mix(in srgb, var(--border-subtle) 65%, transparent);
+
+/* Cards layout (any surface) and Mica/Glass (any style/layout): content rows stay solid, non-transparent cards
+   while empty folders and space below the rows keep showing the themed background. */
+html:is([data-list-layout="cards"], [data-surface="mica"], [data-surface="glass"]) [data-ui="mail-row"][data-active="false"] {
+  background-color: var(--bg-base) !important;
+  border-bottom-color: var(--border-subtle);
+}
+html:is([data-list-layout="cards"], [data-surface="mica"], [data-surface="glass"]) [data-ui="mail-row"][data-active="false"]:hover {
+  background-color: var(--bg-hover) !important;
+}
+html:is([data-surface="mica"], [data-surface="glass"]):not([data-style="apple"]):not([data-selection="filled"]):not([data-selection="soft"]):not([data-selection="stripe"]):not([data-selection="outline"]) [data-ui="mail-row"][data-active="true"] {
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--bg-base));
+}
+html:is([data-surface="mica"], [data-surface="glass"])[data-selection="soft"] [data-ui="mail-row"][data-active="true"] {
+  background-color: color-mix(in srgb, var(--accent) 22%, var(--bg-base));
+}
+html:is([data-surface="mica"], [data-surface="glass"])[data-selection="stripe"] [data-ui="mail-row"][data-active="true"] {
+  background-color: color-mix(in srgb, var(--accent) 14%, var(--bg-base));
+}
+html:is([data-surface="mica"], [data-surface="glass"])[data-selection="outline"] [data-ui="mail-row"][data-active="true"] {
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--bg-base));
 }
 
 /* ── LOOK / STYLE PRESETS ────────────────────────────────────────────────── */
