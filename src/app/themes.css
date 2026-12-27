@@ -91,9 +91,9 @@ html[data-line-height="relaxed"] body { line-height: 1.7; }
             more transparent chrome and panels with light edge highlights.   */
 html[data-surface="mica"] {
   --surface-backdrop:
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent) 0, transparent 55%),
-    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--accent) 14%, transparent) 0, transparent 60%),
-    linear-gradient(color-mix(in srgb, var(--accent) 6%, var(--bg-base)), color-mix(in srgb, var(--accent) 6%, var(--bg-base)));
+    radial-gradient(ellipse at 10% 10%, color-mix(in srgb, var(--accent) 22%, transparent) 0, transparent 60%),
+    radial-gradient(ellipse at 90% 90%, color-mix(in srgb, var(--accent) 18%, transparent) 0, transparent 62%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--bg-base)), color-mix(in srgb, var(--accent) 6%, var(--bg-base)));
   --surface-chrome: color-mix(in srgb, var(--bg-surface) 62%, transparent);
   --surface-layer: color-mix(in srgb, var(--bg-base) 86%, transparent);
   --surface-blur: blur(20px) saturate(125%);
@@ -101,11 +101,12 @@ html[data-surface="mica"] {
 }
 html[data-surface="glass"] {
   --surface-backdrop:
-    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--accent) 38%, transparent) 0, transparent 42%),
-    radial-gradient(circle at 85% 12%, color-mix(in srgb, #c026d3 22%, transparent) 0, transparent 40%),
-    radial-gradient(circle at 70% 90%, color-mix(in srgb, #0ea5e9 26%, transparent) 0, transparent 45%),
-    linear-gradient(var(--bg-base), var(--bg-base));
-  --surface-chrome: color-mix(in srgb, var(--bg-surface) 48%, transparent);
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--accent) 34%, transparent) 0, transparent 52%),
+    radial-gradient(circle at 52% 28%, color-mix(in srgb, var(--accent) 20%, transparent) 0, transparent 55%),
+    radial-gradient(circle at 86% 14%, color-mix(in srgb, #c026d3 20%, transparent) 0, transparent 50%),
+    radial-gradient(circle at 72% 88%, color-mix(in srgb, #0ea5e9 26%, transparent) 0, transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, var(--bg-base)), color-mix(in srgb, #0ea5e9 8%, var(--bg-base)));
+  --surface-chrome: color-mix(in srgb, var(--bg-surface) 46%, transparent);
   --surface-layer: color-mix(in srgb, var(--bg-base) 70%, transparent);
   --surface-blur: blur(28px) saturate(180%);
   --surface-edge: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
@@ -175,7 +176,7 @@ html[data-surface="solid"] [data-ui="mail-section-header"] {
   border-color: var(--border-subtle);
 }
 
-/* ONLY the email body canvas keeps its own clean readable paper/dark surface. */
+/* ONLY the email body canvas keeps its own solid, non-transparent readable card. */
 [data-ui="email-canvas"] {
   background-color: var(--bg-base);
 }
@@ -185,12 +186,34 @@ html[data-surface="glass"] [data-ui="email-canvas"] {
   width: auto;
   border-radius: var(--r-card);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.08);
   overflow: hidden;
+}
+/* In cards layout, message cards stay solid and non-transparent over the themed list background. */
+html[data-list-layout="cards"] [data-ui="mail-row"][data-active="false"] {
+  background-color: var(--bg-base) !important;
+}
+html[data-list-layout="cards"] [data-ui="mail-row"][data-active="false"]:hover {
+  background-color: var(--bg-hover) !important;
 }
 html[data-surface="glass"] [data-ui="reading-pane"]:not(.fixed) {
   margin: 6px;
   border-radius: var(--r-card);
+}
+
+/* Focus/Expand mode overlays the entire viewport: always keep it fully opaque so underlying chrome never bleeds through. */
+html[data-surface="mica"] [data-ui="reading-pane"][data-focus="true"],
+html[data-surface="glass"] [data-ui="reading-pane"][data-focus="true"],
+[data-ui="reading-pane"][data-focus="true"] {
+  background-color: var(--bg-base) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+html[data-surface="mica"] [data-ui="reading-pane"][data-focus="true"] :is([data-ui="reading-pane-header"], [data-ui="reply-bar"], [data-ui="quick-reply"]),
+html[data-surface="glass"] [data-ui="reading-pane"][data-focus="true"] :is([data-ui="reading-pane-header"], [data-ui="reply-bar"], [data-ui="quick-reply"]) {
+  background-color: var(--bg-surface) !important;
 }
 
 /* Rows let the themed surface show through; hover and selection stay visible. */

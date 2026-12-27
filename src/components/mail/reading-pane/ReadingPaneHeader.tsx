@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   CornerUpLeft, ReplyAll, CornerUpRight, LayoutGrid, ChevronDown, ChevronUp, Printer, Flag, Trash2, Download,
-  CalendarPlus, FileText, Sun, CheckSquare, Maximize2, Minimize2, ZoomIn, ZoomOut, Hourglass, BellOff, ShieldCheck,
+  CalendarPlus, FileText, Sun, Moon, CheckSquare, Maximize2, Minimize2, ZoomIn, ZoomOut, Hourglass, BellOff, ShieldCheck,
 } from '@/components/ui/icons';
 import { formatFullDateTime } from '@/lib/dateUtils';
 import { openMessageInspector } from '@/stores/useMessageInspectorStore';
@@ -36,6 +36,7 @@ interface ReadingPaneHeaderProps {
   onForward: () => void;
   onDelete: () => void;
   onToggleFlag: () => void;
+  isCanvasDark?: boolean;
   onToggleCanvas?: () => void;
   zoom: number;
   onZoom: (delta: number) => void;
@@ -44,7 +45,7 @@ interface ReadingPaneHeaderProps {
 }
 
 export function ReadingPaneHeader({
-  email, bodyHtml, bodyText, onReply, onReplyAll, onForward, onDelete, onToggleFlag, onToggleCanvas,
+  email, bodyHtml, bodyText, onReply, onReplyAll, onForward, onDelete, onToggleFlag, isCanvasDark = false, onToggleCanvas,
   zoom, onZoom, focusMode, onToggleFocus,
 }: ReadingPaneHeaderProps) {
   const { account, accounts } = useSession();
@@ -134,9 +135,17 @@ export function ReadingPaneHeader({
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
             {!focusMode && (
-              <Link href={`/mail/view/${email.id}#${openInWindowSlug}`} className={ICON_BUTTON} title="Open in new window"><LayoutGrid className="w-4 h-4" /></Link>
+              <Link href={`/mail/view/${email.id}#${openInWindowSlug}`} prefetch={false} className={ICON_BUTTON} title="Open in new window"><LayoutGrid className="w-4 h-4" /></Link>
             )}
-            {onToggleCanvas && <button onClick={onToggleCanvas} className={ICON_BUTTON} title="Toggle email canvas (light / dark)"><Sun className="w-4 h-4" /></button>}
+            {onToggleCanvas && (
+              <button
+                onClick={onToggleCanvas}
+                className={ICON_BUTTON}
+                title={isCanvasDark ? 'Switch email canvas to light' : 'Switch email canvas to dark'}
+              >
+                {isCanvasDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            )}
             <ReadingPaneMoreMenu items={menuItems} />
           </div>
           <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 font-medium whitespace-nowrap">{formattedDate}</span>

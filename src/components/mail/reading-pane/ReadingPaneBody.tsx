@@ -28,10 +28,11 @@ interface ReadingPaneBodyProps {
   bodyText?: string;
   allowExternalImages: boolean;
   canvasLight: boolean;
+  onToggleCanvas?: () => void;
   zoom?: number;
 }
 
-export function ReadingPaneBody({ isLoading, hasError, onRetry, bodyHtml, bodyText, allowExternalImages, canvasLight, zoom = 1 }: ReadingPaneBodyProps) {
+export function ReadingPaneBody({ isLoading, hasError, onRetry, bodyHtml, bodyText, allowExternalImages, canvasLight, onToggleCanvas, zoom = 1 }: ReadingPaneBodyProps) {
   if (isLoading) return <ReadingPaneBodySkeleton />;
   if (hasError) {
     return (
@@ -58,6 +59,7 @@ export function ReadingPaneBody({ isLoading, hasError, onRetry, bodyHtml, bodyTe
       bodyText={bodyText || ''}
       allowExternalImages={allowExternalImages}
       canvasLight={canvasLight}
+      onToggleCanvas={onToggleCanvas}
       zoom={zoom}
     />
   );

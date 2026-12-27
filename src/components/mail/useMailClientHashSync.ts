@@ -40,10 +40,13 @@ export function useMailClientHashSync(parsedUserIndex: number, folders: MailFold
     const clean = window.location.hash.replace(/^#\/?/, '').trim();
 
     if (!clean) {
-      const slug = toFolderSlug(inbox);
-      setSelectedFolder(inbox.id);
+      // Preserve the currently selected folder instead of resetting to Inbox if a soft nav dropped the hash.
+      const currentSelectedId = useMailStore.getState().selectedFolderId;
+      const fallbackFolder = (currentSelectedId ? list.find((f) => f.id === currentSelectedId) : undefined) ?? inbox;
+      const slug = toFolderSlug(fallbackFolder);
+      setSelectedFolder(fallbackFolder.id);
       setSelectedMail(null);
-      saveOpenMailSession(parsedUserIndex, inbox.id, slug, null);
+      saveOpenMailSession(parsedUserIndex, fallbackFolder.id, slug, null);
       if (window.location.hash !== `#${slug}`) {
         window.history.replaceState(null, '', `/mail/u/${parsedUserIndex}#${slug}`);
       }

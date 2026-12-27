@@ -40,7 +40,7 @@ export function MailClientLayoutContent({
   // 1. Bottom Layout: Mail list on top (wide table), reading pane on bottom (split vertically)
   if (readingPaneLayout === 'bottom') {
     return (
-      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent">
         {/* Top: Mail list */}
         <div
           className="w-full shrink-0 overflow-hidden flex flex-col border-b border-neutral-200 dark:border-neutral-800 min-h-[160px] max-h-[460px]"
@@ -65,7 +65,7 @@ export function MailClientLayoutContent({
 
         {/* Bottom: Reading Pane */}
         {hasSelectedMail && (
-          <div className="w-full flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-white dark:bg-neutral-900">
+          <div className="w-full flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-transparent">
             <Suspense fallback={<ReadingPaneSkeleton />}>
               <ReadingPane activeMailId={activeMailId} onBack={onBackToList} />
             </Suspense>
@@ -79,7 +79,7 @@ export function MailClientLayoutContent({
   if (readingPaneLayout === 'fillScreen') {
     if (hasSelectedMail) {
       return (
-        <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
+        <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent">
           <div className="flex items-center gap-2 p-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-850">
             <button
               onClick={onBackToList}
@@ -97,7 +97,7 @@ export function MailClientLayoutContent({
     }
 
     return (
-      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent">
         <MailList
           activeFolderId={activeFolderId}
           onSelectMail={onSelectMail}
@@ -111,7 +111,7 @@ export function MailClientLayoutContent({
   // 3. Popout Only Layout: Mail list always fills screen, reading happens in popout modal
   if (readingPaneLayout === 'popoutOnly') {
     return (
-      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent">
         <MailList
           activeFolderId={activeFolderId}
           onSelectMail={onSelectMail}
@@ -128,7 +128,7 @@ export function MailClientLayoutContent({
       {/* Mail List Container with max-w-[460px] */}
       <div
         className={cn(
-          'flex flex-col border-r border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shrink-0 overflow-hidden min-w-[260px] max-w-[460px]',
+          'flex flex-col border-r border-neutral-200 dark:border-neutral-800 bg-transparent shrink-0 overflow-hidden min-w-[260px] max-w-[460px]',
           hasSelectedMail ? 'hidden md:flex' : 'flex w-full md:w-auto'
         )}
         style={{ width: mailListWidth }}
@@ -152,7 +152,7 @@ export function MailClientLayoutContent({
       {/* Reading Pane Container with min-w-0 to prevent clipping/overflowing */}
       <div
         className={cn(
-          'flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-white dark:bg-neutral-900',
+          'flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent',
           !hasSelectedMail ? 'hidden md:flex' : 'flex'
         )}
       >

@@ -24,6 +24,8 @@ import { useReadingPaneMessage } from './useReadingPaneMessage';
 import { useMessageSecurity } from './useMessageSecurity';
 import { useConversationHistory } from './useConversationHistory';
 import { useReadingViewControls } from './useReadingViewControls';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
 
 interface ReadingPaneProps {
@@ -53,6 +55,9 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
   const [hideHistory, setHideHistory] = useState(false);
   const [canvasLight, setCanvasLight] = useState(false);
   const [isOpeningDraft, setIsOpeningDraft] = useState(false);
+  const { isDark: themeIsDark } = useResolvedTheme();
+  const smartDarkInvert = useGeneralSettingsStore((s) => s.smartDarkInvert ?? true);
+  const isCanvasDark = (themeIsDark && smartDarkInvert) ? !canvasLight : canvasLight;
 
   const handleReply = useCallback(() => {
     if (email) openReply(email, false);
@@ -94,6 +99,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
   return (
     <div
       data-ui="reading-pane"
+      data-focus={view.focusMode ? 'true' : 'false'}
       className={cn(
         'flex flex-col bg-white dark:bg-canvas text-neutral-900 dark:text-neutral-100 overflow-hidden transition-colors',
         // Focus mode: fill the window, keep a readable column in the middle.
@@ -114,6 +120,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
         onForward={handleForward}
         onDelete={handleDelete}
         onToggleFlag={handleToggleFlag}
+        isCanvasDark={isCanvasDark}
         onToggleCanvas={() => setCanvasLight((v) => !v)}
       />
 
@@ -142,6 +149,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
           bodyText={bodyText}
           allowExternalImages={security.allowImages}
           canvasLight={canvasLight}
+          onToggleCanvas={() => setCanvasLight((v) => !v)}
           zoom={view.zoom}
         />
         <QuickReplyChips email={email} />

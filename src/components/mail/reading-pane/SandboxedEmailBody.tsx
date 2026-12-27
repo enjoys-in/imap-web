@@ -4,7 +4,7 @@ import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { sanitizeEmailHtml } from '@/lib/sanitizeHtml';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
-import { normalizeFontChoice, resolveEffectiveFont } from '@/lib/themes';
+import { normalizeFontChoice, resolveEffectiveFont, getThemePreset } from '@/lib/themes';
 import { Sun, Moon } from '@/components/ui/icons';
 
 interface SandboxedEmailBodyProps {
@@ -12,6 +12,7 @@ interface SandboxedEmailBodyProps {
   bodyText?: string;
   allowExternalImages?: boolean;
   canvasLight?: boolean;
+  onToggleCanvas?: () => void;
   /** Text zoom for this message, 1 = default. */
   zoom?: number;
 }
@@ -24,6 +25,7 @@ export function SandboxedEmailBody({
   bodyText,
   allowExternalImages = false,
   canvasLight = false,
+  onToggleCanvas,
   zoom = 1,
 }: SandboxedEmailBodyProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -36,11 +38,40 @@ export function SandboxedEmailBody({
   // The local toggle follows the parent's canvas setting until the user flips it here.
   const [localInvert, setLocalInvert] = useState<{ source: boolean; value: boolean }>({ source: canvasLight, value: canvasLight });
   const invertLight = localInvert.source === canvasLight ? localInvert.value : canvasLight;
-  const setInvertLight = (update: (v: boolean) => boolean) =>
-    setLocalInvert({ source: canvasLight, value: update(invertLight) });
+  const handleToggle = () => {
+    if (onToggleCanvas) {
+      onToggleCanvas();
+    } else {
+      setLocalInvert({ source: canvasLight, value: !invertLight });
+    }
+  };
 
   const effectiveDarkDefault = themeIsDark && smartDarkInvert;
   const isDark = effectiveDarkDefault ? !invertLight : invertLight;
+
+  // Always pick a real dark palette when the email canvas is dark (even if app theme is light),
+  // and a real light palette when the email canvas is light (even if app theme is dark).
+  const canvasColors = useMemo(() => {
+    if (isDark) {
+      const darkPreset = themeIsDark ? preset : getThemePreset(preset.counterpartId);
+      const safeDark = darkPreset.isDark ? darkPreset : getThemePreset('default-dark');
+      return {
+        bg: safeDark.bgBase,
+        text: safeDark.textPrimary,
+        link: safeDark.linkColor,
+        quote: safeDark.emailQuote,
+      };
+    }
+    if (!themeIsDark) {
+      return {
+        bg: preset.bgBase,
+        text: preset.textPrimary,
+        link: preset.linkColor,
+        quote: preset.emailQuote,
+      };
+    }
+    return { bg: '#ffffff', text: '#242424', link: '#0078d4', quote: '#d1d5db' };
+  }, [isDark, themeIsDark, preset]);
 
   const sanitizedContent = useMemo(() => {
     if (bodyHtml) {
@@ -53,14 +84,27 @@ export function SandboxedEmailBody({
   }, [bodyHtml, bodyText, allowExternalImages]);
 
   const srcDoc = useMemo(() => {
-    const bg = isDark ? preset.bgBase : (themeIsDark ? '#ffffff' : preset.bgBase);
-    const text = isDark ? preset.textPrimary : (themeIsDark ? '#242424' : preset.textPrimary);
-    const link = isDark ? preset.linkColor : (themeIsDark ? '#0078d4' : preset.linkColor);
-    const quote = isDark ? preset.emailQuote : (themeIsDark ? '#d1d5db' : preset.emailQuote);
+    const { bg, text, link, quote } = canvasColors;
     // The app font, without CSS variables (the iframe doesn't inherit them).
     const fontCss = resolveEffectiveFont(fontFamily, customFontFamily, designStyle).replace(/var\(--font-geist-[a-z]+\),?\s*/g, '');
     const basePx = fontSize === 'small' ? 12.5 : fontSize === 'large' ? 15.5 : 13.5;
     const fontSizePx = `${(basePx * zoom).toFixed(2)}px`;
+    const darkSurfaceOverride = isDark
+      ? `
+            table[bgcolor="#ffffff"], table[bgcolor="#fff"], table[bgcolor="white"],
+            td[bgcolor="#ffffff"], td[bgcolor="#fff"], td[bgcolor="white"],
+            th[bgcolor="#ffffff"], th[bgcolor="#fff"], th[bgcolor="white"],
+            div[style*="background-color:#fff"], div[style*="background-color: #fff"],
+            div[style*="background-color:#ffffff"], div[style*="background-color: #ffffff"],
+            table[style*="background-color:#fff"], table[style*="background-color: #fff"],
+            table[style*="background-color:#ffffff"], table[style*="background-color: #ffffff"],
+            td[style*="background-color:#fff"], td[style*="background-color: #fff"],
+            td[style*="background-color:#ffffff"], td[style*="background-color: #ffffff"],
+            body > table, body > div {
+              background-color: ${bg} !important;
+              color: ${text} !important;
+            }`
+      : '';
 
     return `
       <!DOCTYPE html>
@@ -98,7 +142,7 @@ export function SandboxedEmailBody({
             pre { max-width: 100%; white-space: pre-wrap; word-break: break-word; }
             a { color: ${link} !important; text-decoration: underline; }
             blockquote { border-left: 3px solid ${quote}; margin-left: 0; padding-left: 12px; }
-            p { margin: 0 0 12px 0; }
+            p { margin: 0 0 12px 0; }${darkSurfaceOverride}
           </style>
         </head>
         <body>
@@ -106,7 +150,7 @@ export function SandboxedEmailBody({
         </body>
       </html>
     `;
-  }, [sanitizedContent, isDark, themeIsDark, preset, accentTokens.softStrong, fontFamily, customFontFamily, designStyle, fontSize, zoom]);
+  }, [sanitizedContent, canvasColors, isDark, accentTokens.softStrong, fontFamily, customFontFamily, designStyle, fontSize, zoom]);
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -178,10 +222,14 @@ export function SandboxedEmailBody({
   }, [srcDoc]);
 
   return (
-    <div data-ui="email-canvas" className="w-full min-w-0 bg-white dark:bg-canvas px-2 py-1 relative group select-text transition-colors">
+    <div
+      data-ui="email-canvas"
+      style={{ backgroundColor: canvasColors.bg }}
+      className="w-full min-w-0 px-2 py-1 relative group select-text transition-colors"
+    >
       <button
         type="button"
-        onClick={() => setInvertLight((v) => !v)}
+        onClick={handleToggle}
         className="absolute top-2 right-3 z-10 px-2 py-1 text-[0.6875rem] bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300 dark:bg-elevated dark:hover:bg-hover dark:text-neutral-300 dark:border-neutral-700 rounded border shadow-xs flex items-center gap-1 transition-opacity opacity-70 hover:opacity-100 cursor-pointer select-none"
         title={isDark ? 'View on light background' : 'View on dark background'}
       >
@@ -195,8 +243,9 @@ export function SandboxedEmailBody({
         title="Email content"
         srcDoc={srcDoc}
         scrolling="no"
+        style={{ backgroundColor: canvasColors.bg }}
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-        className="block w-full border-0 min-h-[120px] bg-white dark:bg-canvas transition-colors"
+        className="block w-full border-0 min-h-[120px] transition-colors"
       />
     </div>
   );
