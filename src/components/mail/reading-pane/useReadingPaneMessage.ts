@@ -18,9 +18,9 @@ interface BodyState {
  * to the cache/server by id, and loads the body on demand.
  */
 export function useReadingPaneMessage(currentId: string | null | undefined) {
-  const emailInStore = useMailStore((s) => 
-    findRow(s, currentId, s.selectedMailId === currentId ? s.selectedMailFolderId : undefined)
-  );
+  // Ids are only unique within a folder, so look the message up in the one it was opened from.
+  const openedIn = useMailStore((s) => (s.selectedMailId === currentId ? s.selectedMailFolderId : null)) ?? undefined;
+  const emailInStore = useMailStore((s) => findRow(s, currentId, openedIn));
   const [fallback, setFallback] = useState<{ id: string; email: MailMessage | null } | null>(null);
   const [bodyState, setBodyState] = useState<BodyState>({ id: null, body: null, error: false });
   const [reloadToken, setReloadToken] = useState(0);
@@ -33,13 +33,13 @@ export function useReadingPaneMessage(currentId: string | null | undefined) {
     if (!currentId || emailInStore) return;
     let cancelled = false;
     emailsApi
-      .getEmailById(currentId)
+      .getEmailById(currentId, openedIn)
       .then((found) => !cancelled && setFallback({ id: currentId, email: found }))
       .catch(() => !cancelled && setFallback({ id: currentId, email: null }));
     return () => {
       cancelled = true;
     };
-  }, [currentId, emailInStore]);
+  }, [currentId, openedIn, emailInStore]);
 
   const inlineHtml = email && 'bodyHtml' in email ? email.bodyHtml : undefined;
   const inlineText = email && 'bodyText' in email ? email.bodyText : undefined;

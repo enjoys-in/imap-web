@@ -6,6 +6,7 @@ import { categoryToast } from './mailActionHelpers';
 import { getRegisteredFolder } from '@/lib/folders';
 import { clearFollowUpTask, flagDueDate, scheduleFollowUpTask } from './mailActionFollowUp';
 import { MailActionEventDetail } from '@/lib/events/mailActionEvents';
+import { isImportant } from '@/lib/important';
 import { MailMessage } from '@/types';
 
 const describeTargets = ({ refs, rows }: ActionTargets): string =>
@@ -94,7 +95,9 @@ export function handleCoreMailAction(
     case 'mark-read':
     case 'mark-unread': {
       if (!targets) return true;
-      const nextRead = detail.action === 'mark-read' ? true : detail.action === 'mark-unread' ? false : activeEmail ? !activeEmail.isRead : true;
+      // Toggling a mixed selection reads all of it first, as flagging does.
+      const nextRead =
+        detail.action === 'toggle-read' ? !targets.rows.length || targets.rows.some((row) => !row.isRead) : detail.action === 'mark-read';
       if (targets.refs.length === 1) mailStore.markAsRead(targets.refs[0].id, nextRead, targets.refs[0].folderId);
       else mailStore.bulkMarkAsRead(nextRead, targets.refs);
       toastStore.addToast({ title: nextRead ? 'Marked as read' : 'Marked as unread', description: describeTargets(targets), type: 'info' });
@@ -106,6 +109,14 @@ export function handleCoreMailAction(
       const nextFlagged = !targets.rows.length || targets.rows.some((row) => !row.isFlagged);
       mailStore.bulkToggleFlag(nextFlagged, targets.refs);
       toastStore.addToast({ title: nextFlagged ? 'Flagged' : 'Flag cleared', description: describeTargets(targets), type: 'info' });
+      return true;
+    }
+
+    case 'toggle-important': {
+      if (!targets) return true;
+      const important = !targets.rows.length || targets.rows.some((row) => !isImportant(row));
+      mailStore.markImportant(important, targets.refs);
+      toastStore.addToast({ title: important ? 'Marked as important' : 'No longer important', description: describeTargets(targets), type: 'info' });
       return true;
     }
 

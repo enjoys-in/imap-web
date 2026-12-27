@@ -1,6 +1,6 @@
 import {
   CornerUpLeft, ReplyAll, CornerUpRight, Trash2, Archive,
-  FolderInput, Copy, Layers, Mail, MailOpen, Pin, Tag, Flag, Clock,
+  Bookmark, FolderInput, Copy, Layers, Mail, MailOpen, Pin, Tag, Flag, Clock,
   Sliders, Settings, CalendarPlus, KeyRound,
 } from '@/components/ui/icons';
 import type { ContextMenuItem } from '@/components/ui/ContextMenu';
@@ -9,6 +9,7 @@ import { addInviteToCalendar, copyCodeFrom, inviteAttachment, mayHaveCode } from
 import { useQuickEventStore } from '@/stores/useQuickEventStore';
 import type { MailMessageMetadata } from '@/types';
 import { SNOOZE_PRESETS } from '@/lib/snooze';
+import { isImportant } from '@/lib/important';
 import { archiveAllFromSender } from '@/hooks/mailActionMessageTools';
 import { alwaysArchiveSender, forwardRuleFor, openRuleEditor, ruleFromMessage } from '@/lib/mailFilters/ruleSeed';
 import type { MailContextTarget, RunMailAction } from './mailContextMenuTypes';
@@ -80,6 +81,12 @@ export function buildMailContextMenuItems(target: MailContextTarget, run: RunMai
       onClick: () => run(allRead ? 'mark-unread' : 'mark-read'),
     },
     { label: allPinned ? 'Unpin' : 'Pin', icon: Pin, iconColor: 'text-accent-fg', onClick: () => run('toggle-pin') },
+    {
+      label: members.every(isImportant) ? 'Mark as not important' : 'Mark as important',
+      icon: Bookmark,
+      iconColor: 'text-amber-500',
+      onClick: () => run('toggle-important'),
+    },
     { label: 'Categorize', icon: Tag, children: buildCategoryItems(email, run) },
     { label: 'Show in tab', icon: Layers, disabled: !sender, children: buildTabItems(email) },
     {

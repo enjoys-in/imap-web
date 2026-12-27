@@ -53,6 +53,16 @@ export function useServerSortedEmails(
     if (event.path === path) refresh();
   });
 
+  // Sorted rows can be ones the store never loaded, so flag changes are applied to them here.
+  useEmailEventListener(EmailStreamEventType.MESSAGE_FLAGS, (event) => {
+    if (!enabled || event.path !== path || !event.uid || !event.flags) return;
+    const id = `msg-${event.uid}`;
+    const patch = { isRead: event.flags.includes('\\Seen'), isFlagged: event.flags.includes('\\Flagged'), flags: event.flags };
+    queryClient.setQueriesData<MailMessageMetadata[]>({ queryKey: ['emails-sorted', folderId] }, (rows) =>
+      rows?.map((row) => (row.id === id ? { ...row, ...patch } : row))
+    );
+  });
+
   // Local edits: flags change optimistically in the store, and deleted or
   // moved messages disappear from it; mirror both onto the sorted rows.
   const localEmails = useMailStore((s) => s.localEmails);

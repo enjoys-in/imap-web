@@ -10,6 +10,7 @@ import {
   CornerUpRight,
   Mail,
   Flag,
+  Bookmark,
   Undo2,
   X,
 } from '@/components/ui/icons';
@@ -20,6 +21,7 @@ interface BuildActionsParams {
   isSingle: boolean;
   canUndo: boolean;
   isFlagged?: boolean;
+  isImportant?: boolean;
 }
 
 export function buildMailCommandBarActions({
@@ -27,6 +29,7 @@ export function buildMailCommandBarActions({
   isSingle,
   canUndo,
   isFlagged,
+  isImportant,
 }: BuildActionsParams): CommandBarActionItem[] {
   return [
     {
@@ -128,6 +131,14 @@ export function buildMailCommandBarActions({
       iconColor: hasTarget && isFlagged ? 'text-amber-500 fill-amber-500' : undefined,
       enabled: hasTarget,
       title: hasTarget ? 'Toggle flag' : 'Select an email',
+    },
+    {
+      id: 'toggle-important',
+      label: 'Important',
+      icon: Bookmark,
+      iconColor: hasTarget && isImportant ? 'text-amber-500 fill-amber-500' : undefined,
+      enabled: hasTarget,
+      title: hasTarget ? 'Mark as important or not' : 'Select an email',
     },
     {
       id: 'undo',

@@ -50,7 +50,7 @@ export function PopoutReadingModal({ mailId, onClose }: PopoutReadingModalProps)
 
         {/* Popout Reading Body */}
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <ReadingPane activeMailId={mailId} onBack={onClose} />
+          <ReadingPane activeMailId={mailId} onBack={onClose} closeOnDelete />
         </div>
       </div>
     </div>

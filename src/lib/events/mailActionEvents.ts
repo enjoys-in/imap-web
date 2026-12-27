@@ -24,6 +24,7 @@ export type MailActionType =
   | 'mark-read'
   | 'mark-unread'
   | 'toggle-flag'
+  | 'toggle-important'
   | 'set-flag-due'
   | 'toggle-pin'
   | 'find-conversation'

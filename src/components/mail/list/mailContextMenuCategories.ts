@@ -3,7 +3,7 @@ import { Check } from '@/components/ui/icons';
 import { ContextMenuItem } from '@/components/ui/ContextMenu';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useMailMetaStore } from '@/stores/useMailMetaStore';
-import { categoryKeyword } from '@/lib/categories';
+import { categoryKeyword, categoryKeywordsOf } from '@/lib/categories';
 import type { RunMailAction } from './mailContextMenuTypes';
 
 type SwatchIcon = React.ComponentType<{ className?: string }>;
@@ -30,8 +30,8 @@ function swatch(color: string, applied: boolean): SwatchIcon {
 
 /** "Categorize" submenu built from the user's categories (Settings → Categories). */
 export function buildCategoryItems(email: MailMessageMetadata | MailMessage, run: RunMailAction): ContextMenuItem[] {
-  const applied = new Set(email.categoryKeywords ?? []);
   const categories = useMailMetaStore.getState().categories;
+  const applied = new Set(categoryKeywordsOf(email, categories));
   return [
     ...categories.map((category) => {
       const keyword = categoryKeyword(category);

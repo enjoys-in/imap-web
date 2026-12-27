@@ -93,6 +93,8 @@ export interface MailMessage {
   hasAttachments: boolean;
   hasCalendar: boolean;
   categoryKeywords?: string[];
+  /** Raw IMAP flags and keywords, as the server listed them. */
+  flags?: string[];
   bodyText?: string;
   bodyHtml?: string;
   isBodyDownloaded: boolean;

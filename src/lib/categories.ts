@@ -1,4 +1,5 @@
 import type { CategoryItem } from '@/stores/useMailMetaStore';
+import type { MailMessageMetadata } from '@/types';
 
 /**
  * IMAP keyword that marks a message with a category. Built from the category id,
@@ -24,4 +25,14 @@ export function resolveCategoryKeyword(value: string, categories: readonly Categ
   if (value.startsWith('$')) return value;
   const match = categories.find((c) => c.id === value || c.name.toLowerCase() === value.toLowerCase());
   return categoryKeyword(match ?? { id: value });
+}
+
+/** The category keywords on a message: applied here, or listed by the server among its flags. */
+export function categoryKeywordsOf(
+  message: Pick<MailMessageMetadata, 'categoryKeywords' | 'flags'>,
+  categories: readonly CategoryItem[]
+): string[] {
+  const known = new Set(categories.map(categoryKeyword));
+  const listed = Array.isArray(message.flags) ? message.flags.map(String).filter((flag) => known.has(flag)) : [];
+  return [...new Set([...(message.categoryKeywords ?? []), ...listed])];
 }

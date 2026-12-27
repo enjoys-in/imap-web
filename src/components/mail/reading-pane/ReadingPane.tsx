@@ -21,6 +21,7 @@ import { ReadingPaneSkeleton } from './ReadingPaneSkeleton';
 import { MultiSelectReadingPane } from './MultiSelectReadingPane';
 import { QuickReplyChips } from './QuickReplyChips';
 import { useReadingPaneMessage } from './useReadingPaneMessage';
+import { useMarkReadOnOpen } from './useMarkReadOnOpen';
 import { useMessageSecurity } from './useMessageSecurity';
 import { useConversationHistory } from './useConversationHistory';
 import { useReadingViewControls } from './useReadingViewControls';
@@ -31,9 +32,11 @@ import { cn } from '@/lib/utils';
 interface ReadingPaneProps {
   activeMailId?: string;
   onBack?: () => void;
+  /** Close instead of showing the next message after a delete (the popout shows one message). */
+  closeOnDelete?: boolean;
 }
 
-export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
+export function ReadingPane({ activeMailId, onBack, closeOnDelete = false }: ReadingPaneProps) {
   const { selectedMailId, selectedIds, selectedFolderId } = useMailStore(
     useShallow((s) => ({ selectedMailId: s.selectedMailId, selectedIds: s.selectedIds, selectedFolderId: s.selectedFolderId }))
   );
@@ -48,6 +51,7 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
   const currentId = activeMailId || selectedMailId;
   const message = useReadingPaneMessage(currentId);
   const { email, bodyHtml, bodyText } = message;
+  useMarkReadOnOpen(email, selectedIds.length <= 1);
   const security = useMessageSecurity(email?.id, email?.fromAddress, bodyHtml, bodyText);
   const { history, currentKey } = useConversationHistory(email);
   const view = useReadingViewControls(currentKey);
@@ -77,8 +81,9 @@ export function ReadingPane({ activeMailId, onBack }: ReadingPaneProps) {
   const handleDelete = useCallback(() => {
     if (!email) return;
     dispatchMailAction({ action: 'delete', targetEmailId: email.id, targetEmail: email });
-    onBack?.();
-  }, [email, onBack]);
+    // The store opens the next message, or none, as set under Settings > Reading pane.
+    if (closeOnDelete) onBack?.();
+  }, [email, onBack, closeOnDelete]);
   const handleToggleFlag = useCallback(() => {
     if (email) dispatchMailAction({ action: 'toggle-flag', targetEmailId: email.id, targetEmail: email });
   }, [email]);

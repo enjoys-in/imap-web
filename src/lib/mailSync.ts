@@ -7,6 +7,7 @@ import {
   saveFolderSyncState,
 } from '@/lib/idb/mailCacheDb';
 import { withoutHeld } from '@/lib/pendingRemovals';
+import { withPendingReads } from '@/lib/pendingReads';
 import type { MailFolder, MailMessageMetadata } from '@/types';
 
 export const PAGE_SIZE = 25;
@@ -41,7 +42,7 @@ export async function loadFolderEmails(
 
   const page = await emailsApi.getEmailsMetadata(folder, accountId, 1, PAGE_SIZE);
   const hasMore = page.length >= PAGE_SIZE;
-  const fresh = withoutHeld(page);
+  const fresh = withPendingReads(withoutHeld(page));
   await replaceFolderEmails(folder.id, fresh, {
     folderId: folder.id,
     accountId: folder.accountId,
@@ -60,7 +61,7 @@ export async function loadMoreFolderEmails(
 ): Promise<{ fresh: MailMessageMetadata[]; hasMore: boolean }> {
   const olderPage = await emailsApi.getEmailsMetadata(folder, accountId, page, PAGE_SIZE);
   const hasMore = olderPage.length >= PAGE_SIZE;
-  const fresh = withoutHeld(olderPage);
+  const fresh = withPendingReads(withoutHeld(olderPage));
   await saveCachedEmails(fresh);
 
   const state = await getFolderSyncState(folder.id);
@@ -87,7 +88,7 @@ export async function refreshFolderEmails(
 
   const storedIds = new Set(cached.map((e) => e.id));
   const overlaps = cached.length === 0 || page.some((e) => storedIds.has(e.id));
-  const fresh = withoutHeld(page);
+  const fresh = withPendingReads(withoutHeld(page));
 
   if (!state || !overlaps) {
     const hasMore = page.length >= PAGE_SIZE;

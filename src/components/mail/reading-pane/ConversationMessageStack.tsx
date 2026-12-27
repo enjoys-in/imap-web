@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatFullDateTime } from '@/lib/dateUtils';
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CornerUpLeft, CornerUpRight, MessageSquare, Reply } from '@/components/ui/icons';
-import { useComposeStore } from '@/stores';
+import { useComposeStore, useMailStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
 import { formatRecipientsWithYou } from '@/lib/recipientUtils';
+import { findRow } from '@/lib/mailRows';
 import { cn } from '@/lib/utils';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { ReadingPaneAttachments } from './ReadingPaneAttachments';
@@ -18,6 +19,9 @@ type Body = { bodyHtml?: string; bodyText?: string };
 
 /** Above this many messages the middle of the stack folds into an "N older messages" pill. */
 const FOLD_THRESHOLD = 4;
+
+/** Conversations fill in while loading; wait until what is shown has settled. */
+const READ_AFTER_MS = 300;
 
 interface ConversationMessageStackProps {
   /** In display order. */
@@ -75,6 +79,28 @@ export function ConversationMessageStack({
     });
   }, [messages, keys, isExpanded, bodies, loading]);
 
+  // Unread messages shown open here have been opened: mark each read once, so
+  // marking one unread again sticks. They stay open and unfolded.
+  const handled = useRef<Set<string>>(new Set());
+  const [readHere, setReadHere] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => {
+    const opened = messages.flatMap((message, i) =>
+      !message.isRead && isExpanded(keys[i]) && !handled.current.has(keys[i]) ? [{ message, key: keys[i] }] : []
+    );
+    if (opened.length === 0) return;
+    const timer = setTimeout(() => {
+      const store = useMailStore.getState();
+      // Messages of other folders are not in the list, so nothing else would show them as read.
+      const unlisted = opened.filter(({ message }) => !findRow(store, message.id, message.folderId));
+      opened.forEach(({ key }) => handled.current.add(key));
+      setOverrides((prev) => ({ ...Object.fromEntries(opened.map(({ key }) => [key, true])), ...prev }));
+      setUnfolded(true);
+      if (unlisted.length > 0) setReadHere((prev) => new Set([...prev, ...unlisted.map(({ key }) => key)]));
+      store.markOpened(opened.map(({ message }) => ({ id: message.id, folderId: message.folderId })));
+    }, READ_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [messages, keys, isExpanded]);
+
   if (messages.length === 0) return null;
 
   // Never fold away an unread message.
@@ -94,6 +120,7 @@ export function ConversationMessageStack({
   const renderCard = (message: AnyMessage, index: number) => {
     const key = keys[index];
     const expanded = isExpanded(key);
+    const isRead = message.isRead || readHere.has(key);
     const body = bodies[key] ?? ('bodyHtml' in message ? { bodyHtml: message.bodyHtml, bodyText: message.bodyText } : undefined);
     const sender = message.fromName || message.fromAddress;
     const date = new Date(message.date);
@@ -116,10 +143,10 @@ export function ConversationMessageStack({
           <BimiAvatar name={sender} email={message.fromAddress} explicitLogo={message.bimiLogoUrl} size="sm" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className={cn('text-xs truncate', message.isRead ? 'font-semibold text-neutral-800 dark:text-neutral-200' : 'font-bold text-neutral-900 dark:text-white')}>
+              <span className={cn('text-xs truncate', isRead ? 'font-semibold text-neutral-800 dark:text-neutral-200' : 'font-bold text-neutral-900 dark:text-white')}>
                 {sender}
               </span>
-              {!message.isRead && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
+              {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
             </div>
             {expanded ? (
               <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 truncate block">

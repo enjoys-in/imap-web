@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  CornerUpLeft, ReplyAll, CornerUpRight, LayoutGrid, ChevronDown, ChevronUp, Printer, Flag, Trash2, Download,
+  Bookmark, CornerUpLeft, ReplyAll, CornerUpRight, LayoutGrid, ChevronDown, ChevronUp, Printer, Flag, Trash2, Download,
   CalendarPlus, FileText, Sun, Moon, CheckSquare, Maximize2, Minimize2, ZoomIn, ZoomOut, Hourglass, BellOff, ShieldCheck,
 } from '@/components/ui/icons';
 import { formatFullDateTime } from '@/lib/dateUtils';
+import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { isImportant } from '@/lib/important';
 import { openMessageInspector } from '@/stores/useMessageInspectorStore';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { BimiAvatar } from '@/components/ui/BimiAvatar';
@@ -88,6 +90,12 @@ export function ReadingPaneHeader({
     { id: 'source', label: 'View headers & authentication', icon: ShieldCheck, onSelect: () => openMessageInspector(email), divider: true },
     { id: 'eml', label: 'Download (.eml)', icon: Download, onSelect: () => void exportMessageAsEml(bodyHtml || bodyText ? { ...email, bodyHtml, bodyText } : email) },
     { id: 'print', label: 'Print', icon: Printer, onSelect: () => window.print() },
+    {
+      id: 'important',
+      label: isImportant(email) ? 'Mark as not important' : 'Mark as important',
+      icon: Bookmark,
+      onSelect: () => dispatchMailAction({ action: 'toggle-important', targetEmailId: email.id, targetEmail: email }),
+    },
     { id: 'flag', label: email.isFlagged ? 'Clear flag' : 'Flag message', icon: Flag, onSelect: onToggleFlag },
     { id: 'delete', label: 'Delete', icon: Trash2, onSelect: onDelete, tone: 'danger', divider: true },
   ];

@@ -12,6 +12,7 @@ export type CommandBarActionId =
   | 'forward'
   | 'toggle-read'
   | 'toggle-flag'
+  | 'toggle-important'
   | 'undo'
   | 'deselect';
 
@@ -26,20 +27,31 @@ export interface CommandBarActionItem {
   dividerBefore?: boolean;
 }
 
+/** Button width (gap included) at the default text scale, in the widest of the app's fonts. */
 export const ACTION_WIDTHS: Record<CommandBarActionId, number> = {
-  delete: 74,
-  archive: 80,
-  move: 88,
-  'report-junk': 102,
-  snooze: 78,
-  'report-phishing': 122,
+  delete: 77,
+  archive: 83,
+  move: 106,
+  'report-junk': 108,
+  snooze: 83,
+  'report-phishing': 132,
   reply: 72,
-  'reply-all': 84,
-  forward: 82,
-  'toggle-read': 112,
-  'toggle-flag': 66,
+  'reply-all': 89,
+  forward: 87,
+  'toggle-read': 125,
+  'toggle-flag': 64,
+  'toggle-important': 95,
   undo: 70,
-  deselect: 82,
+  deselect: 91,
 };
 
 export const OVERFLOW_BUTTON_WIDTH = 40;
+
+/** Icon and padding: the part of a button the text scale leaves alone. */
+const FIXED_WIDTH = 36;
+const TEXT_SCALE = { small: 0.9, medium: 1, large: 1.1 } as const;
+
+export function actionWidth(action: CommandBarActionItem, fontSize: keyof typeof TEXT_SCALE): number {
+  const label = (ACTION_WIDTHS[action.id] || 80) - FIXED_WIDTH;
+  return FIXED_WIDTH + label * TEXT_SCALE[fontSize] + (action.dividerBefore ? 11 : 0);
+}

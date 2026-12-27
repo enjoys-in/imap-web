@@ -49,9 +49,9 @@ export function dispatchMailAction(detail: MailActionEventDetail) {
       break;
 
     case 'undo': {
-      // Moves and deletes are undone on the server too; other changes fall back to the local snapshot.
-      if (undoLastMove()) break;
+      // A read, flag, category or pin change is only on record while it is newer than the last move or delete.
       const ok = undoLastAction();
+      if (!ok && undoLastMove()) break;
       toastStore.addToast({
         title: ok ? 'Action Undone' : 'Nothing to Undo',
         description: ok ? 'Restored previous state' : 'No recent actions to revert',

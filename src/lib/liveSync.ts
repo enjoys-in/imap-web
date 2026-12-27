@@ -8,6 +8,8 @@ import type {
 import type { MailFolder } from '@/types';
 import { findRegisteredFolderByPath } from '@/lib/folders';
 import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
+import { confirmRead } from '@/lib/pendingReads';
+import { PINNED_KEYWORD } from '@/lib/pinned';
 import { invalidateQuota, setInboxQuota } from '@/lib/queryClientRef';
 import { useFolderStore } from '@/stores/useFolderStore';
 import { useMailStore } from '@/stores/useMailStore';
@@ -108,8 +110,24 @@ export function handleMessageFlags(event: MessageFlagsEventPayload): void {
   const isRead = event.flags.includes('\\Seen');
   const isFlagged = event.flags.includes('\\Flagged');
 
-  const known = localEmails.find((m) => m.folderId === folder.id && m.id === id);
-  if (known && known.isRead === isRead && known.isFlagged === isFlagged) return;
+  const isPinned = event.flags.includes(PINNED_KEYWORD);
+  const isAnswered = event.flags.includes('\\Answered');
+  confirmRead(folder.id, id, isRead);
 
-  useMailStore.getState().applyMessageFlags(folder.id, id, { isRead, isFlagged });
+  const known = localEmails.find((m) => m.folderId === folder.id && m.id === id);
+  if (
+    known &&
+    known.isRead === isRead &&
+    known.isFlagged === isFlagged &&
+    Boolean(known.isPinned) === isPinned &&
+    !known.categoryKeywords?.length &&
+    [...(known.flags ?? [])].sort().join(' ') === [...event.flags].sort().join(' ')
+  ) {
+    return;
+  }
+
+  // The event carries every keyword, so categories come from it from now on.
+  useMailStore
+    .getState()
+    .applyMessageFlags(folder.id, id, { isRead, isFlagged, isPinned, isAnswered, flags: event.flags, categoryKeywords: [] });
 }

@@ -15,6 +15,7 @@ import type { MutationResult } from '@/lib/api/handlers/messageRequest';
 import { isServerMessageId, messageKey } from '@/lib/messageKey';
 import { setInboxQuota } from '@/lib/queryClientRef';
 import { holdRemoval, settleRemoval } from '@/lib/pendingRemovals';
+import { holdRead, settleRead } from '@/lib/pendingReads';
 import { getOpenMailSession } from '@/lib/storage/mailSessionStorage';
 import { getRegisteredFolder } from '@/lib/folders';
 import { mergeSearchResults, resolveSearchFolders } from '@/lib/search/searchScope';
@@ -25,7 +26,9 @@ import { useGeneralSettingsStore } from './useGeneralSettingsStore';
 import { useFolderStore } from './useFolderStore';
 import { useToastStore } from './useToastStore';
 import { useMailMetaStore } from './useMailMetaStore';
-import { resolveCategoryKeyword } from '@/lib/categories';
+import { categoryKeywordsOf, resolveCategoryKeyword } from '@/lib/categories';
+import { PINNED_KEYWORD } from '@/lib/pinned';
+import { IMPORTANT_KEYWORD, isImportant } from '@/lib/important';
 import { broadcastCrossTab, CROSSTAB_EVENTS } from '@/lib/broadcast/crossTabChannel';
 
 export type MailFilterTab = 'all' | 'unread' | 'flagged' | 'attachments' | 'pinned';
@@ -80,6 +83,8 @@ interface MailState {
   toggleFlag: (id: string, folderId?: string) => void;
   togglePin: (id: string, folderId?: string) => void;
   markAsRead: (id: string, isRead?: boolean, folderId?: string) => void;
+  /** Marks messages the user opened as read; ones already read are left alone. */
+  markOpened: (refs: MessageRef[]) => void;
   markFolderAsRead: (folderId: string) => Promise<boolean>;
   emptyFolder: (folderId: string) => Promise<{ success: boolean; message: string }>;
   deleteEmail: (id: string, folderId?: string, options?: { permanent?: boolean }) => void;
@@ -91,6 +96,7 @@ interface MailState {
   bulkMarkAsRead: (isRead: boolean, targets?: MessageRef[]) => void;
   bulkMoveToFolder: (folderId: string, targets?: MessageRef[]) => void;
   bulkToggleFlag: (isFlagged: boolean, targets?: MessageRef[]) => void;
+  markImportant: (important: boolean, targets: MessageRef[]) => void;
   undoLastAction: () => boolean;
 }
 
@@ -119,6 +125,25 @@ function getInitialState() {
 const initialState = getInitialState();
 
 let latestFetchId = 0;
+
+/** Reverts the latest read / flag / category / pin change, here and on the server. */
+let revertLastChange: (() => void) | null = null;
+let sameAction = false;
+
+/** Changes made in one go (e.g. pinning a selection) are undone together. */
+function rememberUndo(revert: () => void): void {
+  const earlier = sameAction ? revertLastChange : null;
+  revertLastChange = earlier
+    ? () => {
+        earlier();
+        revert();
+      }
+    : revert;
+  sameAction = true;
+  queueMicrotask(() => {
+    sameAction = false;
+  });
+}
 
 let suppressPersist = false;
 function quietly(update: () => void): void {
@@ -279,9 +304,9 @@ export const useMailStore = create<MailState>((set, get) => ({
   setSelectedAccountIndex: (index) => set({ selectedAccountIndex: index }),
   setSelectedFolder: (id) => set((s) => {
     if (s.selectedFolderId === id) return s;
-    const inFolder = s.localEmails.some((e) => e.folderId === id && e.id === s.selectedMailId);
     const folderEmails = s.localEmails.filter((e) => e.folderId === id);
-    const nextMailId = inFolder ? s.selectedMailId : (folderEmails[0]?.id || null);
+    // Never open a message the user did not pick: opening marks it read.
+    const nextMailId = folderEmails.some((e) => e.id === s.selectedMailId) ? s.selectedMailId : null;
     return {
       selectedFolderId: id,
       ...accountDefaultSort(s.selectedAccountId),
@@ -302,15 +327,8 @@ export const useMailStore = create<MailState>((set, get) => ({
     ) {
       return;
     }
-    set((s) => ({
-      selectedMailId: id,
-      selectedMailFolderId: nextFolderId,
-      ...(current ? changeRows(s, refKeys([current]), (m) => ({ ...m, isRead: true })) : {}),
-    }));
-    if (id && current && !current.isRead) {
-      settleFlags(emailsApi.markAsRead(id, true, current.folderId || get().selectedFolderId));
-      useFolderStore.getState().bumpUnread(current.folderId, -1);
-    }
+    set({ selectedMailId: id, selectedMailFolderId: nextFolderId });
+    if (current) get().markOpened([current]);
   },
   setFilterTab: (filterTab) => set({ filterTab }),
   setSearchQuery: (searchQuery) => {
@@ -387,11 +405,13 @@ export const useMailStore = create<MailState>((set, get) => ({
     const row = findRow(get(), id, folderId);
     get().bulkToggleFlag(!row?.isFlagged, [targetRef(get(), id, folderId)]);
   },
-  togglePin: (id, folderId) =>
-    set((s) => ({
-      lastSnapshot: s.localEmails,
-      ...changeRows(s, refKeys([targetRef(s, id, folderId)]), (m) => ({ ...m, isPinned: !m.isPinned })),
-    })),
+  togglePin: (id, folderId) => {
+    const target = targetRef(get(), id, folderId);
+    const isPinned = !findRow(get(), id, target.folderId)?.isPinned;
+    set((s) => ({ lastSnapshot: s.localEmails }));
+    changePinState(target, isPinned);
+    rememberUndo(() => changePinState(target, !isPinned));
+  },
   markAsRead: (id, isRead, folderId) => {
     const row = findRow(get(), id, folderId);
     const target = targetRef(get(), id, folderId);
@@ -403,7 +423,13 @@ export const useMailStore = create<MailState>((set, get) => ({
       folderId: target.folderId,
     });
   },
+  markOpened: (refs) => {
+    const read = refKeys(rowsForRefs(get(), refs).filter((m) => m.isRead));
+    const unread = refs.filter((ref) => !read.has(refKey(ref)));
+    if (unread.length > 0) changeReadState(unread, true);
+  },
   markFolderAsRead: async (folderId) => {
+    revertLastChange = null;
     const changed = get().localEmails.filter((m) => m.folderId === folderId && !m.isRead);
     set((s) => ({
       lastSnapshot: s.localEmails,
@@ -419,6 +445,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     return true;
   },
   emptyFolder: async (folderId) => {
+    revertLastChange = null;
     const removed = get().localEmails.filter((m) => m.folderId === folderId);
     set((s) => ({
       lastSnapshot: s.localEmails,
@@ -444,29 +471,15 @@ export const useMailStore = create<MailState>((set, get) => ({
     return { success: result.success, message: result.message };
   },
   deleteEmail: (id, folderId, options) => {
+    revertLastChange = null;
     const { folderId: folder } = targetRef(get(), id, folderId);
     const email = findRow(get(), id, folder);
     set((s) => {
-      const lists = dropRows(s, refKeys([{ id, folderId: folder }]));
-      const isTarget = (m: MailMessageMetadata) => m.id === id && m.folderId === folder;
-      const idx = (s.serverSearchResults ?? s.localEmails).findIndex(isTarget);
-      const nextEmails = lists.serverSearchResults ?? lists.localEmails;
-      let nextSelected: string | null = s.selectedMailId;
-      if (s.selectedMailId === id) {
-        const afterAction = useGeneralSettingsStore.getState().afterMoveOrDelete;
-        if (afterAction === 'openNext') {
-          nextSelected = nextEmails[idx]?.id || nextEmails[idx - 1]?.id || null;
-        } else if (afterAction === 'openPrevious') {
-          nextSelected = nextEmails[idx - 1]?.id || nextEmails[idx]?.id || null;
-        } else {
-          nextSelected = null;
-        }
-      }
+      const targets = [{ id, folderId: folder }];
       return {
         lastSnapshot: s.localEmails,
-        ...lists,
-        selectedMailId: nextSelected,
-        selectedMailFolderId: nextSelected ? (nextEmails.find((m) => m.id === nextSelected)?.folderId ?? null) : null,
+        ...dropRows(s, refKeys(targets)),
+        ...afterTargetsLeft(s, targets, false),
       };
     });
     broadcastCrossTab(CROSSTAB_EVENTS.EMAIL_MUTATED, {
@@ -486,6 +499,7 @@ export const useMailStore = create<MailState>((set, get) => ({
   copyEmailToFolder: async (emailId, folderId, sourceFolderId) => {
     const original = findRow(get(), emailId, sourceFolderId);
     if (!original) return false;
+    revertLastChange = null;
     const copied: MailMessageMetadata = {
       ...original,
       id: `msg-copy-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -512,7 +526,7 @@ export const useMailStore = create<MailState>((set, get) => ({
     const category = requested ? resolveCategoryKeyword(requested, useMailMetaStore.getState().categories) : null;
     const target = targetRef(get(), emailId, folderId);
     const email = findRow(get(), emailId, folderId);
-    const existing = email?.categoryKeywords || [];
+    const existing = email ? categoryKeywordsOf(email, useMailMetaStore.getState().categories) : [];
     let addFlags: string[] | undefined;
     let removeFlags: string[] | undefined;
 
@@ -526,29 +540,35 @@ export const useMailStore = create<MailState>((set, get) => ({
 
     set((s) => ({
       lastSnapshot: s.localEmails,
-      ...changeRows(s, refKeys([target]), (m) => {
-        if (!category) return { ...m, categoryKeywords: [] };
-        const ex = m.categoryKeywords || [];
-        const next = ex.includes(category)
-          ? ex.filter((c) => c !== category)
-          : [...ex, category];
-        return { ...m, categoryKeywords: next };
-      }),
+      ...changeRows(s, refKeys([target]), (m) => withKeywords(m, addFlags, removeFlags)),
     }));
+    if (!addFlags && !removeFlags) return;
 
-    if (addFlags || removeFlags) {
-      settleFlags(emailsApi.handleCustomFlags([emailId], addFlags, removeFlags, target.folderId));
-    }
+    const show = (add?: string[], remove?: string[]) =>
+      set((s) => changeRows(s, refKeys([target]), (m) => withKeywords(m, add, remove)));
+    rememberUndo(() => {
+      show(removeFlags, addFlags);
+      settleFlags(emailsApi.handleCustomFlags([emailId], removeFlags, addFlags, target.folderId), () => {
+        show(addFlags, removeFlags);
+        reportRefusedChange(1);
+      });
+    });
+    settleFlags(emailsApi.handleCustomFlags([emailId], addFlags, removeFlags, target.folderId), () => {
+      show(removeFlags, addFlags);
+      reportRefusedChange(1);
+    });
   },
-  snoozeEmail: (id, folderId) =>
+  snoozeEmail: (id, folderId) => {
+    revertLastChange = null;
     set((s) => ({
-      lastSnapshot: s.localEmails,
       ...dropRows(s, refKeys([targetRef(s, id, folderId)])),
       ...(s.selectedMailId === id ? { selectedMailId: null, selectedMailFolderId: null } : {}),
-    })),
+    }));
+  },
   bulkDelete: (options, explicit) => {
     const targets = explicit ?? selectionRefs(get());
     if (targets.length === 0) return;
+    revertLastChange = null;
     const removed = rowsForRefs(get(), targets);
     const keys = refKeys(targets);
     set((s) => ({
@@ -566,17 +586,9 @@ export const useMailStore = create<MailState>((set, get) => ({
   bulkMarkAsRead: (isRead, explicit) => {
     const targets = explicit ?? selectionRefs(get());
     if (targets.length === 0) return;
-    const changing = rowsForRefs(get(), targets).filter((m) => m.isRead !== isRead);
-    set((s) => ({
-      lastSnapshot: s.localEmails,
-      ...changeRows(s, refKeys(targets), (m) => ({ ...m, isRead })),
-    }));
-    for (const [folderId, ids] of groupIds(targets)) {
-      settleFlags(emailsApi.bulkMarkAsRead(ids, isRead, folderId));
-    }
-    for (const [folderId, rows] of groupByFolder(changing)) {
-      useFolderStore.getState().bumpUnread(folderId, isRead ? -rows.length : rows.length);
-    }
+    set((s) => ({ lastSnapshot: s.localEmails }));
+    const changed = changeReadState(targets, isRead, reportRefusedChange);
+    rememberUndo(() => changeReadState(changed, !isRead, reportRefusedChange));
   },
   bulkMoveToFolder: (folderId, explicit) => {
     const requested = explicit ?? selectionRefs(get());
@@ -586,6 +598,7 @@ export const useMailStore = create<MailState>((set, get) => ({
       if (!explicit) set({ selectedIds: [] });
       return;
     }
+    revertLastChange = null;
     const keys = refKeys(targets);
     const moving = rowsForRefs(get(), targets);
     set((s) => ({
@@ -605,21 +618,135 @@ export const useMailStore = create<MailState>((set, get) => ({
   bulkToggleFlag: (isFlagged, explicit) => {
     const targets = explicit ?? selectionRefs(get());
     if (targets.length === 0) return;
-    set((s) => ({
-      lastSnapshot: s.localEmails,
-      ...changeRows(s, refKeys(targets), (m) => ({ ...m, isFlagged })),
-    }));
-    for (const [folderId, ids] of groupIds(targets)) {
-      settleFlags(emailsApi.bulkToggleFlag(ids, isFlagged, folderId));
-    }
+    set((s) => ({ lastSnapshot: s.localEmails }));
+    const changed = changeFlagState(targets, isFlagged);
+    rememberUndo(() => changeFlagState(changed, !isFlagged));
+  },
+  markImportant: (important, targets) => {
+    if (targets.length === 0) return;
+    set((s) => ({ lastSnapshot: s.localEmails }));
+    const changed = changeImportance(targets, important);
+    rememberUndo(() => changeImportance(changed, !important));
   },
   undoLastAction: () => {
-    const snap = get().lastSnapshot;
-    if (!snap) return false;
-    set({ localEmails: snap, lastSnapshot: null });
+    const revert = revertLastChange;
+    if (!revert) return false;
+    revert();
+    revertLastChange = null;
+    set({ lastSnapshot: null });
     return true;
   },
 }));
+
+const toRefs = (rows: MailMessageMetadata[]): MessageRef[] => rows.map(({ id, folderId }) => ({ id, folderId }));
+
+/** Targets the server still has to change: real messages not already shown in the wanted state. */
+function idsToChange(targets: MessageRef[], isDone: (row: MailMessageMetadata) => boolean): Map<string, string[]> {
+  const done = refKeys(rowsForRefs(useMailStore.getState(), targets).filter(isDone));
+  return groupIds(targets.filter((ref) => isServerMessageId(ref.id) && !done.has(refKey(ref))));
+}
+
+/** Shows a read state, stores it on the server, and puts it back when the server refuses. Returns the rows that changed. */
+function changeReadState(targets: MessageRef[], isRead: boolean, onRefused?: (count: number) => void): MessageRef[] {
+  const show = (refs: MessageRef[], read: boolean) =>
+    useMailStore.setState((s) => changeRows(s, refKeys(refs), (m) => (m.isRead === read ? m : { ...m, isRead: read })));
+  const changing = groupByFolder(rowsForRefs(useMailStore.getState(), targets).filter((m) => m.isRead !== isRead));
+  const requests = idsToChange(targets, (m) => m.isRead === isRead);
+  const { bumpUnread } = useFolderStore.getState();
+
+  show(targets, isRead);
+  for (const [folderId, rows] of changing) bumpUnread(folderId, isRead ? -rows.length : rows.length);
+
+  for (const [folderId, ids] of requests) {
+    holdRead(folderId, ids, isRead);
+    settleFlags(
+      emailsApi.bulkMarkAsRead(ids, isRead, folderId).then((result) => {
+        settleRead(folderId, ids, isRead, result !== null);
+        return result;
+      }),
+      () => {
+        const rows = changing.get(folderId) ?? [];
+        show(toRefs(rows), !isRead);
+        bumpUnread(folderId, isRead ? rows.length : -rows.length);
+        onRefused?.(ids.length);
+      }
+    );
+  }
+  return toRefs([...changing.values()].flat());
+}
+
+/** The same for a message's flag. */
+function changeFlagState(targets: MessageRef[], isFlagged: boolean): MessageRef[] {
+  const show = (refs: MessageRef[], flagged: boolean) =>
+    useMailStore.setState((s) => changeRows(s, refKeys(refs), (m) => ({ ...m, isFlagged: flagged })));
+  const changing = rowsForRefs(useMailStore.getState(), targets).filter((m) => m.isFlagged !== isFlagged);
+  const requests = idsToChange(targets, (m) => m.isFlagged === isFlagged);
+
+  show(targets, isFlagged);
+  for (const [folderId, ids] of requests) {
+    settleFlags(emailsApi.bulkToggleFlag(ids, isFlagged, folderId), () => {
+      show(toRefs(changing.filter((m) => m.folderId === folderId)), !isFlagged);
+      reportRefusedChange(ids.length);
+    });
+  }
+  return toRefs(changing);
+}
+
+/** The same for the Important mark, kept on the server as a keyword. */
+function changeImportance(targets: MessageRef[], important: boolean): MessageRef[] {
+  const show = (refs: MessageRef[], on: boolean) =>
+    useMailStore.setState((s) =>
+      changeRows(s, refKeys(refs), (m) => {
+        const others = (m.flags ?? []).filter((flag) => !isImportant({ flags: [flag] }));
+        return { ...m, flags: on ? [...others, IMPORTANT_KEYWORD] : others };
+      })
+    );
+  const changing = rowsForRefs(useMailStore.getState(), targets).filter((m) => isImportant(m) !== important);
+  const requests = idsToChange(targets, (m) => isImportant(m) === important);
+  const keyword = [IMPORTANT_KEYWORD];
+
+  show(targets, important);
+  for (const [folderId, ids] of requests) {
+    settleFlags(emailsApi.handleCustomFlags(ids, important ? keyword : undefined, important ? undefined : keyword, folderId), () => {
+      show(toRefs(changing.filter((m) => m.folderId === folderId)), !important);
+      reportRefusedChange(ids.length);
+    });
+  }
+  return toRefs(changing);
+}
+
+/** The same for a pin, kept on the server as a keyword. */
+function changePinState(target: MessageRef, isPinned: boolean): void {
+  const show = (pinned: boolean) =>
+    useMailStore.setState((s) => changeRows(s, refKeys([target]), (m) => ({ ...m, isPinned: pinned })));
+  show(isPinned);
+  if (!isServerMessageId(target.id)) return;
+  const keyword = [PINNED_KEYWORD];
+  settleFlags(
+    emailsApi.handleCustomFlags([target.id], isPinned ? keyword : undefined, isPinned ? undefined : keyword, target.folderId),
+    () => {
+      show(!isPinned);
+      reportRefusedChange(1);
+    }
+  );
+}
+
+function withKeywords(message: MailMessageMetadata, add: string[] = [], remove: string[] = []): MailMessageMetadata {
+  const kept = (list: string[] | undefined) => (list ?? []).filter((k) => !remove.includes(k));
+  return {
+    ...message,
+    ...(message.flags ? { flags: kept(message.flags) } : {}),
+    categoryKeywords: [...new Set([...kept(message.categoryKeywords), ...add])],
+  };
+}
+
+function reportRefusedChange(count: number): void {
+  useToastStore.getState().addToast({
+    title: count === 1 ? 'Could not update the message' : `Could not update ${count} messages`,
+    description: 'The server did not accept the change, so it was undone.',
+    type: 'error',
+  });
+}
 
 function targetRef(state: MailState, id: string, folderId?: string): MessageRef {
   return { id, folderId: folderId || findRow(state, id)?.folderId || state.selectedFolderId };
@@ -638,8 +765,26 @@ function afterTargetsLeft(state: MailState, targets: MessageRef[], clearSelectio
   );
   return {
     selectedIds: clearSelection ? [] : state.selectedIds.filter((id) => !ids.has(id)),
-    ...(openLeft ? { selectedMailId: null, selectedMailFolderId: null } : {}),
+    ...(openLeft ? openAfter(state, targets) : {}),
   };
+}
+
+/** What to open once the open message left its folder: Settings > Reading pane > "when you move or delete". */
+function openAfter(state: MailState, targets: MessageRef[]): Pick<MailState, 'selectedMailId' | 'selectedMailFolderId'> {
+  const choice = useGeneralSettingsStore.getState().afterMoveOrDelete;
+  const open = findRow(state, state.selectedMailId, state.selectedMailFolderId);
+  const none = { selectedMailId: null, selectedMailFolderId: null };
+  if (choice === 'returnToList' || !open) return none;
+
+  const leaving = refKeys(targets);
+  // Rows moved elsewhere stay loaded under their new folder; the next message comes from this one.
+  const rows = state.serverSearchResults ?? state.localEmails.filter((m) => m.folderId === open.folderId);
+  const at = rows.findIndex((m) => refKey(m) === refKey(open));
+  const stays = (m: MailMessageMetadata) => !leaving.has(refKey(m));
+  const after = rows.slice(at + 1).find(stays);
+  const before = rows.slice(0, Math.max(at, 0)).reverse().find(stays);
+  const next = choice === 'openPrevious' ? (before ?? after) : (after ?? before);
+  return next ? { selectedMailId: next.id, selectedMailFolderId: next.folderId } : none;
 }
 
 interface RemovalOptions {
@@ -684,8 +829,10 @@ async function applyMutationResult(result: MutationResult | null): Promise<void>
   setInboxQuota(result.quota);
 }
 
-function settleFlags(request: Promise<MutationResult | null>): void {
-  request.then(applyMutationResult).catch(() => undefined);
+function settleFlags(request: Promise<MutationResult | null>, onRefused?: () => void): void {
+  request
+    .then((result) => (result ? applyMutationResult(result) : onRefused?.()))
+    .catch(() => undefined);
 }
 
 function shiftCounts(

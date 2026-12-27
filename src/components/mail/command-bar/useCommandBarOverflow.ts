@@ -1,14 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import {
-  CommandBarActionItem,
-  ACTION_WIDTHS,
-  OVERFLOW_BUTTON_WIDTH,
-} from './commandBarTypes';
+import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
+import { CommandBarActionItem, OVERFLOW_BUTTON_WIDTH, actionWidth } from './commandBarTypes';
 
 export function useCommandBarOverflow(actions: CommandBarActionItem[]) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
   const [containerWidth, setContainerWidth] = useState<number | null>(null);
 
   useEffect(() => {
@@ -47,10 +45,7 @@ export function useCommandBarOverflow(actions: CommandBarActionItem[]) {
       return { visibleActions: actions, overflowActions: [] };
     }
 
-    const totalNeeded = actions.reduce((sum, a) => {
-      const w = (ACTION_WIDTHS[a.id] || 80) + (a.dividerBefore ? 10 : 0);
-      return sum + w;
-    }, 0);
+    const totalNeeded = actions.reduce((sum, a) => sum + actionWidth(a, fontSize), 0);
 
     // If everything fits within available container width, no overflow needed
     if (containerWidth >= totalNeeded) {
@@ -63,7 +58,7 @@ export function useCommandBarOverflow(actions: CommandBarActionItem[]) {
     const overflow: CommandBarActionItem[] = [];
 
     for (const action of actions) {
-      const itemCost = (ACTION_WIDTHS[action.id] || 80) + (action.dividerBefore ? 10 : 0);
+      const itemCost = actionWidth(action, fontSize);
       if (accumulated + itemCost <= budget && overflow.length === 0) {
         accumulated += itemCost;
         visible.push(action);
@@ -79,7 +74,7 @@ export function useCommandBarOverflow(actions: CommandBarActionItem[]) {
     }
 
     return { visibleActions: visible, overflowActions: overflow };
-  }, [actions, containerWidth]);
+  }, [actions, containerWidth, fontSize]);
 
   return { containerRef, visibleActions, overflowActions, containerWidth };
 }

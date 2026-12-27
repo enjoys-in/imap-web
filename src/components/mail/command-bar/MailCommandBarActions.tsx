@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { findRow } from '@/lib/mailRows';
+import { isImportant } from '@/lib/important';
 import { useMailStore } from '@/stores';
 import { dispatchMailAction, type MailActionType } from '@/lib/events/mailActionEvents';
 import { buildMailCommandBarActions } from './buildMailCommandBarActions';
@@ -19,6 +20,7 @@ export function MailCommandBarActions() {
   const hasSelected = selectedIds.length > 0;
   const hasTarget = hasSelected || Boolean(activeEmail);
   const isSingle = (hasSelected && selectedIds.length === 1) || (!hasSelected && Boolean(activeEmail));
+  const important = Boolean(activeEmail && isImportant(activeEmail));
   const canUndo = lastSnapshot !== null;
 
   const allActions = useMemo(
@@ -28,8 +30,9 @@ export function MailCommandBarActions() {
         isSingle,
         canUndo,
         isFlagged: activeEmail?.isFlagged,
+        isImportant: important,
       }),
-    [hasTarget, isSingle, canUndo, activeEmail?.isFlagged]
+    [hasTarget, isSingle, canUndo, activeEmail?.isFlagged, important]
   );
 
   const { containerRef, visibleActions, overflowActions } = useCommandBarOverflow(allActions);
