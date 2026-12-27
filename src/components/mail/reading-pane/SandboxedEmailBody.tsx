@@ -100,6 +100,7 @@ export function SandboxedEmailBody({
             table[style*="background-color:#ffffff"], table[style*="background-color: #ffffff"],
             td[style*="background-color:#fff"], td[style*="background-color: #fff"],
             td[style*="background-color:#ffffff"], td[style*="background-color: #ffffff"],
+            body > #as-email-root > table, body > #as-email-root > div,
             body > table, body > div {
               background-color: ${bg} !important;
               color: ${text} !important;
@@ -118,7 +119,13 @@ export function SandboxedEmailBody({
               -webkit-user-select: text !important;
               user-select: text !important;
             }
-            html, body {
+            html {
+              margin: 0;
+              padding: 0;
+              height: auto;
+              background-color: ${bg} !important;
+            }
+            body {
               font-family: ${fontCss};
               font-size: ${fontSizePx};
               line-height: 1.6;
@@ -126,11 +133,16 @@ export function SandboxedEmailBody({
               background-color: ${bg} !important;
               margin: 0;
               padding: 16px;
+              height: auto;
               word-break: break-word;
               overflow-x: auto;
               overflow-y: hidden;
               -webkit-user-select: text !important;
               user-select: text !important;
+            }
+            #as-email-root {
+              display: flow-root;
+              height: auto;
             }
             ::selection {
               background-color: ${accentTokens.softStrong} !important;
@@ -146,7 +158,7 @@ export function SandboxedEmailBody({
           </style>
         </head>
         <body>
-          ${sanitizedContent}
+          <div id="as-email-root">${sanitizedContent}</div>
         </body>
       </html>
     `;
@@ -157,6 +169,7 @@ export function SandboxedEmailBody({
     if (!iframe) return;
 
     let observer: ResizeObserver | null = null;
+    let lastHeight = 0;
     const imgCleanups: Array<() => void> = [];
     const timers: number[] = [];
 
@@ -164,11 +177,15 @@ export function SandboxedEmailBody({
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;
         if (!doc) return;
-        const bodyH = doc.body?.scrollHeight || 0;
-        const docH = doc.documentElement?.scrollHeight || 0;
-        const height = Math.max(bodyH, docH);
-        if (height > 0) {
-          iframe.style.height = `${Math.max(height + 16, 120)}px`;
+        const root = doc.getElementById('as-email-root') || doc.body;
+        if (!root) return;
+        // Measure only the inner content wrapper (never documentElement) to avoid ResizeObserver feedback loops.
+        const measured = Math.max(root.scrollHeight, root.getBoundingClientRect().height);
+        const bodyPadding = root === doc.body ? 0 : 32;
+        const nextHeight = Math.max(Math.ceil(measured + bodyPadding), 120);
+        if (Math.abs(nextHeight - lastHeight) >= 2) {
+          lastHeight = nextHeight;
+          iframe.style.height = `${nextHeight}px`;
         }
       } catch {
         // Fallback if sandbox restricts measurement
@@ -176,16 +193,17 @@ export function SandboxedEmailBody({
     };
 
     const attachObservers = () => {
+      lastHeight = 0;
       updateHeight();
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;
         if (!doc) return;
 
         observer?.disconnect();
-        if (typeof ResizeObserver !== 'undefined' && doc.body) {
+        const root = doc.getElementById('as-email-root');
+        if (typeof ResizeObserver !== 'undefined' && root) {
           observer = new ResizeObserver(updateHeight);
-          observer.observe(doc.body);
-          observer.observe(doc.documentElement);
+          observer.observe(root);
         }
 
         doc.querySelectorAll('img').forEach((img) => {
