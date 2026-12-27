@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { AlarmClock, CalendarClock, Inbox } from '@/components/ui/icons';
-import { useSnoozeStore } from '@/stores/useSnoozeStore';
+import { useAccountSnoozes } from '@/stores/useSnoozeStore';
 import { formatSnoozeTime } from '@/lib/snooze';
 import { rescheduleSnooze, unsnoozeMessage } from '@/lib/snoozeActions';
 import { SnoozeOptions } from '../snooze/SnoozeOptions';
@@ -10,7 +10,7 @@ import { ToolsEmptyState, ToolsRow, TOOL_BUTTON, TOOL_BUTTON_PRIMARY } from './T
 
 /** Every snoozed message with its wake time; reschedule or bring back now. */
 export function SnoozedView() {
-  const items = useSnoozeStore((s) => s.items);
+  const items = useAccountSnoozes();
   const [editing, setEditing] = useState<string | null>(null);
 
   if (items.length === 0) {

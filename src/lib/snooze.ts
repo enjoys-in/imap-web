@@ -13,8 +13,7 @@ export function snoozeKeyword(until: Date): string {
 }
 
 function keywordsOf(message: MailMessageMetadata): string[] {
-  const raw = (message as unknown as { flags?: unknown }).flags;
-  const flags = Array.isArray(raw) ? raw.map(String) : [];
+  const flags = Array.isArray(message.flags) ? message.flags.map(String) : [];
   return [...flags, ...(message.categoryKeywords ?? [])];
 }
 
@@ -24,6 +23,15 @@ export function readSnooze(message: MailMessageMetadata): { keyword: string; unt
   if (!keyword) return null;
   const seconds = Number(keyword.slice(SNOOZE_KEYWORD_PREFIX.length));
   return Number.isFinite(seconds) && seconds > 0 ? { keyword, until: new Date(seconds * 1000) } : null;
+}
+
+/** What to change on a message so it no longer counts as snoozed. */
+export function withoutSnoozeKeyword(message: MailMessageMetadata): Partial<MailMessageMetadata> {
+  const kept = (list: string[] | undefined) => list?.filter((k) => !k.startsWith(SNOOZE_KEYWORD_PREFIX));
+  return {
+    ...(message.flags ? { flags: kept(message.flags) } : {}),
+    ...(message.categoryKeywords ? { categoryKeywords: kept(message.categoryKeywords) } : {}),
+  };
 }
 
 function at(base: Date, days: number, hour: number, minute = 0): Date {

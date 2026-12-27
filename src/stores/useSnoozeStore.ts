@@ -1,7 +1,9 @@
 'use client';
 
 import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
 import type { MailMessageMetadata } from '@/types';
+import { useMailStore } from '@/stores/useMailStore';
 import { isArray, readPersisted, writePersisted } from '@/lib/storage/persisted';
 
 const STORAGE_KEY = 'airsend_snoozed';
@@ -24,6 +26,12 @@ interface SnoozeState {
   items: SnoozedItem[];
   upsert: (item: SnoozedItem) => void;
   remove: (id: string, folderId: string) => void;
+}
+
+/** Snoozes of the account this tab works in; requests for the others would reach the wrong mailbox. */
+export function useAccountSnoozes(): SnoozedItem[] {
+  const accountId = useMailStore((s) => s.selectedAccountId);
+  return useSnoozeStore(useShallow((s) => s.items.filter((i) => i.accountId === accountId)));
 }
 
 const same = (a: Pick<SnoozedItem, 'id' | 'folderId'>, id: string, folderId: string) => a.id === id && a.folderId === folderId;

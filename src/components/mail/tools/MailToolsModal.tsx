@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { AlarmClock, BellOff, Hourglass, Newspaper, UserRoundSearch, X } from '@/components/ui/icons';
 import { useMailToolsStore, type MailToolView } from '@/stores/useMailToolsStore';
-import { useSnoozeStore } from '@/stores/useSnoozeStore';
+import { useAccountSnoozes } from '@/stores/useSnoozeStore';
 import { selectWaiting, useFollowUpStore } from '@/stores/useFollowUpStore';
 import { useMutedThreadsStore } from '@/stores/useMutedThreadsStore';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,7 @@ const VIEWS: Record<Tab, React.ComponentType> = {
 
 /** Counts shown on the tabs and in the sidebar. */
 export function useMailToolCounts(): Record<Tab, number> {
-  const snoozed = useSnoozeStore((s) => s.items.length);
+  const snoozed = useAccountSnoozes().length;
   const waiting = useFollowUpStore((s) => selectWaiting(s.items).length);
   const muted = useMutedThreadsStore((s) => s.threads.length);
   const screener = useSenderScreenerStore((s) => (s.enabled ? s.queue.length : 0));
