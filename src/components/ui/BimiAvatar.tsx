@@ -11,6 +11,8 @@ interface BimiAvatarProps {
   name: string;
   email?: string;
   explicitLogo?: string;
+  /** A logo the browser has already loaded (lib/senderLogo.ts): shown before `explicitLogo`. */
+  loadedLogo?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
@@ -19,13 +21,15 @@ export function BimiAvatar({
   name,
   email = '',
   explicitLogo,
+  loadedLogo,
   size = 'md',
   className,
 }: BimiAvatarProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const connectedServices = useGeneralSettingsStore((s) => s.connectedServices);
-  const logoUrl = getBimiLogoUrl(explicitLogo, connectedServices);
-  const cachedLogoUrl = useCachedImage(logoUrl);
+  const ownLogoUrl = loadedLogo ? null : getBimiLogoUrl(explicitLogo, connectedServices);
+  const cachedLogoUrl = useCachedImage(ownLogoUrl);
+  const logoUrl = loadedLogo ?? ownLogoUrl;
 
   const sizeClasses = {
     sm: 'w-6 h-6 rounded-full',
@@ -34,7 +38,7 @@ export function BimiAvatar({
     xl: 'w-14 h-14 rounded-full',
   }[size];
 
-  if (logoUrl && !hasError) {
+  if (logoUrl && failedUrl !== logoUrl) {
     return (
       <div
         className={cn(
@@ -44,9 +48,10 @@ export function BimiAvatar({
         )}
       >
         <img
-          src={cachedLogoUrl || logoUrl}
+          src={loadedLogo ?? (cachedLogoUrl || logoUrl)}
           alt={name || email}
-          onError={() => setHasError(true)}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(logoUrl)}
           className="w-full h-full object-contain rounded-full"
           loading="lazy"
         />

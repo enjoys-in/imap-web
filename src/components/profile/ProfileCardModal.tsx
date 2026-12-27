@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Phone, Mail, MoreHorizontal, ChevronDown } from '@/components/ui/icons';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
+import { SenderAvatar } from '@/components/mail/SenderAvatar';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { ProfileContactInfo } from './ProfileContactInfo';
 import { ProfileRecentMessages } from './ProfileRecentMessages';
@@ -14,6 +14,8 @@ export interface ProfileContactData {
   phone?: string;
   company?: string;
   bimiLogoUrl?: string;
+  /** Folder of the message the card was opened from. */
+  folderId?: string;
 }
 
 interface ProfileCardModalProps {
@@ -54,9 +56,10 @@ export function ProfileCardModal({ contact, isOpen, onClose }: ProfileCardModalP
           </button>
 
           <div className="flex items-center gap-4">
-            <BimiAvatar
+            <SenderAvatar
               name={contact.name}
-              email={contact.email}
+              address={contact.email}
+              folderId={contact.folderId}
               explicitLogo={contact.bimiLogoUrl}
               size="xl"
               className="ring-2 ring-white/10 shadow-md"

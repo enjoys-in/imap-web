@@ -5,7 +5,7 @@ import { Paperclip, Pin, CornerUpLeft, ChevronRight, Check } from '@/components/
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
+import { SenderAvatar } from '@/components/mail/SenderAvatar';
 import { formatDisplayDate } from '@/lib/dateUtils';
 import { MailListItemHoverActions } from './MailListItemHoverActions';
 import { MailListItemWideRow } from './MailListItemWideRow';
@@ -118,7 +118,7 @@ export const MailListItem = React.memo(function MailListItem({
                 <div className="w-5 h-5 rounded border-2 border-neutral-400 dark:border-neutral-500 hover:border-accent flex items-center justify-center" />
               ) : (
                 <div className="relative group/check">
-                  <BimiAvatar name={email.fromName || email.fromAddress} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size={isCompact ? 'sm' : 'md'} />
+                  <SenderAvatar name={email.fromName || email.fromAddress} address={email.fromAddress} folderId={email.folderId} explicitLogo={email.bimiLogoUrl} size={isCompact ? 'sm' : 'md'} />
                   <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover/check:opacity-100 flex items-center justify-center transition-opacity">
                     <div className="w-3.5 h-3.5 rounded border border-white" />
                   </div>

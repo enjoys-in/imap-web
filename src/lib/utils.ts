@@ -6,8 +6,14 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 export function getInitials(name?: string, fallback = '?'): string {
-  if (!name || !name.trim()) return fallback;
-  const parts = name.trim().split(/\s+/);
+  // "Name <address>" gives the name's letters; a bare address, those before the @.
+  const label = (name ?? '').replace(/<[^<>]*>?\s*$/, '').trim() || (name ?? '');
+  const parts = label
+    .replace(/@\S*/g, '')
+    .split(/\s+/)
+    .map((part) => part.replace(/^[^\p{L}\p{N}]+/u, ''))
+    .filter(Boolean);
+  if (parts.length === 0) return fallback;
   if (parts.length === 1) {
     return parts[0].substring(0, 2).toUpperCase();
   }

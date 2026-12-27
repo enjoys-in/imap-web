@@ -5,7 +5,7 @@ import { formatFullDateTime } from '@/lib/dateUtils';
 import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CornerUpLeft, CornerUpRight, MessageSquare, Reply } from '@/components/ui/icons';
 import { useComposeStore, useMailStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
+import { SenderAvatar } from '@/components/mail/SenderAvatar';
 import { formatRecipientsWithYou } from '@/lib/recipientUtils';
 import { findRow } from '@/lib/mailRows';
 import { cn } from '@/lib/utils';
@@ -140,7 +140,7 @@ export function ConversationMessageStack({
           onClick={() => setOverrides((prev) => ({ ...prev, [key]: !expanded }))}
           className="px-3 py-2 flex items-center gap-2.5 cursor-pointer hover:bg-neutral-100/70 dark:hover:bg-hover transition-colors"
         >
-          <BimiAvatar name={sender} email={message.fromAddress} explicitLogo={message.bimiLogoUrl} size="sm" />
+          <SenderAvatar name={sender} address={message.fromAddress} folderId={message.folderId} explicitLogo={message.bimiLogoUrl} size="sm" />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className={cn('text-xs truncate', isRead ? 'font-semibold text-neutral-800 dark:text-neutral-200' : 'font-bold text-neutral-900 dark:text-white')}>

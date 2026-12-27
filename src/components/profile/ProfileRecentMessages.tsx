@@ -3,7 +3,7 @@
 import React from 'react';
 import { Paperclip, Mail, ExternalLink } from '@/components/ui/icons';
 import { useMailStore } from '@/stores/useMailStore';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
+import { SenderAvatar } from '@/components/mail/SenderAvatar';
 import { formatDistanceToNow } from 'date-fns';
 
 interface ProfileRecentMessagesProps {
@@ -46,7 +46,7 @@ export function ProfileRecentMessages({
           >
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <BimiAvatar name={msg.fromName || msg.fromAddress} email={msg.fromAddress} explicitLogo={msg.bimiLogoUrl} size="sm" />
+                <SenderAvatar name={msg.fromName || msg.fromAddress} address={msg.fromAddress} folderId={msg.folderId} explicitLogo={msg.bimiLogoUrl} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-bold text-xs text-neutral-900 dark:text-neutral-100 truncate group-hover:text-accent-fg transition-colors">

@@ -36,7 +36,7 @@ export function ConnectedServicesCard() {
     <SettingsCard title="Connected experiences & data" icon={Globe}>
       <SettingsToggle
         label="Connected experiences"
-        description="Lets AirSend contact services outside your mail server: senders' BIMI brand logos and the optional AI assist below. Off means no third-party requests."
+        description="Lets AirSend contact services outside your mail server: sender pictures and the optional AI assist below. Pictures are looked up through Google, which sees the domains your mail comes from but not the mail. Off means no third-party requests."
         checked={connectedServices}
         onChange={(v) => updateSettings({ connectedServices: v })}
       />

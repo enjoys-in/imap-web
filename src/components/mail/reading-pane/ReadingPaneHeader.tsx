@@ -11,7 +11,7 @@ import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { isImportant } from '@/lib/important';
 import { openMessageInspector } from '@/stores/useMessageInspectorStore';
 import { MailMessage, MailMessageMetadata } from '@/types';
-import { BimiAvatar } from '@/components/ui/BimiAvatar';
+import { SenderAvatar } from '@/components/mail/SenderAvatar';
 import { getRegisteredFolder, folderSlug } from '@/lib/folders';
 import { ProfileCardModal, ProfileContactData } from '@/components/profile/ProfileCardModal';
 import { useToastStore } from '@/stores/useToastStore';
@@ -78,7 +78,7 @@ export function ReadingPaneHeader({
 
   const openProfile = (name: string, address: string) => {
     const known = contacts.find((c) => c.email?.toLowerCase() === address.toLowerCase());
-    setProfileContact({ name: known?.name || name, email: address, phone: known?.phone, company: known?.company, bimiLogoUrl: email.bimiLogoUrl });
+    setProfileContact({ name: known?.name || name, email: address, phone: known?.phone, company: known?.company, bimiLogoUrl: email.bimiLogoUrl, folderId: email.folderId });
   };
 
   const menuItems: MoreMenuItem[] = [
@@ -113,7 +113,7 @@ export function ReadingPaneHeader({
 
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <BimiAvatar name={senderName} email={email.fromAddress} explicitLogo={email.bimiLogoUrl} size="lg" className="w-10 h-10 shrink-0 font-bold" />
+          <SenderAvatar name={senderName} address={email.fromAddress} folderId={email.folderId} explicitLogo={email.bimiLogoUrl} size="lg" className="w-10 h-10 shrink-0 font-bold" />
           <div className="min-w-0 flex flex-col">
             <div className="flex items-center gap-1.5 flex-wrap">
               <button type="button" onClick={() => openProfile(senderName, email.fromAddress)} className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 hover:text-accent-fg hover:underline transition-colors truncate text-left cursor-pointer">
