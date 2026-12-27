@@ -18,6 +18,7 @@ import {
 import { MailFolder, SpecialFolder } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
+import { folderGlyph } from './folderGlyphs';
 
 interface FolderItemProps {
   folder: MailFolder;
@@ -65,6 +66,7 @@ export const FolderItem = React.memo(function FolderItem({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const sidebarMode = useGeneralSettingsStore((s) => s.sidebarMode || 'expanded');
   const folderBadgeStyle = useGeneralSettingsStore((s) => s.folderBadgeStyle || 'unread');
+  const isVivid = useGeneralSettingsStore((s) => s.designStyle === 'vivid');
   const isCompact = sidebarMode === 'compact';
   const badgeValue =
     folderBadgeStyle === 'hidden'
@@ -72,7 +74,8 @@ export const FolderItem = React.memo(function FolderItem({
       : folderBadgeStyle === 'total'
       ? folder.totalCount
       : folder.unreadCount;
-  const Icon = getFolderIcon(folder.displayName, folder.special);
+  const glyph = isVivid ? folderGlyph(folder.special) : null;
+  const Icon = glyph?.Icon ?? getFolderIcon(folder.displayName, folder.special);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -134,6 +137,8 @@ export const FolderItem = React.memo(function FolderItem({
     >
       <div className={cn('flex items-center min-w-0', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
         <Icon
+          data-glyph={glyph ? '' : undefined}
+          style={glyph ? ({ '--glyph': glyph.color } as React.CSSProperties) : undefined}
           className={cn(
             'w-4 h-4 shrink-0 transition-colors',
             isSelected
@@ -166,6 +171,7 @@ export const FolderItem = React.memo(function FolderItem({
           )}
           {badgeValue > 0 && (
             <span
+              data-ui="folder-count"
               className={cn(
                 'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors min-w-[1.25rem] text-center',
                 isSelected

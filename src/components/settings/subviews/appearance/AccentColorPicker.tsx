@@ -13,6 +13,7 @@ export interface AccentOption {
 }
 
 export const ACCENT_PALETTE: readonly AccentOption[] = [
+  { id: 'vivid', label: 'Vivid Blue', hex: '#0969da' },
   { id: 'blue', label: 'AirSend Blue', hex: '#0078d4' },
   { id: 'apple', label: 'Apple Blue', hex: '#007aff' },
   { id: 'google', label: 'Google Blue', hex: '#0b57d0' },

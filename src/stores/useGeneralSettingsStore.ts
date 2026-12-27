@@ -13,7 +13,7 @@ import type {
   SelectionStyle,
   ListLayout,
 } from '@/lib/themes';
-import { isWindows, WINDOWS_APPEARANCE } from '@/lib/themes/stylePresets';
+import { STARTING_LOOK } from '@/lib/themes/stylePresets';
 import { normalizeFontChoice } from '@/lib/themes/customization';
 
 const STORAGE_KEY = 'airsend_general_settings';
@@ -136,14 +136,14 @@ export interface GeneralSettingsState {
 }
 
 export const DEFAULT_APPEARANCE_SETTINGS = {
-  colorTheme: 'default-dark' as ColorThemeId,
-  designStyle: 'default' as DesignStyle,
-  surfaceEffect: 'solid' as SurfaceEffect,
+  colorTheme: STARTING_LOOK.colorTheme as ColorThemeId,
+  designStyle: STARTING_LOOK.designStyle as DesignStyle,
+  surfaceEffect: STARTING_LOOK.surfaceEffect as SurfaceEffect,
   matchStylePalette: true,
   scheduleLightStart: '07:00',
   scheduleDarkStart: '19:00',
   density: 'comfortable' as DisplayDensity,
-  accentColor: '#0078d4',
+  accentColor: STARTING_LOOK.accentColor as string,
   previewLines: 1 as PreviewLines,
   showAvatars: true,
   fontSize: 'medium' as FontSize,
@@ -218,8 +218,7 @@ const DEFAULT_SETTINGS = {
   restorePreviousWindows: true,
 };
 
-export const defaultGeneralSettings = () =>
-  isWindows() ? { ...DEFAULT_SETTINGS, ...WINDOWS_APPEARANCE } : DEFAULT_SETTINGS;
+export const defaultGeneralSettings = () => DEFAULT_SETTINGS;
 
 function loadSettings() {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;

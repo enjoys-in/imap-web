@@ -1,8 +1,10 @@
 @import "tailwindcss";
 @import "./themes.css";
 @import "./tokens.css";
+@import "./type.css";
 @import "./motion.css";
 @import "./fluent.css";
+@import "./vivid.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -23,11 +25,6 @@ body {
   color: var(--foreground);
   -webkit-user-select: text;
   user-select: text;
-}
-
-::selection {
-  background-color: rgba(0, 120, 212, 0.28);
-  color: inherit;
 }
 
 /* Custom scrollbars */

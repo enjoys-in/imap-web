@@ -20,7 +20,6 @@ export function AppearanceLivePreview() {
   const previewLines = useGeneralSettingsStore((s) => s.previewLines ?? 1);
   const showAvatars = useGeneralSettingsStore((s) => s.showAvatars ?? true);
   const headerTheme = useGeneralSettingsStore((s) => s.headerTheme || 'classic');
-  const fontSize = useGeneralSettingsStore((s) => s.fontSize || 'medium');
   const fontFamily = useGeneralSettingsStore((s) => normalizeFontChoice(s.fontFamily));
   const customFontFamily = useGeneralSettingsStore((s) => s.customFontFamily || '');
   const cornerStyle = useGeneralSettingsStore((s) => s.cornerStyle || 'auto');
@@ -32,15 +31,13 @@ export function AppearanceLivePreview() {
   const stylePreset = getDesignStylePreset(designStyle);
 
   const isCompact = density === 'compact';
-  const isMinimalHeader = designStyle === 'apple' || designStyle === 'google' || designStyle === 'proton';
+  const isMinimalHeader = designStyle === 'vivid' || designStyle === 'apple' || designStyle === 'google' || designStyle === 'proton';
   const headerGradient =
     headerTheme === 'classic' ? 'bg-[image:var(--header-bg)] text-header-fg' : `bg-gradient-to-r text-white ${HEADER_THEME_GRADIENTS[headerTheme]}`;
 
   const previewFont = resolveEffectiveFont(fontFamily, customFontFamily, designStyle);
   const cardRadius =
     cornerStyle === 'auto' ? stylePreset.preview.cardRadius : CORNER_PRESETS[cornerStyle]['--r-row'];
-  const textScaleClass =
-    fontSize === 'small' ? 'text-[0.6875rem]' : fontSize === 'large' ? 'text-sm' : 'text-xs';
 
   return (
     <div className="space-y-2.5">
@@ -139,7 +136,7 @@ export function AppearanceLivePreview() {
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={cn(
-                    textScaleClass,
+                    'text-sm',
                     senderProminence === 'senderFirst' ? 'font-bold' : 'font-normal opacity-80',
                     'truncate'
                   )}
@@ -155,7 +152,7 @@ export function AppearanceLivePreview() {
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span
                   className={cn(
-                    textScaleClass,
+                    'text-sm',
                     senderProminence === 'subjectFirst' || unreadIndicatorStyle === 'bold'
                       ? 'font-bold'
                       : 'font-medium',

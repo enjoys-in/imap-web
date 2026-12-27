@@ -2,6 +2,7 @@ import React from 'react';
 import { Paperclip } from '@/components/ui/icons';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { cn } from '@/lib/utils';
+import { ImportantMark } from './ImportantMark';
 import { MailCategoryChips } from './MailCategoryChips';
 import { MailQuickActionChips } from './MailQuickActionChips';
 
@@ -18,7 +19,7 @@ export function MailListItemWideRow({ email, senderText, dateFormatted, hasThrea
       <div className="w-48 sm:w-64 shrink-0 flex items-center gap-1.5 min-w-0">
         <span
           className={cn(
-            'truncate text-xs',
+            'truncate text-sm',
             !email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-300'
           )}
         >
@@ -34,13 +35,14 @@ export function MailListItemWideRow({ email, senderText, dateFormatted, hasThrea
       <div className="flex-1 min-w-0 flex items-center gap-2 truncate">
         <span
           className={cn(
-            'text-xs truncate shrink-0 max-w-[40%]',
+            'text-sm truncate shrink-0 max-w-[40%]',
             !email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-medium text-neutral-800 dark:text-neutral-200'
           )}
         >
           {email.subject || '(No subject)'}
         </span>
         <MailQuickActionChips email={email} />
+        <ImportantMark email={email} />
         <MailCategoryChips email={email} />
         <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate">{email.preview}</span>
         {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400 shrink-0 ml-auto" />}

@@ -52,7 +52,7 @@ export const UnifiedInboxRow = React.memo(function UnifiedInboxRow({ message, on
         </div>
         <p
           className={cn(
-            'truncate text-[0.8125rem]',
+            'truncate text-sm',
             unread ? 'font-semibold text-accent-fg dark:text-accent-fg' : 'text-neutral-800 dark:text-neutral-200'
           )}
         >

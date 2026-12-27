@@ -50,7 +50,7 @@ export function MailThreadSubItems({
                 className={cn(
                   'flex items-center gap-2 pl-7 pr-3 py-1.5 cursor-pointer text-xs border-l-2 transition-colors',
                   isSelected
-                    ? 'bg-accent-soft dark:bg-hover border-l-[#0078d4] text-neutral-900 dark:text-white'
+                    ? 'bg-accent-soft dark:bg-hover border-l-accent text-neutral-900 dark:text-white'
                     : 'hover:bg-neutral-100 dark:hover:bg-hover border-l-neutral-300 dark:border-l-neutral-700 text-neutral-700 dark:text-neutral-300'
                 )}
               >

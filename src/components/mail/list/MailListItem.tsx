@@ -12,6 +12,7 @@ import { MailListItemWideRow } from './MailListItemWideRow';
 import { MailRowSwipe } from './MailRowSwipe';
 import { MailCategoryChips } from './MailCategoryChips';
 import { MailQuickActionChips } from './MailQuickActionChips';
+import { ImportantMark } from './ImportantMark';
 
 interface MailListItemProps {
   email: MailMessageMetadata | MailMessage;
@@ -85,13 +86,13 @@ export const MailListItem = React.memo(function MailListItem({
             : isSelected
             ? 'bg-accent-soft text-neutral-900 border-l-2 border-accent dark:bg-active dark:text-white dark:border-l-0 shadow-xs'
             : 'bg-white hover:bg-neutral-100/90 text-neutral-700 dark:bg-canvas dark:hover:bg-hover dark:text-neutral-300',
-          unreadBorder && 'border-l-2 border-l-[#0078d4]',
+          unreadBorder && 'border-l-2 border-l-accent',
           email.isPinned && !isSelected && !isChecked && 'bg-neutral-50 dark:bg-elevated'
         )}
       >
         <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
           {!email.isRead && unreadIndicatorStyle === 'dot' && !isSelected && !isChecked && (
-            <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+            <span data-ui="unread-dot" className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
           )}
           {hasThread && (
             <button
@@ -135,7 +136,7 @@ export const MailListItem = React.memo(function MailListItem({
               <div className="flex items-center justify-between gap-1 mb-0.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className={cn(
-                    'truncate text-xs',
+                    'truncate text-sm',
                     senderProminence === 'senderFirst'
                       ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-semibold text-neutral-700 dark:text-neutral-200')
                       : (!email.isRead ? 'font-medium text-neutral-700 dark:text-neutral-200' : 'font-normal text-neutral-500 dark:text-neutral-400')
@@ -151,9 +152,9 @@ export const MailListItem = React.memo(function MailListItem({
                 <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 shrink-0 font-medium">{dateFormatted}</span>
               </div>
 
-              <div className="flex items-center gap-1.5 mb-0.5">
+              <div data-ui="mail-subject-line" className="flex items-center gap-1.5 mb-0.5">
                 <span className={cn(
-                  'truncate text-xs',
+                  'truncate text-sm',
                   senderProminence === 'subjectFirst'
                     ? (!email.isRead ? 'font-bold text-neutral-900 dark:text-white' : 'font-medium text-neutral-700 dark:text-neutral-200')
                     : (!email.isRead ? 'font-semibold text-neutral-900 dark:text-white' : 'text-neutral-600 dark:text-neutral-300')
@@ -176,6 +177,7 @@ export const MailListItem = React.memo(function MailListItem({
 
             <div className="flex flex-col items-end justify-between self-stretch shrink-0 pt-0.5 pl-1">
               <div className="flex items-center gap-1 text-neutral-400">
+                <ImportantMark email={email} />
                 {email.isPinned && <Pin className="w-3.5 h-3.5 fill-accent text-accent-fg dark:fill-white dark:text-white rotate-45" />}
                 {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400" />}
                 {email.isAnswered && <CornerUpLeft className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}

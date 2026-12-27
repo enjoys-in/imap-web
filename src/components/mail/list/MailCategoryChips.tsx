@@ -5,6 +5,7 @@ import { useMailMetaStore } from '@/stores/useMailMetaStore';
 import { categoryForKeyword } from '@/lib/categories';
 import type { MailMessage, MailMessageMetadata } from '@/types';
 import { MailTabTag } from './MailTabTag';
+import { MailTag } from './MailTag';
 
 /** Keywords on a message: locally applied categories plus the server's IMAP flags. */
 function keywordsOf(email: MailMessageMetadata | MailMessage): string[] {
@@ -25,14 +26,7 @@ export function MailCategoryChips({ email, max = 2 }: { email: MailMessageMetada
     <span className="flex items-center gap-1 shrink-0">
       <MailTabTag email={email} />
       {matched.slice(0, max).map((cat) => (
-        <span
-          key={cat.id}
-          title={cat.name}
-          className="text-[0.625rem] leading-4 px-1.5 rounded-sm font-medium truncate max-w-24"
-          style={{ backgroundColor: `color-mix(in srgb, ${cat.color} 18%, transparent)`, color: cat.color }}
-        >
-          {cat.name}
-        </span>
+        <MailTag key={cat.id} label={cat.name} color={cat.color} />
       ))}
       {matched.length > max && <span className="text-[0.625rem] text-neutral-500">+{matched.length - max}</span>}
     </span>

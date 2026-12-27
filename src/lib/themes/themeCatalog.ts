@@ -1,4 +1,6 @@
 export type ColorThemeId =
+  | 'vivid-dark'
+  | 'vivid-light'
   | 'default-dark'
   | 'default-light'
   | 'oled'
@@ -57,6 +59,20 @@ export interface ThemePreset {
 
 const RAW_PRESETS: readonly ThemePreset[] = [
   // Standard & Comfort
+  {
+    id: 'vivid-dark', label: 'Vivid Dark', description: 'Neutral graphite, bright blue', category: 'standard', isDark: true, counterpartId: 'vivid-light',
+    bgBase: '#18191a', bgSurface: '#18191a', bgElevated: '#232425', bgHover: '#2a2b2c', bgActive: '#303132',
+    border: '#292a2b', borderStrong: '#3a3b3c', textPrimary: '#f3f3f2', textSecondary: '#c5c6c3', textMuted: '#a0a19e',
+    accentDefault: '#0969da', accentHover: '#085fc4', linkColor: '#5ca3ff', emailQuote: '#3a3b3c',
+    headerBg: 'linear-gradient(#222324, #222324)', headerText: '#f3f3f2',
+  },
+  {
+    id: 'vivid-light', label: 'Vivid Light', description: 'Paper white, bright blue', category: 'standard', isDark: false, counterpartId: 'vivid-dark',
+    bgBase: '#ffffff', bgSurface: '#ffffff', bgElevated: '#f5f5f5', bgHover: '#efefee', bgActive: '#e8e8e8',
+    border: '#e6e6e2', borderStrong: '#d9d9d6', textPrimary: '#202120', textSecondary: '#4b4c49', textMuted: '#72736f',
+    accentDefault: '#0969da', accentHover: '#085fc4', linkColor: '#0969da', emailQuote: '#d9d9d6',
+    headerBg: 'linear-gradient(#e4e4e2, #e4e4e2)', headerText: '#202120',
+  },
   {
     id: 'default-dark', label: 'AirSend Dark', description: 'Classic neutral gray', category: 'standard', isDark: true, counterpartId: 'default-light',
     bgBase: '#1f1f1f', bgSurface: '#181818', bgElevated: '#252525', bgHover: '#282828', bgActive: '#333333',
@@ -303,9 +319,10 @@ function withReadableText(preset: ThemePreset): ThemePreset {
   return {
     ...preset,
     textPrimary: readable(preset.textPrimary, 7),
-    textSecondary: readable(preset.textSecondary, 5.5),
+    // Selected rows use these two, so they must read on that colour as well.
+    textSecondary: readableOn(readable(preset.textSecondary, 5.5), [...backgrounds, preset.bgActive], 4.5, preset.isDark),
     textMuted: readable(preset.textMuted, 4.5),
-    linkColor: readable(preset.linkColor, 4.5),
+    linkColor: readableOn(preset.linkColor, [...backgrounds, preset.bgActive], 4.5, preset.isDark),
   };
 }
 

@@ -1,6 +1,6 @@
 import type { ColorThemeId } from './themeCatalog';
 
-export type DesignStyle = 'default' | 'windows' | 'apple' | 'google' | 'outlook' | 'proton';
+export type DesignStyle = 'vivid' | 'default' | 'windows' | 'apple' | 'google' | 'outlook' | 'proton';
 export type SurfaceEffect = 'solid' | 'mica' | 'glass';
 export type StyleHeaderTheme = 'classic' | 'sunset' | 'ocean' | 'circuit' | 'aurora';
 
@@ -30,6 +30,30 @@ export interface DesignStylePreset {
 }
 
 export const DESIGN_STYLE_PRESETS: readonly DesignStylePreset[] = [
+  {
+    id: 'vivid',
+    label: 'Vivid',
+    subtitle: 'Google Sans · colourful folders',
+    badge: 'Recommended',
+    accentHex: '#0969da',
+    recommendedDarkTheme: 'vivid-dark',
+    recommendedLightTheme: 'vivid-light',
+    recommendedHeaderTheme: 'classic',
+    recommendedSurface: 'solid',
+    highlights: ['Google Sans everywhere', 'Coloured folder icons', 'Soft tags & count pills'],
+    preview: {
+      headerBg: '#e4e4e2',
+      headerDarkText: true,
+      railBg: '#ffffff',
+      canvasBg: '#ffffff',
+      panelBg: '#e8e8e8',
+      accent: '#0969da',
+      cardRadius: '10px',
+      buttonRadius: '8px',
+      searchRadius: '8px',
+      activeStyle: 'soft',
+    },
+  },
   {
     id: 'default',
     label: 'Default',
@@ -183,11 +207,10 @@ export function getDesignStylePreset(id?: string): DesignStylePreset {
   return DESIGN_STYLE_PRESETS[0];
 }
 
-export const WINDOWS_APPEARANCE = {
-  designStyle: 'windows',
-  surfaceEffect: 'mica',
-  colorTheme: 'fluent-dark',
-  accentColor: '#0078d4',
+/** The look new accounts start with. Kept here so the pre-paint script and the settings store agree. */
+export const STARTING_LOOK = {
+  designStyle: 'vivid',
+  surfaceEffect: 'solid',
+  colorTheme: 'vivid-dark',
+  accentColor: '#0969da',
 } as const satisfies { designStyle: DesignStyle; surfaceEffect: SurfaceEffect; colorTheme: ColorThemeId; accentColor: string };
-
-export const isWindows = (): boolean => typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent);

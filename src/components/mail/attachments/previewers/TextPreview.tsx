@@ -59,7 +59,7 @@ export function TextPreview({ blob, info }: { blob: Blob; info: AttachmentTypeIn
           <CsvTable text={decoded.text} tab={info.extension === 'tsv'} />
         </div>
       ) : (
-        <div className="flex-1 min-h-0 overflow-auto flex text-xs leading-5 font-mono">
+        <div data-code className="flex-1 min-h-0 overflow-auto flex text-xs leading-5 font-mono">
           {numbers && (
             <pre aria-hidden className="sticky left-0 shrink-0 px-3 py-2 text-right text-neutral-400 bg-neutral-50 dark:bg-neutral-900 select-none border-r border-neutral-200 dark:border-neutral-800">
               {lineNumbers}

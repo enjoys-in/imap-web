@@ -1,4 +1,4 @@
-import { WINDOWS_APPEARANCE } from './stylePresets';
+import { STARTING_LOOK } from './stylePresets';
 import { CORNER_PRESETS, FONT_STACKS } from './customization';
 
 /**
@@ -8,7 +8,7 @@ import { CORNER_PRESETS, FONT_STACKS } from './customization';
 export const THEME_BOOTSTRAP_SCRIPT = `try{
   var m = localStorage.getItem('airsend_theme') || 'dark';
   var raw = localStorage.getItem('airsend_general_settings');
-  var gs = raw ? JSON.parse(raw) : (/Windows/.test(navigator.userAgent) ? ${JSON.stringify(WINDOWS_APPEARANCE)} : {});
+  var gs = Object.assign(${JSON.stringify(STARTING_LOOK)}, raw ? JSON.parse(raw) : {});
   var root = document.documentElement;
   function parseMin(hhmm, fb) {
     var p = String(hhmm || fb).split(':');
@@ -27,7 +27,7 @@ export const THEME_BOOTSTRAP_SCRIPT = `try{
   }
   if (isDark) root.classList.add('dark'); else root.classList.remove('dark');
   root.style.colorScheme = isDark ? 'dark' : 'light';
-  var lightThemes = {'default-light':1,'sepia-light':1,'hc-light':1,'fluent-light':1,'apple-light':1,'google-light':1,'outlook-light':1,'proton-light':1,'catppuccin-latte':1,'solarized-light':1,'github-light':1};
+  var lightThemes = {'vivid-light':1,'default-light':1,'sepia-light':1,'hc-light':1,'fluent-light':1,'apple-light':1,'google-light':1,'outlook-light':1,'proton-light':1,'catppuccin-latte':1,'solarized-light':1,'github-light':1};
   var ct = gs.colorTheme || (isDark ? 'default-dark' : 'default-light');
   var ctDark = !lightThemes[ct];
   if (ctDark !== isDark) ct = isDark ? 'default-dark' : 'default-light';

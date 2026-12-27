@@ -155,7 +155,21 @@ select:-webkit-autofill {
   --text-color-neutral-500: var(--text-secondary);
 }
 
+/* One typeface for every label, number, button and key; only code keeps fixed-width letters. */
 html {
   --font-sans: var(--font-user, var(--font-ui));
+  --font-mono: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --font-code: var(--font-geist-mono), ui-monospace, Consolas, monospace;
   font-family: var(--font-sans);
+}
+:is(button, input, select, textarea, optgroup, kbd, samp) {
+  font-family: inherit;
+}
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+:is(pre, code, [data-code]) {
+  --font-mono: var(--font-code);
+  font-family: var(--font-code);
 }

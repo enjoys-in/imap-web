@@ -109,7 +109,7 @@ export function CalendarToolbar({
   return (
     <div className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-2 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-3 shrink-0 select-none overflow-x-auto no-scrollbar">
       {/* Left: View Switcher (Day/Week/Month) & Date Navigation */}
-      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         {/* View Mode Segmented Controls */}
         <div className="flex items-center p-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 shrink-0">
           {(['Day', 'Week', 'Month'] as CalendarViewMode[]).map((mode) => (
@@ -157,9 +157,9 @@ export function CalendarToolbar({
           {(currentDate || new Date()).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
         </h2>
 
-        {/* User Timezone indicator - hidden on smaller screens */}
+        {/* User Timezone indicator - only where the whole toolbar fits */}
         {timeInfo && (
-          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[0.6875rem] font-medium text-neutral-600 dark:text-neutral-300 shrink-0">
+          <div className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/80 text-[0.6875rem] font-medium text-neutral-600 dark:text-neutral-300 shrink-0">
             <Globe className="w-3.5 h-3.5 text-accent-fg" />
             <span>{timeInfo.timeZone}</span>
             <span className="text-[0.625rem] font-mono text-neutral-400">({timeInfo.tzAbbr})</span>
@@ -173,8 +173,8 @@ export function CalendarToolbar({
         )}
       </div>
 
-      {/* Right: Search & "+ New Schedule" */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      {/* Right: Search & "+ New Schedule". The search box gives way first when space is short. */}
+      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
         {/* Mobile Search Toggle Button */}
         <button
           type="button"
@@ -186,7 +186,7 @@ export function CalendarToolbar({
         </button>
 
         {/* Desktop / Tablet Search Input */}
-        <div className="hidden sm:block relative w-36 md:w-52 lg:w-64">
+        <div className="hidden sm:block relative min-w-16 w-36 md:w-52 lg:w-64">
           <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-2.5" />
           <input
             type="text"
@@ -231,7 +231,7 @@ export function CalendarToolbar({
 
         <button
           onClick={onNewSchedule}
-          className="h-7 sm:h-8 px-2 sm:px-3.5 bg-accent hover:bg-accent-hover active:bg-[#005a9e] text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-xs transition-all cursor-pointer shrink-0"
+          className="h-7 sm:h-8 px-2 sm:px-3.5 bg-accent hover:bg-accent-hover active:bg-accent-hover text-white text-xs font-semibold rounded-lg flex items-center gap-1 shadow-xs transition-all cursor-pointer shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">New event</span>

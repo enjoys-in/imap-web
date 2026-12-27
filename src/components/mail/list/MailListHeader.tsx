@@ -55,7 +55,7 @@ export function MailListHeader({ totalEmailsCount, currentEmailIds, isWideLayout
           >
             {isAllSelected ? <CheckSquare className="w-4 h-4 text-accent-fg" /> : isSomeSelected ? <MinusSquare className="w-4 h-4 text-accent-fg" /> : <Square className="w-4 h-4" />}
           </button>
-          <div className="flex items-center gap-1.5 font-bold text-xs text-neutral-900 dark:text-white">
+          <div className="flex items-center gap-1.5 font-bold text-sm text-neutral-900 dark:text-white">
             <span>{folderTitle}</span>
             <span className="text-[0.625rem] font-normal text-neutral-400">({totalEmailsCount})</span>
           </div>

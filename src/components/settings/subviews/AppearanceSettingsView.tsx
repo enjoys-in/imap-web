@@ -30,7 +30,7 @@ export function AppearanceSettingsView() {
           Appearance & Themes
         </h2>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-          Pick a Look/Style (Default, Windows, Apple, Google, Outlook, Proton) with light and dark themes, then fine-tune typeface, corners, selection, list layout and colors.
+          Pick a Look/Style (Vivid, Default, Windows, Apple, Google, Outlook, Proton) with light and dark themes, then fine-tune typeface, corners, selection, list layout and colors.
         </p>
       </div>
 

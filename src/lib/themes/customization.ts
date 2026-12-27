@@ -8,6 +8,7 @@ import type { DesignStyle } from './stylePresets';
 
 export type FontChoice =
   | 'auto'
+  | 'google'
   | 'native'
   | 'segoe'
   | 'sf'
@@ -25,12 +26,15 @@ export type ListLayout = 'auto' | 'flat' | 'cards';
 const CUSTOM_FONT_MAX_LENGTH = 200;
 
 const GEIST = 'var(--font-geist-sans)';
+/** Google Sans Flex, served with the app (SIL Open Font License). */
+const GOOGLE_SANS = 'var(--font-google-sans)';
 
 export const FONT_STACKS: Record<Exclude<FontChoice, 'auto' | 'custom'>, string> = {
+  google: `${GOOGLE_SANS}, "Google Sans", ${GEIST}, sans-serif`,
   native: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif',
   segoe: `"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", ${GEIST}, Tahoma, sans-serif`,
   sf: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", ${GEIST}, sans-serif`,
-  roboto: `"Google Sans Text", "Google Sans", Roboto, ${GEIST}, Arial, sans-serif`,
+  roboto: `Roboto, ${GOOGLE_SANS}, Arial, sans-serif`,
   inter: `Inter, "Inter Variable", ${GEIST}, -apple-system, BlinkMacSystemFont, sans-serif`,
   geist: `${GEIST}, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif`,
   serif: 'Charter, "Bitstream Charter", Georgia, Cambria, "Times New Roman", serif',
@@ -39,20 +43,22 @@ export const FONT_STACKS: Record<Exclude<FontChoice, 'auto' | 'custom'>, string>
 
 /** The font each Look/Style uses when the font choice is `auto`. */
 export const STYLE_FONT: Record<DesignStyle, Exclude<FontChoice, 'auto' | 'custom'>> = {
+  vivid: 'google',
   default: 'geist',
   windows: 'segoe',
   apple: 'sf',
-  google: 'roboto',
+  google: 'google',
   outlook: 'segoe',
   proton: 'inter',
 };
 
 export const FONT_OPTIONS: readonly { value: FontChoice; label: string; hint: string }[] = [
   { value: 'auto', label: 'Match Look/Style', hint: 'Follows the selected style' },
+  { value: 'google', label: 'Google Sans', hint: 'Vivid · Gmail' },
   { value: 'native', label: 'System UI', hint: 'Your OS default face' },
   { value: 'segoe', label: 'Segoe UI', hint: 'Windows · Outlook' },
   { value: 'sf', label: 'San Francisco', hint: 'Apple · macOS' },
-  { value: 'roboto', label: 'Google Sans / Roboto', hint: 'Gmail · Material' },
+  { value: 'roboto', label: 'Roboto', hint: 'Android · Material' },
   { value: 'inter', label: 'Inter', hint: 'Proton · Modern' },
   { value: 'geist', label: 'Geist', hint: 'AirSend default' },
   { value: 'serif', label: 'Editorial Serif', hint: 'Charter / Georgia' },

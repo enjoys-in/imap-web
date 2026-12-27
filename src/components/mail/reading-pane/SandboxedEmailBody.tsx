@@ -4,7 +4,7 @@ import React, { useMemo, useEffect, useRef, useState } from 'react';
 import { sanitizeEmailHtml } from '@/lib/sanitizeHtml';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
-import { normalizeFontChoice, resolveEffectiveFont, getThemePreset } from '@/lib/themes';
+import { normalizeFontChoice, frameFont, resolveEffectiveFont, getThemePreset } from '@/lib/themes';
 import { Sun, Moon } from '@/components/ui/icons';
 import { extractEntityFromAnchor, linkifyEmailDom, type EmailEntityTarget } from '@/lib/linkifyEmailDom';
 import { EmailEntityMenu } from './EmailEntityMenu';
@@ -88,9 +88,8 @@ export function SandboxedEmailBody({
 
   const srcDoc = useMemo(() => {
     const { bg, text, link, quote } = canvasColors;
-    // The app font, without CSS variables (the iframe doesn't inherit them).
-    const fontCss = resolveEffectiveFont(fontFamily, customFontFamily, designStyle).replace(/var\(--font-geist-[a-z]+\),?\s*/g, '');
-    const basePx = fontSize === 'small' ? 12.5 : fontSize === 'large' ? 15.5 : 13.5;
+    const font = frameFont(resolveEffectiveFont(fontFamily, customFontFamily, designStyle));
+    const basePx = 14 * (fontSize === 'small' ? 0.9 : fontSize === 'large' ? 1.1 : 1);
     const fontSizePx = `${(basePx * zoom).toFixed(2)}px`;
     const darkSurfaceOverride = isDark
       ? `
@@ -117,6 +116,7 @@ export function SandboxedEmailBody({
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <style>
+            ${font.faces}
             * {
               box-sizing: border-box;
               -webkit-user-select: text !important;
@@ -129,7 +129,7 @@ export function SandboxedEmailBody({
               background-color: ${bg} !important;
             }
             body {
-              font-family: ${fontCss};
+              font-family: ${font.family};
               font-size: ${fontSizePx};
               line-height: 1.6;
               color: ${text} !important;

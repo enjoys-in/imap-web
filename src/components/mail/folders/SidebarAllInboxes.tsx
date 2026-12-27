@@ -41,7 +41,7 @@ export function SidebarAllInboxes({ compact = false }: SidebarAllInboxesProps) {
         'w-full flex items-center gap-2 rounded text-sm transition-colors cursor-pointer',
         compact ? 'justify-center p-2' : 'px-2 py-1.5',
         isOpen
-          ? 'bg-[#dbeafa] dark:bg-[#26384d] text-neutral-900 dark:text-white font-semibold'
+          ? 'bg-accent-soft text-neutral-900 dark:text-white font-semibold'
           : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-hover'
       )}
     >

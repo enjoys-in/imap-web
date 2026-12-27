@@ -18,6 +18,7 @@ export function SidebarNavRow({ icon: Icon, iconClassName, label, count = 0, att
   return (
     <button
       type="button"
+      data-ui="nav-row"
       onClick={onClick}
       className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-hover cursor-pointer"
     >
