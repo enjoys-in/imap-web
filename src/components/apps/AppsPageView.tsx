@@ -28,7 +28,8 @@ const APPS: AppLaunchItem[] = [
   { id: 'files', name: 'Cloud Storage & Files', desc: 'Unified explorer for email attachments, folders, and documents', href: '/files', icon: HardDrive, color: 'bg-accent text-white' },
   { id: 'people', name: 'People & Contacts', desc: 'Address book, contact cards, and team directories', href: '/people', icon: Users, color: 'bg-indigo-600 text-white' },
   { id: 'todo', name: 'To Do', desc: 'Task lists, daily priorities, and deadline management', href: '/todo', icon: CheckSquare, color: 'bg-sky-600 text-white' },
-  { id: 'notes', name: 'Sticky Notes', desc: 'Quick capture notes with color tags and instant search', href: '/notes', icon: FileText, color: 'bg-amber-500 text-white' },
+  { id: 'notes', name: 'Notebook', desc: 'Tree of notes, daily journal, tabs, backlinks & quick jump', href: '/notes', icon: FileText, color: 'bg-accent text-white' },
+  { id: 'sticky-notes', name: 'Sticky Notes', desc: 'Quick capture color-coded scratchpads synced with the sidebar', href: '/notes/sticky', icon: FileText, color: 'bg-amber-500 text-white' },
   { id: 'settings', name: 'Preferences', desc: 'Per-account incoming, appearance, junk, sync, and server config', href: '/settings/accounts', icon: Settings, color: 'bg-neutral-600 text-white' },
 ];
 

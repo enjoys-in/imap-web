@@ -7,7 +7,8 @@ window.__RUNTIME_CONFIG__ = {
   "apiVersion": "v1",
   "appName": "AirSend",
   "appVersion": "1.1.0",
-  "nodeEnv": "production",
+  "nodeEnv": "development",
   "defaultTheme": "dark",
-  "enableWebPush": true
+  "enableWebPush": true,
+  "apiKey": ""
 };

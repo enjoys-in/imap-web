@@ -1,11 +1,11 @@
 import React from 'react';
-import { NotesPageView } from '@/components/notes/NotesPageView';
+import { NotebookWorkspace } from '@/components/notes/notebook/NotebookWorkspace';
 
 export const metadata = {
-  title: 'Notes — AirSend',
-  description: 'Quick capture sticky notes, meeting memos, and color-tagged scratchpads.',
+  title: 'Notebook — AirSend',
+  description: 'Hierarchical notes, daily journals, tabs, backlinks, revisions, and quick jump.',
 };
 
 export default function NotesPage() {
-  return <NotesPageView />;
+  return <NotebookWorkspace />;
 }
