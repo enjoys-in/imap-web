@@ -6,6 +6,8 @@ import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { normalizeFontChoice, resolveEffectiveFont, getThemePreset } from '@/lib/themes';
 import { Sun, Moon } from '@/components/ui/icons';
+import { extractEntityFromAnchor, linkifyEmailDom, type EmailEntityTarget } from '@/lib/linkifyEmailDom';
+import { EmailEntityMenu } from './EmailEntityMenu';
 
 interface SandboxedEmailBodyProps {
   bodyHtml?: string;
@@ -29,6 +31,7 @@ export function SandboxedEmailBody({
   zoom = 1,
 }: SandboxedEmailBodyProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [entityMenu, setEntityMenu] = useState<{ target: EmailEntityTarget; position: { x: number; y: number } } | null>(null);
   const { isDark: themeIsDark, preset, accentTokens } = useResolvedTheme();
   const smartDarkInvert = useGeneralSettingsStore((s) => s.smartDarkInvert ?? true);
   const fontFamily = useGeneralSettingsStore((s) => normalizeFontChoice(s.fontFamily));
@@ -170,6 +173,7 @@ export function SandboxedEmailBody({
 
     let observer: ResizeObserver | null = null;
     let lastHeight = 0;
+    let clickCleanup: (() => void) | null = null;
     const imgCleanups: Array<() => void> = [];
     const timers: number[] = [];
 
@@ -194,10 +198,37 @@ export function SandboxedEmailBody({
 
     const attachObservers = () => {
       lastHeight = 0;
-      updateHeight();
       try {
         const doc = iframe.contentDocument || iframe.contentWindow?.document;
         if (!doc) return;
+
+        // Auto-linkify plain-text @mentions, emails, and URLs safely before measuring.
+        linkifyEmailDom(doc);
+
+        clickCleanup?.();
+        const handleDocClick = (e: MouseEvent) => {
+          const el = (e.target as HTMLElement | null)?.closest('a');
+          if (!el) {
+            setEntityMenu(null);
+            return;
+          }
+          const target = extractEntityFromAnchor(el as HTMLAnchorElement);
+          if (!target) return;
+          // Let Ctrl/Cmd+click open web URLs straight away in a new tab.
+          if (target.kind === 'url' && (e.ctrlKey || e.metaKey || e.button === 1)) {
+            return;
+          }
+          e.preventDefault();
+          const rect = iframe.getBoundingClientRect();
+          setEntityMenu({
+            target,
+            position: { x: rect.left + e.clientX, y: rect.top + e.clientY },
+          });
+        };
+        doc.addEventListener('click', handleDocClick);
+        clickCleanup = () => doc.removeEventListener('click', handleDocClick);
+
+        updateHeight();
 
         observer?.disconnect();
         const root = doc.getElementById('as-email-root');
@@ -233,6 +264,7 @@ export function SandboxedEmailBody({
     return () => {
       iframe.removeEventListener('load', attachObservers);
       window.removeEventListener('resize', updateHeight);
+      clickCleanup?.();
       observer?.disconnect();
       imgCleanups.forEach((fn) => fn());
       timers.forEach((id) => window.clearTimeout(id));
@@ -265,6 +297,14 @@ export function SandboxedEmailBody({
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         className="block w-full border-0 min-h-[120px] transition-colors"
       />
+
+      {entityMenu && (
+        <EmailEntityMenu
+          target={entityMenu.target}
+          position={entityMenu.position}
+          onClose={() => setEntityMenu(null)}
+        />
+      )}
     </div>
   );
 }
