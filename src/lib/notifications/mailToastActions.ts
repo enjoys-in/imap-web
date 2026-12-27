@@ -3,19 +3,26 @@ import type { ToastAction } from '@/stores/useToastStore';
 
 const DEFAULT_ACTIONS: NotificationActionType[] = [NOTIFICATION_ACTIONS.OPEN, NOTIFICATION_ACTIONS.READ];
 
-const emit = (name: string, detail: Record<string, unknown>) =>
-  window.dispatchEvent(new CustomEvent(name, { detail }));
+export const MAIL_NOTIFICATION_EVENT = 'airsend:mail-notification-action';
 
-const ACTION_EVENTS: Partial<Record<NotificationActionType, { label: string; event: string; variant?: ToastAction['variant'] }>> = {
-  [NOTIFICATION_ACTIONS.READ]: { label: 'Mark as read', event: 'airsend:mark-read' },
-  [NOTIFICATION_ACTIONS.DELETE]: { label: 'Delete', event: 'airsend:delete-mail', variant: 'danger' },
-  [NOTIFICATION_ACTIONS.ARCHIVE]: { label: 'Archive', event: 'airsend:archive-mail' },
-  [NOTIFICATION_ACTIONS.FLAG]: { label: 'Flag', event: 'airsend:flag-mail' },
+export interface MailNotificationDetail {
+  action: NotificationActionType;
+  /** Folder path the new mail arrived in. */
+  path: string;
+  uid?: number;
+}
+
+const BUTTONS: Record<NotificationActionType, Pick<ToastAction, 'label' | 'variant'>> = {
+  [NOTIFICATION_ACTIONS.OPEN]: { label: 'Open' },
+  [NOTIFICATION_ACTIONS.READ]: { label: 'Mark as read' },
+  [NOTIFICATION_ACTIONS.DELETE]: { label: 'Delete', variant: 'danger' },
+  [NOTIFICATION_ACTIONS.ARCHIVE]: { label: 'Archive' },
+  [NOTIFICATION_ACTIONS.FLAG]: { label: 'Flag' },
 };
 
 /**
  * Buttons on a new-mail banner, in the order chosen under Customize actions.
- * They fire the window events MailActionController listens for.
+ * useNotificationMailActions runs them.
  */
 export function buildMailToastActions(
   chosen: readonly NotificationActionType[] | undefined,
@@ -23,11 +30,9 @@ export function buildMailToastActions(
   uid: number | undefined
 ): ToastAction[] {
   return (chosen?.length ? chosen : DEFAULT_ACTIONS).flatMap((action): ToastAction[] => {
-    if (action === NOTIFICATION_ACTIONS.OPEN) {
-      return [{ label: 'Open', onClick: () => emit('airsend:open-folder', { path }) }];
-    }
-    const spec = ACTION_EVENTS[action];
-    if (!spec || !uid) return [];
-    return [{ label: spec.label, variant: spec.variant, onClick: () => emit(spec.event, { uid, path }) }];
+    const button = BUTTONS[action];
+    if (!button || (!uid && action !== NOTIFICATION_ACTIONS.OPEN)) return [];
+    const detail: MailNotificationDetail = { action, path, uid };
+    return [{ ...button, onClick: () => window.dispatchEvent(new CustomEvent(MAIL_NOTIFICATION_EVENT, { detail })) }];
   });
 }
