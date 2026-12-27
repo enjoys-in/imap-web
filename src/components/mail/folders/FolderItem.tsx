@@ -13,6 +13,7 @@ import {
   Bookmark,
   FileText,
   Users,
+  RefreshCw,
 } from '@/components/ui/icons';
 import { MailFolder, SpecialFolder } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
@@ -22,6 +23,7 @@ interface FolderItemProps {
   folder: MailFolder;
   isSelected: boolean;
   onSelect: (folderId: string) => void;
+  onRefresh?: (folder: MailFolder) => Promise<void> | void;
   onContextMenu?: (e: React.MouseEvent, folder: MailFolder) => void;
   onDropEmail?: (emailId: string, folderId: string) => void;
 }
@@ -55,10 +57,12 @@ export const FolderItem = React.memo(function FolderItem({
   folder,
   isSelected,
   onSelect,
+  onRefresh,
   onContextMenu,
   onDropEmail,
 }: FolderItemProps) {
   const [isDragOver, setIsDragOver] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const sidebarMode = useGeneralSettingsStore((s) => s.sidebarMode || 'expanded');
   const folderBadgeStyle = useGeneralSettingsStore((s) => s.folderBadgeStyle || 'unread');
   const isCompact = sidebarMode === 'compact';
@@ -88,18 +92,39 @@ export const FolderItem = React.memo(function FolderItem({
     }
   };
 
+  const handleRefresh = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!onRefresh || isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      await onRefresh(folder);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onSelect(folder.id);
+    }
+  };
+
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       data-ui="folder-item"
       data-active={isSelected ? 'true' : 'false'}
       title={folder.displayName}
       onClick={() => onSelect(folder.id)}
+      onKeyDown={handleKeyDown}
       onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={cn(
-        'w-full flex items-center rounded-md text-sm transition-all text-left select-none group relative',
+        'w-full flex items-center rounded-md text-sm transition-all text-left select-none group relative cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent',
         isCompact ? 'justify-center px-0 py-2' : 'justify-between px-3 py-1.5',
         isSelected
           ? 'bg-accent-soft text-accent-fg font-semibold dark:bg-neutral-800 dark:text-white shadow-xs'
@@ -107,7 +132,7 @@ export const FolderItem = React.memo(function FolderItem({
         isDragOver && 'border-2 border-dashed border-accent bg-accent/10 dark:bg-accent/20 text-accent-fg'
       )}
     >
-      <div className={cn('flex items-center', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
+      <div className={cn('flex items-center min-w-0', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
         <Icon
           className={cn(
             'w-4 h-4 shrink-0 transition-colors',
@@ -119,21 +144,43 @@ export const FolderItem = React.memo(function FolderItem({
         {!isCompact && <span className="truncate">{folder.displayName}</span>}
       </div>
 
-      {badgeValue > 0 && !isCompact && (
-        <span
-          className={cn(
-            'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors',
-            isSelected
-              ? 'bg-accent text-white dark:bg-neutral-700 dark:text-white'
-              : 'text-neutral-500 dark:text-neutral-400'
+      {!isCompact && (onRefresh || badgeValue > 0) && (
+        <div className="flex items-center gap-1 shrink-0 ml-1.5">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={(e) => void handleRefresh(e)}
+              disabled={isRefreshing}
+              title={`Refresh ${folder.displayName} from server`}
+              aria-label={`Refresh ${folder.displayName} from server`}
+              className={cn(
+                'p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-opacity cursor-pointer disabled:cursor-wait',
+                isSelected
+                  ? 'text-accent-fg/80 hover:text-accent-fg dark:text-neutral-300 dark:hover:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white',
+                isRefreshing ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+              )}
+            >
+              <RefreshCw className={cn('w-3.5 h-3.5', isRefreshing && 'animate-spin')} />
+            </button>
           )}
-        >
-          {folder.displayName === 'Notes' ? `[${badgeValue}]` : badgeValue}
-        </span>
+          {badgeValue > 0 && (
+            <span
+              className={cn(
+                'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors min-w-[1.25rem] text-center',
+                isSelected
+                  ? 'bg-accent text-white dark:bg-neutral-700 dark:text-white'
+                  : 'text-neutral-500 dark:text-neutral-400'
+              )}
+            >
+              {folder.displayName === 'Notes' ? `[${badgeValue}]` : badgeValue}
+            </span>
+          )}
+        </div>
       )}
       {badgeValue > 0 && isCompact && (
         <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" />
       )}
-    </button>
+    </div>
   );
 });

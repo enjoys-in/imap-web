@@ -3,6 +3,10 @@
 import React, { useCallback, useState } from 'react';
 import { ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
+import { useFolderStore } from '@/stores/useFolderStore';
+import { useToastStore } from '@/stores/useToastStore';
+import { syncSingleFolder } from '@/lib/api/handlers/folder';
+import { refreshFolderEmails } from '@/lib/mailSync';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { useFolders, useAccounts } from '@/hooks/useEmailsQuery';
 import { FolderListSkeleton } from './FolderListSkeleton';
@@ -73,6 +77,30 @@ export function FolderSidebar({
     dispatchMailAction({ action: 'move-to', targetEmailId: emailId, folderId });
   };
 
+  const handleRefreshFolder = useCallback(
+    async (folder: MailFolder) => {
+      const targetAccountId = folder.accountId || activeAccId || undefined;
+      try {
+        await syncSingleFolder(folder.fullName);
+        if (targetAccountId) {
+          await useFolderStore.getState().syncFolders(targetAccountId, folder.id);
+        }
+        if (currentFolder === folder.id) {
+          await useMailStore.getState().fetchEmails(folder.id, targetAccountId, { force: true });
+        } else {
+          await refreshFolderEmails(folder, targetAccountId, { stored: false });
+        }
+      } catch (err) {
+        useToastStore.getState().addToast({
+          title: `Couldn't refresh ${folder.displayName}`,
+          description: err instanceof Error ? err.message : 'Server did not respond.',
+          type: 'error',
+        });
+      }
+    },
+    [activeAccId, currentFolder]
+  );
+
   return (
     <div
       data-ui="sidebar"
@@ -111,6 +139,7 @@ export function FolderSidebar({
                         folder={folder}
                         isSelected={currentFolder === folder.id}
                         onSelect={handleSelect}
+                        onRefresh={handleRefreshFolder}
                         onContextMenu={handleContextMenu}
                         onDropEmail={handleDropEmail}
                       />
@@ -171,6 +200,7 @@ export function FolderSidebar({
                         folder={folder}
                         isSelected={currentFolder === folder.id}
                         onSelect={handleSelect}
+                        onRefresh={handleRefreshFolder}
                         onContextMenu={handleContextMenu}
                         onDropEmail={handleDropEmail}
                       />

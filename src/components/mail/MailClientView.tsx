@@ -87,6 +87,15 @@ export function MailClientView({
   const isUnifiedInbox = useUnifiedInboxHash();
 
   useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (isUnifiedInbox) {
+      document.title = 'All Inboxes — AirSend';
+    } else if (activeFolder?.displayName) {
+      document.title = `${activeFolder.displayName} — AirSend`;
+    }
+  }, [isUnifiedInbox, activeFolder?.displayName]);
+
+  useEffect(() => {
     const handleOpenPopout = (e: CustomEvent<{ mailId: string }>) => {
       if (e.detail?.mailId) setPopoutMailId(e.detail.mailId);
     };
