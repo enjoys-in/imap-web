@@ -218,11 +218,14 @@ const DEFAULT_SETTINGS = {
   restorePreviousWindows: true,
 };
 
+export const defaultGeneralSettings = () =>
+  isWindows() ? { ...DEFAULT_SETTINGS, ...WINDOWS_APPEARANCE } : DEFAULT_SETTINGS;
+
 function loadSettings() {
   if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return isWindows() ? { ...DEFAULT_SETTINGS, ...WINDOWS_APPEARANCE } : DEFAULT_SETTINGS;
+    if (!raw) return defaultGeneralSettings();
     const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
     merged.fontFamily = normalizeFontChoice(merged.fontFamily);
     delete (merged as { customCss?: unknown }).customCss;

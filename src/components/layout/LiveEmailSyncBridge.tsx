@@ -16,6 +16,8 @@ import { notifyNewMail } from '@/lib/notifications/newMailNotifier';
 import { applyIncomingFilters, predictIncomingFilters } from '@/lib/mailFilters/incomingFilters';
 import { refreshScreenerFromServer } from '@/lib/mailFilters/serverSync';
 import { useInboxTabsSync } from '@/hooks/useInboxTabsSync';
+import { usePreferencesSync } from '@/hooks/usePreferencesSync';
+import { refreshPreferences } from '@/lib/preferences/preferencesSync';
 import { useMailFilterSync } from '@/hooks/useMailFilterSync';
 import { useToastStore } from '@/stores/useToastStore';
 import { isServerFilteringActive } from '@/stores/useServerFilteringStore';
@@ -30,6 +32,7 @@ export function LiveEmailSyncBridge() {
   usePushSubscriptionSync(isAuthenticated);
   useMailFilterSync(isAuthenticated, account?.id ?? account?.email);
   useInboxTabsSync(isAuthenticated ? account?.id : undefined);
+  usePreferencesSync(isAuthenticated ? account?.id : undefined, account?.email);
 
   useEmailStream({
     onMailboxChange: (data) => {
@@ -54,6 +57,7 @@ export function LiveEmailSyncBridge() {
     onMessageFlags: (data) => {
       if (isAuthenticated) handleMessageFlags(data);
     },
+    onPreferencesChange: (data) => refreshPreferences(data.revision),
     onQuotaUpdate: (data) => {
       if (isAuthenticated) handleQuotaUpdate(data);
     },

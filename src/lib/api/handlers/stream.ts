@@ -17,6 +17,7 @@ export enum EmailStreamEventType {
   SYNC_FOLDER = 'sync:folder',
   SYNC_COMPLETE = 'sync:complete',
   JOB_STATUS = 'job:status',
+  PREFERENCES_CHANGE = 'preferences:change',
 }
 
 // Alias for convenience
@@ -31,6 +32,10 @@ export interface FolderTotalsPayload {
   quota?: StorageQuotaInfo | null;
   quotaDeferred?: boolean;
   reason?: MutationReason;
+}
+
+export interface PreferencesChangeEventPayload {
+  revision: number;
 }
 
 export interface QuotaUpdateEventPayload {
@@ -118,6 +123,7 @@ export interface EmailStreamHandlers {
   onSyncFolder?: (data: SyncFolderEventPayload) => void;
   onSyncComplete?: (data: SyncCompleteEventPayload) => void;
   onJobStatus?: (data: JobStatusEventPayload) => void;
+  onPreferencesChange?: (data: PreferencesChangeEventPayload) => void;
   onError?: (err: Event) => void;
   onEvent?: (eventType: EmailStreamEventType, data: any) => void;
 }
@@ -171,6 +177,7 @@ export function subscribeToEmailStream(handlers: EmailStreamHandlers): () => voi
   registerListener(EmailStreamEventType.SYNC_FOLDER, handlers.onSyncFolder);
   registerListener(EmailStreamEventType.SYNC_COMPLETE, handlers.onSyncComplete);
   registerListener(EmailStreamEventType.JOB_STATUS, handlers.onJobStatus);
+  registerListener(EmailStreamEventType.PREFERENCES_CHANGE, handlers.onPreferencesChange);
 
   eventSource.onerror = (err) => {
     handlers.onError?.(err);

@@ -20,6 +20,7 @@ interface SecurityState {
   trustSender: (email: string) => void;
   untrustSender: (email: string) => void;
   setBlockTrackingPixels: (enabled: boolean) => void;
+  replacePreferences: (next: Pick<SecurityState, 'trustedImageSenders' | 'blockTrackingPixels'>) => void;
   addKey: (key: StoredSecurityKey) => void;
   deleteKey: (id: string) => void;
 }
@@ -84,6 +85,7 @@ export const useSecurityStore = create<SecurityState>((set) => ({
       save({ ...s, blockTrackingPixels });
       return { blockTrackingPixels };
     }),
+  replacePreferences: (next) => set((s) => { save({ ...s, ...next }); return next; }),
   addKey: (key) =>
     set((s) => {
       const keys = [key, ...s.keys];

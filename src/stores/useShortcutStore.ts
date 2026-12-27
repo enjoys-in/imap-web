@@ -40,11 +40,14 @@ interface ShortcutState extends PersistedShortcuts {
   removeBinding: (actionId: ShortcutActionId, binding: string) => void;
   resetAction: (actionId: ShortcutActionId) => void;
   resetAll: () => void;
+  replaceAll: (stored: unknown) => void;
 }
+
+const NO_CHANGES: PersistedShortcuts = { preset: DEFAULT_SHORTCUT_PRESET, overrides: {} };
 
 const initial = readPersisted<PersistedShortcuts>(
   STORAGE_KEY,
-  { preset: DEFAULT_SHORTCUT_PRESET, overrides: {} },
+  NO_CHANGES,
   isPersisted
 );
 
@@ -74,5 +77,7 @@ export const useShortcutStore = create<ShortcutState>((set, get) => {
       commit({ preset, overrides: next });
     },
     resetAll: () => commit({ preset: get().preset, overrides: {} }),
+    replaceAll: (stored) =>
+      commit(isPersisted(stored) ? { preset: stored.preset, overrides: stored.overrides } : NO_CHANGES),
   };
 });

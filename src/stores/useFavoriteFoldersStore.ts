@@ -11,6 +11,7 @@ const HIDDEN_PREFIX = '-';
 interface FavoriteFoldersState {
   favoriteIds: string[];
   toggle: (folderId: string) => void;
+  replaceAll: (favoriteIds: string[]) => void;
 }
 
 const isDefaultFavorite = (folder: Pick<MailFolder, 'displayName'>): boolean => folder.displayName === 'Notes';
@@ -22,6 +23,10 @@ export function isFavoriteFolder(folder: Pick<MailFolder, 'id' | 'displayName'>,
 
 export const useFavoriteFoldersStore = create<FavoriteFoldersState>((set) => ({
   favoriteIds: readPersisted<string[]>(STORAGE_KEY, [], isArray),
+  replaceAll: (favoriteIds) => {
+    writePersisted(STORAGE_KEY, favoriteIds);
+    set({ favoriteIds });
+  },
   toggle: (folderId) =>
     set((state) => {
       const folder = getRegisteredFolder(folderId);

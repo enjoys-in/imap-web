@@ -67,6 +67,7 @@ interface MailMetaState {
   addAlias: (alias: SendAsAlias) => void;
   deleteAlias: (id: string) => void;
   setDefaultAlias: (id: string) => void;
+  replacePreferences: (stored: unknown) => void;
 }
 
 type PersistedShape = Pick<
@@ -74,15 +75,29 @@ type PersistedShape = Pick<
   'rules' | 'categories' | 'signatures' | 'defaultNewSigByAccount' | 'defaultReplySigByAccount' | 'aliases'
 >;
 
-function load(): PersistedShape {
-  const empty: PersistedShape = {
-    rules: [],
-    categories: DEFAULT_CATEGORIES,
-    signatures: [],
-    defaultNewSigByAccount: {},
-    defaultReplySigByAccount: {},
-    aliases: [],
+type MailMetaPreferences = Omit<PersistedShape, 'rules'>;
+
+export const mailMetaPreferences = (s: MailMetaPreferences): MailMetaPreferences => ({
+  categories: s.categories,
+  signatures: s.signatures,
+  defaultNewSigByAccount: s.defaultNewSigByAccount,
+  defaultReplySigByAccount: s.defaultReplySigByAccount,
+  aliases: s.aliases,
+});
+
+function validPreferences(stored: unknown): MailMetaPreferences {
+  const p = (stored && typeof stored === 'object' ? stored : {}) as Partial<MailMetaPreferences>;
+  return {
+    categories: Array.isArray(p.categories) && p.categories.length ? p.categories : DEFAULT_CATEGORIES,
+    signatures: Array.isArray(p.signatures) ? p.signatures : [],
+    defaultNewSigByAccount: p.defaultNewSigByAccount || {},
+    defaultReplySigByAccount: p.defaultReplySigByAccount || {},
+    aliases: Array.isArray(p.aliases) ? p.aliases : [],
   };
+}
+
+function load(): PersistedShape {
+  const empty: PersistedShape = { rules: [], ...validPreferences(null) };
   if (typeof window === 'undefined') return empty;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -90,11 +105,7 @@ function load(): PersistedShape {
     const p = JSON.parse(raw);
     return {
       rules: Array.isArray(p.rules) ? p.rules : [],
-      categories: Array.isArray(p.categories) && p.categories.length ? p.categories : DEFAULT_CATEGORIES,
-      signatures: Array.isArray(p.signatures) ? p.signatures : [],
-      defaultNewSigByAccount: p.defaultNewSigByAccount || {},
-      defaultReplySigByAccount: p.defaultReplySigByAccount || {},
-      aliases: Array.isArray(p.aliases) ? p.aliases : [],
+      ...validPreferences(p),
     };
   } catch {
     return empty;
@@ -118,6 +129,11 @@ function save(s: MailMetaState) {
 
 export const useMailMetaStore = create<MailMetaState>((set) => ({
   ...load(),
+  replacePreferences: (stored) => set((s) => {
+    const next = validPreferences(stored);
+    save({ ...s, ...next });
+    return next;
+  }),
   setRules: (rules) => set((s) => { const n = { ...s, rules }; save(n); return { rules }; }),
   addRule: (rule) => set((s) => { const rules = [rule, ...s.rules]; const n = { ...s, rules }; save(n); return { rules }; }),
   toggleRule: (id) => set((s) => {

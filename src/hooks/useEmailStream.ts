@@ -16,6 +16,7 @@ import {
   type SyncFolderEventPayload,
   type SyncCompleteEventPayload,
   type JobStatusEventPayload,
+  type PreferencesChangeEventPayload,
 } from '@/lib/api';
 
 /**
@@ -32,6 +33,7 @@ export type AirSendEventMap = {
   [EmailStreamEventType.SYNC_FOLDER]: SyncFolderEventPayload;
   [EmailStreamEventType.SYNC_COMPLETE]: SyncCompleteEventPayload;
   [EmailStreamEventType.JOB_STATUS]: JobStatusEventPayload;
+  [EmailStreamEventType.PREFERENCES_CHANGE]: PreferencesChangeEventPayload;
 };
 
 const JOB_LABELS: Record<string, string> = {
@@ -161,6 +163,7 @@ export function useEmailStream(callbacks?: EmailStreamHandlers): void {
         announceJob(data);
         callbacksRef.current?.onJobStatus?.(data);
       },
+      onPreferencesChange: (data) => callbacksRef.current?.onPreferencesChange?.(data),
       onError: (err) => {
         callbacksRef.current?.onError?.(err);
       },

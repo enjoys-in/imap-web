@@ -16,7 +16,7 @@ export interface SavedSearchFolder {
 
 const STORAGE_KEY = 'airsend_inbox_workflow_v1';
 
-const DEFAULT_SMART_FOLDERS: SavedSearchFolder[] = [
+export const DEFAULT_SMART_FOLDERS: SavedSearchFolder[] = [
   { id: 'sf-unread-att', name: 'Unread w/ Files', query: 'is:unread has:attachment' },
 ];
 
@@ -36,6 +36,7 @@ interface InboxWorkflowState {
   replaceTabSettings: (settings: InboxTabSettings) => void;
   addSavedSearch: (name: string, query: string) => void;
   removeSavedSearch: (id: string) => void;
+  replaceSavedSearches: (savedSearches: SavedSearchFolder[]) => void;
 }
 
 function load() {
@@ -144,6 +145,7 @@ export const useInboxWorkflowStore = create<InboxWorkflowState>((set) => ({
       save({ ...s, savedSearches });
       return { savedSearches };
     }),
+  replaceSavedSearches: (savedSearches) => set((s) => { save({ ...s, savedSearches }); return { savedSearches }; }),
   removeSavedSearch: (id) =>
     set((s) => {
       const savedSearches = s.savedSearches.filter((x) => x.id !== id);

@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import type { JsonObject } from '@/lib/preferences/mergePatch';
 import type { PerAccountSettings } from '@/types/perAccountSettings';
 import { getDefaultPerAccountSettings, normalizePerAccountSettings } from '@/lib/accountSettingsDefaults';
 
@@ -17,7 +18,7 @@ interface AccountSettingsStoreState {
     category: K,
     updates: Partial<PerAccountSettings[K]>
   ) => void;
-  saveFullSettings: (accountId: string, settings: PerAccountSettings) => void;
+  saveFullSettings: (accountId: string, settings: PerAccountSettings | JsonObject) => void;
 }
 
 function loadPersistedSettings(): SettingsMap {

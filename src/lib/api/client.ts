@@ -20,6 +20,12 @@ export {
 export { moldApiResponse, type ApiResponse } from './moldResponse';
 export { DIRECT_BASE_URL_ROUTES, isDirectBaseUrlRoute, resolveEndpointUrl } from './directBaseRoutes';
 
+export class ApiHttpError extends Error {
+  constructor(message: string, readonly httpStatus: number) {
+    super(message);
+  }
+}
+
 export interface ApiRequestOptions extends RequestInit {
   skipAuth?: boolean;
   /** Send this session token instead of the active account's. */
@@ -140,7 +146,7 @@ async function performRequest<T>(
       if (json && typeof json === 'object') {
         errorMsg = json.message || json.error || errorMsg;
       }
-      throw new Error(errorMsg);
+      throw new ApiHttpError(errorMsg, res.status);
     }
 
     const molded = moldApiResponse<T>(json, res.status, res.statusText);
@@ -150,7 +156,7 @@ async function performRequest<T>(
   if (!res.ok) {
     if (res.status === 401 && targetsImapApi(url)) reportUnauthorized(sentToken);
     const errorText = await res.text().catch(() => '');
-    throw new Error(errorText || `HTTP ${res.status}: ${res.statusText}`);
+    throw new ApiHttpError(errorText || `HTTP ${res.status}: ${res.statusText}`, res.status);
   }
 
   const text = await res.text();

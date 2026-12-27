@@ -10,7 +10,7 @@ export interface EmailTemplate {
   isCustom?: boolean;
 }
 
-const DEFAULT_TEMPLATES: EmailTemplate[] = [
+export const DEFAULT_TEMPLATES: EmailTemplate[] = [
   {
     id: 'tmpl-meeting-followup',
     name: 'Meeting Follow-up & Next Steps',
