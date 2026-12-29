@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { MailWarning, Settings, X } from '@/components/ui/icons';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
+import { useMailDelivery } from '@/hooks/settings/useMailDelivery';
 
 interface CalendarSmtpBannerProps {
   calendar: UserCalendar | null;
@@ -14,9 +15,9 @@ export function CalendarSmtpBanner({
   onConfigureSmtp,
 }: CalendarSmtpBannerProps) {
   const [dismissedForId, setDismissedForId] = useState<string | null>(null);
+  const { delivery } = useMailDelivery(calendar?.id ?? '');
 
-  // If no calendar, or calendar already has BYO SMTP, or user dismissed for this calendar, do not show banner
-  if (!calendar || calendar.hasByoSmtp || dismissedForId === calendar.id) {
+  if (!calendar || !delivery || delivery.route || dismissedForId === calendar.id) {
     return null;
   }
 
@@ -31,10 +32,10 @@ export function CalendarSmtpBanner({
         </span>
         <div>
           <span className="font-semibold">
-            Outgoing invitations disabled for &ldquo;{calendar.name}&rdquo;
+            &ldquo;{calendar.name}&rdquo; can&rsquo;t email invitations
           </span>
           <span className="text-amber-700 dark:text-amber-300 ml-1.5 hidden sm:inline">
-            — Configure custom SMTP to deliver email invitations &amp; RSVP links to external guests.
+            — Choose how invitations and replies are sent to your guests.
           </span>
         </div>
       </div>
@@ -46,7 +47,7 @@ export function CalendarSmtpBanner({
           className="px-3 py-1 rounded-md font-semibold bg-amber-700 hover:bg-amber-800 text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
         >
           <Settings className="w-3.5 h-3.5" />
-          <span>Configure SMTP</span>
+          <span>Set up sending</span>
         </button>
         <button
           type="button"

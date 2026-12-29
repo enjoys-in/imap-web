@@ -46,6 +46,7 @@ const toProject = (calendar: UserCalendar): ProjectItem => ({
   hasByoSmtp: calendar.hasByoSmtp,
   byoSmtpFrom: calendar.byoSmtpFrom,
   canSendInvitations: calendar.canSendInvitations,
+  isCalendar: true,
 });
 
 function appointmentToCalendarEvent(apt: Appointment): CalendarEvent {

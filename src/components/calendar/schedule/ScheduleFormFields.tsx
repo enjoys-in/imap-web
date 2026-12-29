@@ -19,7 +19,7 @@ interface ScheduleFormFieldsProps {
   attendees: string[];
   onAddAttendee: (email: string) => void;
   onRemoveAttendee: (email: string) => void;
-  hasByoSmtp?: boolean;
+  canEmailInvites?: boolean;
   timeRowNode?: React.ReactNode;
   location: string;
   setLocation: (loc: string) => void;
@@ -36,7 +36,7 @@ interface ScheduleFormFieldsProps {
 export function ScheduleFormFields({
   title, setTitle, selectedCharm, setSelectedCharm,
   attendees, onAddAttendee, onRemoveAttendee,
-  hasByoSmtp,
+  canEmailInvites,
   timeRowNode,
   location, setLocation, hasOnlineMeeting, setHasOnlineMeeting,
   meetUrl, setMeetUrl, description, setDescription, agenda, setAgenda,
@@ -184,10 +184,10 @@ export function ScheduleFormFields({
           </button>
         </div>
 
-        {hasByoSmtp === false && attendees.length > 0 && (
+        {canEmailInvites === false && attendees.length > 0 && (
           <div className="flex items-center gap-1.5 mt-1.5 text-[0.6875rem] text-amber-400 bg-amber-950/30 border border-amber-900/40 px-2.5 py-1 rounded-md">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-            <span>This calendar has no SMTP configured. External invitees will not receive email invitations.</span>
+            <span>This calendar can&rsquo;t email invitations right now, so guests won&rsquo;t get one by email.</span>
           </div>
         )}
       </div>

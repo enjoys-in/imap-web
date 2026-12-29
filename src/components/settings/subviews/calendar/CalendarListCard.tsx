@@ -2,8 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { RefreshCw, Mail, CheckCircle2, AlertTriangle } from '@/components/ui/icons';
+import { RefreshCw, Mail } from '@/components/ui/icons';
 import { CalendarSyncFrequency } from './CalendarSyncFrequency';
+import { CalendarDeliveryBadge } from '@/components/calendar/CalendarDeliveryBadge';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 import type { CalendarsStatus } from '@/stores/useCalendarsStore';
 
@@ -138,32 +139,16 @@ export function CalendarListCard({
 
               {/* SMTP Status & Actions */}
               <div className="flex items-center gap-2 shrink-0 self-start sm:self-center pl-6 sm:pl-0">
-                {calendar.hasByoSmtp ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                    <CheckCircle2 className="w-3 h-3 shrink-0" />
-                    <span className="max-w-[150px] truncate" title={calendar.byoSmtpFrom || 'Configured'}>
-                      SMTP: {calendar.byoSmtpFrom || 'Active'}
-                    </span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
-                    <AlertTriangle className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
-                    <span>No SMTP (Cannot send invites)</span>
-                  </span>
-                )}
+                <CalendarDeliveryBadge calendarId={calendar.id} variant="pill" />
 
                 {onConfigureSmtp && (
                   <button
                     type="button"
                     onClick={() => onConfigureSmtp(calendar)}
-                    className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 ${
-                      calendar.hasByoSmtp
-                        ? 'bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700'
-                        : 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
-                    }`}
+                    className="px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors flex items-center gap-1.5 shrink-0 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700"
                   >
                     <Mail className="w-3 h-3" />
-                    <span>{calendar.hasByoSmtp ? 'Manage SMTP' : 'Configure SMTP'}</span>
+                    <span>Sending</span>
                   </button>
                 )}
               </div>

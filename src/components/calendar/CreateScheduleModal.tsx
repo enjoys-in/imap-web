@@ -9,6 +9,7 @@ import { ScheduleMiniCanvas } from './schedule/ScheduleMiniCanvas';
 import { formatTimeDisplay } from './schedule/scheduleConstants';
 import { cn } from '@/lib/utils';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';
+import { useMailDelivery } from '@/hooks/settings/useMailDelivery';
 
 interface CreateScheduleModalProps {
   open: boolean;
@@ -45,6 +46,7 @@ export function CreateScheduleModal({
   const [attendees, setAttendees] = useState<string[]>([]);
   const calendars = useCalendarsStore((s) => s.calendars);
   const activeCal = calendars.find((c) => c.isDefault) || calendars[0];
+  const { delivery } = useMailDelivery(activeCal?.id ?? '');
   const [location, setLocation] = useState(initialEvent?.category || '');
   const [hasOnlineMeeting, setHasOnlineMeeting] = useState(Boolean(initialEvent?.meetUrl));
   const [meetUrl, setMeetUrl] = useState(initialEvent?.meetUrl || '');
@@ -166,7 +168,7 @@ export function CreateScheduleModal({
               selectedCharm={selectedCharm}
               setSelectedCharm={setSelectedCharm}
               attendees={attendees}
-              hasByoSmtp={activeCal?.hasByoSmtp}
+              canEmailInvites={delivery ? Boolean(delivery.route) : undefined}
               onAddAttendee={(e) => attendees.length < 3000 && !attendees.includes(e) && setAttendees([...attendees, e])}
               onRemoveAttendee={(e) => setAttendees(attendees.filter((a) => a !== e))}
               timeRowNode={

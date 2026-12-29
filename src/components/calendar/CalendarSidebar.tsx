@@ -16,11 +16,10 @@ import {
   Command,
   Share2,
   CalendarClock,
-  Mail,
-  AlertTriangle,
   RefreshCw,
 } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { CalendarDeliveryBadge } from './CalendarDeliveryBadge';
 import { useTeamAvailabilityStore } from '@/stores/useTeamAvailabilityStore';
 import { useRightAppsStore } from '@/stores/useRightAppsStore';
 
@@ -32,6 +31,7 @@ export interface ProjectItem {
   hasByoSmtp?: boolean;
   byoSmtpFrom?: string;
   canSendInvitations?: boolean;
+  isCalendar?: boolean;
 }
 
 interface CalendarSidebarProps {
@@ -249,21 +249,7 @@ export function CalendarSidebar({
                           <RefreshCw className={cn('w-3.5 h-3.5', isSyncing && 'animate-spin text-accent-fg')} />
                         </button>
                       )}
-                      {proj.hasByoSmtp ? (
-                        <span
-                          title={`BYO SMTP configured (${proj.byoSmtpFrom || 'Active'})`}
-                          className="text-emerald-500 hover:text-emerald-600 p-0.5"
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                        </span>
-                      ) : (
-                        <span
-                          title="Missing SMTP: Outgoing invitations are disabled"
-                          className="text-amber-500 hover:text-amber-600 p-0.5"
-                        >
-                          <AlertTriangle className="w-3.5 h-3.5" />
-                        </span>
-                      )}
+                      {proj.isCalendar && <CalendarDeliveryBadge calendarId={proj.id} variant="icon" />}
                       {onConfigureSmtp && (
                         <button
                           type="button"
@@ -271,7 +257,7 @@ export function CalendarSidebar({
                             e.stopPropagation();
                             onConfigureSmtp(proj.id);
                           }}
-                          title="Configure SMTP settings"
+                          title="Invitation sending"
                           className="opacity-0 group-hover:opacity-100 p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded hover:bg-neutral-300/50 dark:hover:bg-neutral-700 transition-opacity"
                         >
                           <Settings className="w-3.5 h-3.5" />
