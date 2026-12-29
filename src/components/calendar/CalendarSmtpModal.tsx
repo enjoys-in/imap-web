@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Mail, CheckCircle2, AlertCircle, Loader2, X, Trash2, Send } from '@/components/ui/icons';
 import type { UserCalendar } from '@/lib/api/handlers/calendar';
 import {
@@ -11,6 +12,20 @@ import {
   type CalendarSmtpConfig,
 } from '@/lib/api/handlers/calendar';
 import { useCalendarsStore } from '@/stores/useCalendarsStore';
+import { useToastStore } from '@/stores/useToastStore';
+import { useSession } from '@/components/providers/SessionProvider';
+import { useMailDelivery } from '@/hooks/settings/useMailDelivery';
+import { setMailDelivery } from '@/lib/api/handlers/calendarAdmin';
+import { shareAccountSmtpWithCalendar } from '@/lib/api/handlers/calendarAccountSmtp';
+import {
+  canShareAccountSmtp,
+  deliveryDescription,
+  initialChoice,
+  isAccountSmtp,
+  isAirSendAvailable,
+  type SendingChoice,
+} from '@/lib/calendarDelivery';
+import { CalendarSendingChooser, type SendingOption } from './CalendarSendingChooser';
 
 interface CalendarSmtpModalProps {
   open: boolean;
@@ -43,6 +58,12 @@ export function CalendarSmtpModal({
   const [encryption, setEncryption] = useState<'starttls' | 'ssl' | 'none'>('starttls');
 
   const [existingConfig, setExistingConfig] = useState<CalendarSmtpConfig | null>(null);
+  const [choice, setChoice] = useState<SendingChoice | null>(null);
+  const [applying, setApplying] = useState(false);
+  const { account } = useSession();
+  const { delivery } = useMailDelivery(open && calendar ? calendar.id : '');
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
 
   useEffect(() => {
     if (!open || !calendar) return;
@@ -51,6 +72,7 @@ export function CalendarSmtpModal({
     setLoading(true);
     setError(null);
     setTestResult(null);
+    setChoice(null);
 
     getCalendarSmtp(calendar.id)
       .then((cfg) => {
@@ -92,6 +114,78 @@ export function CalendarSmtpModal({
 
   if (!open || !calendar) return null;
 
+  const calendarId = calendar.id;
+  const airSendAvailable = isAirSendAvailable(delivery);
+  const accountShareable = canShareAccountSmtp(account);
+  const ownSmtpInUse = delivery?.route === 'smtp';
+  const selected = choice ?? initialChoice(delivery, existingConfig, account);
+  const options: SendingOption[] = [
+    {
+      value: 'airsend',
+      label: "AirSend's mail server",
+      description: airSendAvailable
+        ? 'Your mailbox is hosted on AirSend, so invitations go out through AirSend itself. Nothing to set up.'
+        : 'Only for mailboxes hosted on AirSend. AirSend could not confirm that this one is.',
+      available: airSendAvailable,
+      isCurrent: delivery?.route === 'relay',
+    },
+    {
+      value: 'account',
+      label: 'Same SMTP server as my mail account',
+      description: accountShareable
+        ? `Uses ${account.smtpHost} with your mail account's login. The password stays on the server.`
+        : 'Your mail account has no working SMTP server to share.',
+      available: accountShareable,
+      isCurrent: ownSmtpInUse && isAccountSmtp(existingConfig, account),
+    },
+    {
+      value: 'custom',
+      label: 'Another SMTP server',
+      description: 'Enter the server, login and sender address yourself.',
+      available: true,
+      isCurrent: ownSmtpInUse && !isAccountSmtp(existingConfig, account),
+    },
+  ];
+
+  const finish = async (title: string) => {
+    await queryClient.invalidateQueries({ queryKey: ['calendarMailDelivery', calendarId] });
+    addToast({ title, type: 'success' });
+    if (onSaved) onSaved();
+    onClose();
+  };
+
+  const preferOwnSmtp = async () => {
+    if (delivery?.mode === 'relay' || delivery?.mode === 'system') await setMailDelivery(calendarId, 'auto');
+  };
+
+  const handleUseAirSend = async () => {
+    setApplying(true);
+    setError(null);
+    try {
+      await setMailDelivery(calendarId, 'relay');
+      await finish("Invitations now go out through AirSend's mail server");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "AirSend's mail server could not be selected.");
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const handleUseAccountSmtp = async () => {
+    setApplying(true);
+    setError(null);
+    try {
+      const shared = await shareAccountSmtpWithCalendar(calendarId);
+      useCalendarsStore.getState().updateCalendarSmtp(calendarId, true, shared.fromEmail);
+      await preferOwnSmtp();
+      await finish(`Invitations now go out through ${shared.host}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The SMTP server could not be shared with the calendar.');
+    } finally {
+      setApplying(false);
+    }
+  };
+
   // The saved password is only reused for the same server and account; changing any of these
   // requires entering the password again (the calendar server refuses otherwise).
   const serverChanged = Boolean(
@@ -128,7 +222,7 @@ export function CalendarSmtpModal({
         encryption,
       });
       setTestResult({ success: true, message: res.message || 'Connection verified successfully!' });
-    } catch (err: any) {
+    } catch (err) {
       setTestResult({
         success: false,
         message: err instanceof Error ? err.message : 'Connection test failed',
@@ -164,12 +258,10 @@ export function CalendarSmtpModal({
         encryption,
       });
 
-      // Update in-memory store and IndexedDB cache immediately (zero extra network calls)
       useCalendarsStore.getState().updateCalendarSmtp(calendar.id, true, fromEmail.trim());
-
-      if (onSaved) onSaved();
-      onClose();
-    } catch (err: any) {
+      await preferOwnSmtp();
+      await finish('SMTP server saved');
+    } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save SMTP configuration.');
     } finally {
       setSaving(false);
@@ -185,12 +277,9 @@ export function CalendarSmtpModal({
     try {
       await deleteCalendarSmtp(calendar.id);
 
-      // Update in-memory store and IndexedDB cache immediately (zero extra network calls)
       useCalendarsStore.getState().updateCalendarSmtp(calendar.id, false, '');
-
-      if (onSaved) onSaved();
-      onClose();
-    } catch (err: any) {
+      await finish('SMTP server removed');
+    } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to remove SMTP configuration.');
     } finally {
       setDeleting(false);
@@ -208,7 +297,7 @@ export function CalendarSmtpModal({
             </div>
             <div>
               <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                Outgoing SMTP Configuration
+                Sending invitations
               </h3>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Calendar: <span className="font-semibold text-neutral-700 dark:text-neutral-300">{calendar.name}</span>
@@ -231,6 +320,56 @@ export function CalendarSmtpModal({
             <span className="text-xs">Loading SMTP settings...</span>
           </div>
         ) : (
+          <div className="max-h-[80vh] overflow-y-auto">
+          <div className="px-6 pt-5 space-y-3">
+            <p className="text-xs text-fg-secondary">
+              {delivery ? deliveryDescription(delivery) : 'How should this calendar email invitations, updates and replies?'}
+            </p>
+            <CalendarSendingChooser
+              options={options}
+              value={selected}
+              onChange={(next) => {
+                setChoice(next);
+                setError(null);
+              }}
+            />
+          </div>
+          {selected !== 'custom' ? (
+            <div className="p-6 space-y-4">
+              {error && (
+                <div role="alert" className="flex items-start gap-2.5 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-neutral-200 dark:border-neutral-800">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-3.5 py-2 text-xs font-semibold border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-hover text-neutral-700 dark:text-neutral-300 rounded-lg transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={applying}
+                  onClick={() => void (selected === 'airsend' ? handleUseAirSend() : handleUseAccountSmtp())}
+                  className="px-4 py-2 text-xs font-semibold bg-accent hover:bg-accent-hover text-white rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {applying && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>
+                    {applying
+                      ? selected === 'account'
+                        ? 'Testing the server…'
+                        : 'Saving…'
+                      : selected === 'airsend'
+                        ? "Use AirSend's mail server"
+                        : `Use ${account?.smtpHost ?? 'this server'}`}
+                  </span>
+                </button>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleSave} className="p-6 space-y-4">
             {error && (
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 text-xs">
@@ -435,6 +574,8 @@ export function CalendarSmtpModal({
               </div>
             </div>
           </form>
+          )}
+          </div>
         )}
       </div>
     </div>
