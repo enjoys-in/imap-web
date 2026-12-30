@@ -48,6 +48,8 @@ export interface MessageBody {
   bodyText?: string;
   attachments?: MailAttachment[];
   headers?: MessageHeaders;
+  /** The server's own DKIM check found the message DMARC-aligned. */
+  dmarcVerified?: boolean;
 }
 
 export interface OutgoingAttachment {
@@ -102,6 +104,8 @@ export interface MailMessage {
   attachments?: MailAttachment[];
   bimiLogoUrl?: string;
   bimiVerified?: boolean;
+  /** Passed DMARC at intake: AirSend's IMAP server marks it with the read-only $DmarcPass keyword. */
+  isVerifiedSender?: boolean;
 }
 
 export type MailMessageMetadata = Omit<MailMessage, 'bodyHtml' | 'bodyText'>;

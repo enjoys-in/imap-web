@@ -6,6 +6,7 @@ import { ChevronDown, ChevronsDownUp, ChevronsUpDown, CornerUpLeft, CornerUpRigh
 import { useComposeStore, useMailStore } from '@/stores';
 import { emailsApi } from '@/lib/api';
 import { SenderAvatar } from '@/components/mail/SenderAvatar';
+import { VerifiedSenderTick } from '@/components/mail/VerifiedSenderTick';
 import { formatRecipientsWithYou } from '@/lib/recipientUtils';
 import { findRow } from '@/lib/mailRows';
 import { cn } from '@/lib/utils';
@@ -146,6 +147,7 @@ export function ConversationMessageStack({
               <span className={cn('text-xs truncate', isRead ? 'font-semibold text-neutral-800 dark:text-neutral-200' : 'font-bold text-neutral-900 dark:text-white')}>
                 {sender}
               </span>
+              <VerifiedSenderTick message={message} />
               {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />}
             </div>
             {expanded ? (

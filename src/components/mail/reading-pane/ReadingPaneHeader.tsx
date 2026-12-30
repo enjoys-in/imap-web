@@ -25,6 +25,7 @@ import { ReadingPaneMoreMenu, type MoreMenuItem } from './ReadingPaneMoreMenu';
 import { useEmailToEvent } from './useEmailToEvent';
 import { useMessageFollowUp } from './useMessageFollowUp';
 import { SnoozeMenu } from '../SnoozeMenu';
+import { VerifiedSenderTick } from '../VerifiedSenderTick';
 
 const ICON_BUTTON = 'p-1.5 hover:bg-neutral-100 dark:hover:bg-hover rounded transition-colors cursor-pointer';
 
@@ -126,6 +127,7 @@ export function ReadingPaneHeader({
               <button type="button" onClick={() => openProfile(senderName, email.fromAddress)} className="font-semibold text-sm text-neutral-900 dark:text-neutral-100 hover:text-accent-fg hover:underline transition-colors truncate text-left cursor-pointer">
                 {senderName}
               </button>
+              <VerifiedSenderTick message={email} />
               <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate hidden sm:inline">&lt;{email.fromAddress}&gt;</span>
             </div>
             <div className="text-xs text-neutral-500 dark:text-neutral-400 flex items-center gap-1 mt-0.5">

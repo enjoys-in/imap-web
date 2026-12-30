@@ -1,3 +1,4 @@
+import { useVerifiedSendersStore } from '@/stores/useVerifiedSendersStore';
 import { apiClient } from '../client';
 import { MailFolder, MailMessage, MailMessageMetadata, MessageBody, OutgoingAttachment, ThreadConversation } from '@/types';
 import { toFolderPath, getRegisteredFolder, findRegisteredSpecialFolder, findRegisteredFolderByPath } from '@/lib/folders';
@@ -222,9 +223,13 @@ export async function getEmailBody(
     bodyText: body?.bodyText || '',
     attachments: body?.attachments || [],
     headers: body?.headers,
+    dmarcVerified: body?.dmarcVerified === true,
   };
 
   saveCachedEmailBody(cacheFolder, messageId, result);
+  if (folderId && body?.dmarcVerified !== undefined) {
+    useVerifiedSendersStore.getState().record(folderId, messageId, result.dmarcVerified === true);
+  }
   return result;
 }
 

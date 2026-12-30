@@ -2,6 +2,7 @@ import React from 'react';
 import { Paperclip } from '@/components/ui/icons';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { cn } from '@/lib/utils';
+import { VerifiedSenderTick } from '@/components/mail/VerifiedSenderTick';
 import { ImportantMark } from './ImportantMark';
 import { MailCategoryChips } from './MailCategoryChips';
 import { MailQuickActionChips } from './MailQuickActionChips';
@@ -25,6 +26,7 @@ export function MailListItemWideRow({ email, senderText, dateFormatted, hasThrea
         >
           {senderText || email.fromName || email.fromAddress}
         </span>
+        <VerifiedSenderTick message={email} />
         {hasThread && email.threadCount && email.threadCount > 1 && (
           <span className="text-[0.625rem] font-semibold px-1.5 py-0.2 rounded-full bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 shrink-0">
             {email.threadCount}
