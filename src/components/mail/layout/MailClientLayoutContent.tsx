@@ -128,10 +128,11 @@ export function MailClientLayoutContent({
       {/* Mail List Container with max-w-[460px] */}
       <div
         className={cn(
-          'flex flex-col border-r border-neutral-200 dark:border-neutral-800 bg-transparent shrink-0 overflow-hidden min-w-[260px] max-w-[460px]',
-          hasSelectedMail ? 'hidden md:flex' : 'flex w-full md:w-auto'
+          // The saved width is for the desktop split view; a phone shows the list full width.
+          'flex flex-col md:border-r border-neutral-200 dark:border-neutral-800 bg-transparent shrink-0 overflow-hidden w-full md:w-[var(--mail-list-width)] md:min-w-[260px] md:max-w-[460px]',
+          hasSelectedMail ? 'hidden md:flex' : 'flex'
         )}
-        style={{ width: mailListWidth }}
+        style={{ '--mail-list-width': `${mailListWidth}px` } as React.CSSProperties}
       >
         <MailList
           width={mailListWidth}

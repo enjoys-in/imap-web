@@ -116,7 +116,7 @@ export function TopHeaderSearchBar() {
         </div>
 
         {isSearchFocused && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-neutral-900 rounded-lg shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 z-50 animate-in fade-in-50 duration-100">
+          <div className="absolute left-0 right-0 top-full mt-1.5 max-md:fixed max-md:inset-x-2 max-md:top-[3.25rem] max-md:mt-0 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-white dark:bg-neutral-900 rounded-lg shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 text-xs text-neutral-800 dark:text-neutral-200 z-50 animate-in fade-in-50 duration-100">
             <TopHeaderSearchHistory query={searchQuery} onPick={handlePickHistory} />
             <div className="flex items-center gap-1.5 px-2 py-1 text-[0.6875rem] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider">
               <Sparkles className="w-3 h-3 text-accent-fg" />
@@ -139,9 +139,9 @@ export function TopHeaderSearchBar() {
                 </button>
               ))}
             </div>
-            <div className="mt-2 pt-1.5 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-[0.6875rem] text-neutral-400 px-2">
+            <div className="mt-2 pt-1.5 border-t border-neutral-100 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[0.6875rem] text-neutral-400 px-2">
               <span>{searchScope === 'all_folders' ? 'Searching all folders' : 'Searching the current folder'}{includeDeleted ? ', including Deleted Items' : ''}</span>
-              <span>Press Enter to search</span>
+              <span className="max-md:hidden">Press Enter to search</span>
             </div>
           </div>
         )}

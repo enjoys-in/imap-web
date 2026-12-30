@@ -68,12 +68,15 @@ export const FolderItem = React.memo(function FolderItem({
   const folderBadgeStyle = useGeneralSettingsStore((s) => s.folderBadgeStyle || 'unread');
   const isVivid = useGeneralSettingsStore((s) => s.designStyle === 'vivid');
   const isCompact = sidebarMode === 'compact';
+  const unread = folder.unreadCount || 0;
+  // "Unread" shows the unread count, and the folder's total when nothing is unread.
+  const showsUnread = folderBadgeStyle === 'unread' && unread > 0;
   const badgeValue =
     folderBadgeStyle === 'hidden'
       ? 0
-      : folderBadgeStyle === 'total'
-      ? folder.totalCount
-      : folder.unreadCount;
+      : showsUnread
+      ? unread
+      : folder.totalCount || 0;
   const glyph = isVivid ? folderGlyph(folder.special) : null;
   const Icon = glyph?.Icon ?? getFolderIcon(folder.displayName, folder.special);
 
@@ -173,10 +176,13 @@ export const FolderItem = React.memo(function FolderItem({
             <span
               data-ui="folder-count"
               className={cn(
-                'text-xs font-semibold px-1.5 py-0.5 rounded-full shrink-0 transition-colors min-w-[1.25rem] text-center',
+                'text-xs px-1.5 py-0.5 rounded-full shrink-0 transition-colors min-w-[1.25rem] text-center',
+                showsUnread ? 'font-semibold' : 'font-normal',
                 isSelected
                   ? 'bg-accent text-white dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-500 dark:text-neutral-400'
+                  : showsUnread
+                  ? 'text-accent-fg'
+                  : 'text-neutral-400 dark:text-neutral-500'
               )}
             >
               {folder.displayName === 'Notes' ? `[${badgeValue}]` : badgeValue}
@@ -184,7 +190,7 @@ export const FolderItem = React.memo(function FolderItem({
           )}
         </div>
       )}
-      {badgeValue > 0 && isCompact && (
+      {showsUnread && isCompact && (
         <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent" />
       )}
     </div>

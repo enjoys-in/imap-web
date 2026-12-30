@@ -71,7 +71,7 @@ export function SidebarAppearanceSection() {
           </span>
           <div className="grid grid-cols-3 gap-1.5">
             {[
-              { id: 'unread' as FolderBadgeStyle, label: 'Unread Only', icon: Hash },
+              { id: 'unread' as FolderBadgeStyle, label: 'Unread, else total', icon: Hash },
               { id: 'total' as FolderBadgeStyle, label: 'Total Count', icon: Hash },
               { id: 'hidden' as FolderBadgeStyle, label: 'Hidden', icon: BellOff },
             ].map((b) => {
