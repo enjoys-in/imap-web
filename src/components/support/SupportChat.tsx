@@ -118,7 +118,8 @@ function SupportChatWidget() {
           <span className="font-semibold tracking-tight">AirSend</span>
         </span>
       ),
-      background: `linear-gradient(155deg, ${palette.accent}${isDark ? '33' : '1f'} 0%, ${palette.surface} 62%)`,
+      // A light wash of the accent at the top, then the theme's own surface.
+      background: `linear-gradient(180deg, ${palette.accent}${isDark ? '1a' : '14'} 0%, ${palette.surface} 42%)`,
       greeting: name ? `Hi ${name.split(' ')[0]} 👋` : 'Hi there 👋',
       tagline: 'How can we help?',
       actions: ACTIONS,
@@ -169,7 +170,8 @@ function SupportChatWidget() {
             config: {
               title: BOT_NAME,
               subtitle: REPLY_TIME,
-              avatar: 'https://airsend.in/logo.svg',
+              // A URL, so no CSS invert: the logo's light-on-dark copy in dark mode.
+              avatar: isDark ? '/airsend-logo-dark.svg' : 'https://airsend.in/logo.svg',
               showClose: true,
               showMinimize: true,
               showRestart: true,
