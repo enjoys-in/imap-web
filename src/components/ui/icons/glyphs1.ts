@@ -4,7 +4,7 @@
 // To add an icon, add it to one of these maps; components import from '@/components/ui/icons'.
 import {
   Accessibility as LAccessibility, Activity as LActivity, AlarmClock as LAlarmClock, AlertCircle as LAlertCircle,
-  AlertOctagon as LAlertOctagon, AlertTriangle as LAlertTriangle, AlignJustify as LAlignJustify, AlignLeft as LAlignLeft,
+  AlertOctagon as LAlertOctagon, AlertTriangle as LAlertTriangle, AlignCenter as LAlignCenter, AlignJustify as LAlignJustify, AlignLeft as LAlignLeft, AlignRight as LAlignRight,
   Archive as LArchive, ArchiveRestore as LArchiveRestore, ArrowDown as LArrowDown, ArrowDownUp as LArrowDownUp,
   ArrowLeft as LArrowLeft, ArrowLeftRight as LArrowLeftRight, ArrowRight as LArrowRight, ArrowUp as LArrowUp,
   ArrowUpDown as LArrowUpDown, ArrowUpRight as LArrowUpRight, AtSign as LAtSign, Ban as LBan,
@@ -31,7 +31,7 @@ import {
   Clock20Regular, CloudOff20Regular, ColumnDoubleCompare20Regular, CompassNorthwest20Regular,
   Copy20Regular, DataBarVertical20Regular, ErrorCircle20Regular, Food20Regular,
   Keyboard20Regular, Mention20Regular, Prohibited20Regular, Pulse20Regular,
-  TextAlignJustify20Regular, TextAlignLeft20Regular, TextBold20Regular, TextColor20Regular,
+  TextAlignCenter20Regular, TextAlignJustify20Regular, TextAlignLeft20Regular, TextAlignRight20Regular, TextBold20Regular, TextColor20Regular,
   Warning20Regular,
 } from '@fluentui/react-icons';
 import { adaptiveIcon } from './adaptiveIcon';
@@ -44,6 +44,8 @@ export const AlertOctagon = adaptiveIcon('AlertOctagon', LAlertOctagon, Warning2
 export const AlertTriangle = adaptiveIcon('AlertTriangle', LAlertTriangle, Warning20Regular);
 export const AlignJustify = adaptiveIcon('AlignJustify', LAlignJustify, TextAlignJustify20Regular);
 export const AlignLeft = adaptiveIcon('AlignLeft', LAlignLeft, TextAlignLeft20Regular);
+export const AlignCenter = adaptiveIcon('AlignCenter', LAlignCenter, TextAlignCenter20Regular);
+export const AlignRight = adaptiveIcon('AlignRight', LAlignRight, TextAlignRight20Regular);
 export const Archive = adaptiveIcon('Archive', LArchive, Archive20Regular);
 export const ArchiveRestore = adaptiveIcon('ArchiveRestore', LArchiveRestore, ArchiveArrowBack20Regular);
 export const ArrowDown = adaptiveIcon('ArrowDown', LArrowDown, ArrowDown20Regular);

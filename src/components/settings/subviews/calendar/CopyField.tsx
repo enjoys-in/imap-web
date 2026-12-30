@@ -28,12 +28,17 @@ export function CopyField({ value, label, mono = true, className }: CopyFieldPro
 
   return (
     <div className={cn('flex items-center gap-2 min-w-0', className)}>
+      {/* Shown, not edited: not focusable or clickable; the Copy button copies it. */}
       <input
         readOnly
+        tabIndex={-1}
         value={value}
         aria-label={label}
-        onFocus={(e) => e.target.select()}
-        className={cn(SETTINGS_INPUT_CLASS, 'flex-1 min-w-0', mono && 'font-mono')}
+        className={cn(
+          SETTINGS_INPUT_CLASS,
+          'flex-1 min-w-0 pointer-events-none select-none focus:border-neutral-300 dark:focus:border-neutral-700',
+          mono && 'font-mono'
+        )}
       />
       <button type="button" onClick={() => void copy()} className={SETTINGS_BUTTON_CLASS} aria-label={`Copy ${label}`}>
         {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}

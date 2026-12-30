@@ -122,6 +122,16 @@ select,
   caret-color: var(--accent);
 }
 
+/* A read-only value is shown, not edited: no caret, no focus ring, no text cursor. */
+:is(input, textarea)[readonly] {
+  cursor: default;
+  caret-color: transparent;
+}
+:is(input, textarea)[readonly]:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--text-muted);

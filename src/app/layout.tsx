@@ -22,7 +22,15 @@ export const metadata: Metadata = {
   description:
     "AirSend is a high-performance web mail, calendar, and productivity client with seamless IMAP/SMTP support.",
   applicationName: "AirSend - by Enjoys In",
-  icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
+  // AirSend's logo and favicon, as airsend.in publishes them (copies in public/ for the manifest and offline use).
+  icons: {
+    icon: [
+      { url: "https://airsend.in/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "16x16 32x32" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icons/icon-192.png",
+  },
   manifest: "/manifest.json",
 };
 
