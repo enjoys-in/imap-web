@@ -32,6 +32,7 @@ import type { ComposePaste } from './useComposePaste';
 import type { FormatPainter } from './useFormatPainter';
 import type { RichEditor } from './useRichEditor';
 import { ThemedSelect } from '@/components/ui/ThemedSelect';
+import { ToolbarScroller } from './ToolbarScroller';
 
 const FONTS = ['Segoe UI', 'Calibri', 'Aptos', 'Arial', 'Georgia', 'Tahoma', 'Times New Roman', 'Verdana', 'Courier New'];
 const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
@@ -89,7 +90,8 @@ export function ComposeRichToolbar({
   );
 
   return (
-    <div
+    // Wider than the compose pane: the tools slide sideways (wheel, the edge arrows, a finger), the strip stays whole
+    <ToolbarScroller
       role="toolbar"
       aria-label="Formatting"
       className="h-9 border-b border-neutral-200 dark:border-neutral-800 px-2 flex items-center gap-0.5 select-none bg-neutral-100/90 dark:bg-elevated text-xs overflow-x-auto scrollbar-none shrink-0 transition-colors"
@@ -166,6 +168,6 @@ export function ComposeRichToolbar({
         <Printer className="w-3.5 h-3.5" />
       </ToolbarButton>
       <MoreMenu editor={editor} plainOnly={plainText} />
-    </div>
+    </ToolbarScroller>
   );
 }
