@@ -118,6 +118,8 @@ export const SUPPORT_CSS = `
 .support-chat form > div[style*="0.45)"] { color: var(--cb-ink-muted) !important; }
 .support-chat form button[type="submit"] { color: var(--cb-primary-ink) !important; }
 .support-chat form :is(input, textarea, select)::placeholder { color: var(--cb-ink-faint); }
+/* Home's greeting ("Hi …"): the plugin fades it to 0.55 inline, too dim on dark themes. */
+.support-chat div[style*="font-size: 24px"][style*="opacity: 0.55"] { opacity: 0.9 !important; }
 @media (max-width: 767px) {
   .support-chat button[aria-label="Open chat"] {
     bottom: calc(3.5rem + 0.75rem + env(safe-area-inset-bottom)) !important;
