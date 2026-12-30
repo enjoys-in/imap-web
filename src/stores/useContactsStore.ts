@@ -19,7 +19,17 @@ interface ContactsState {
   importContacts: (incoming: ContactRecord[]) => { added: number; updated: number };
   mergeDuplicates: () => number;
   setSyncMeta: (message: string) => void;
+  /**
+   * The server's full address book (CardDAV / JMAP Contacts) replaces what was
+   * synced before: a server contact's fields win, one deleted on the server
+   * goes, and a local contact with the same address becomes the server's (it
+   * keeps its star). Contacts only on this device stay.
+   */
+  applyServerContacts: (server: ContactRecord[]) => { added: number; updated: number; removed: number };
 }
+
+const isServerContact = (c: ContactRecord) => c.source === 'carddav' || c.id.startsWith('carddav-');
+const emailKey = (c: ContactRecord) => c.email.trim().toLowerCase();
 
 function load() {
   const fallback = {
@@ -198,6 +208,39 @@ export const useContactsStore = create<ContactsState>((set) => ({
       return { contacts };
     });
     return removed;
+  },
+
+  applyServerContacts: (server) => {
+    let added = 0;
+    let updated = 0;
+    let removed = 0;
+    set((s) => {
+      const serverIds = new Set(server.map((c) => c.id));
+      const serverEmails = new Set(server.map(emailKey));
+      const previous = new Map(s.contacts.map((c) => [c.id, c]));
+      const starredEmails = new Set(s.contacts.filter((c) => c.starred).map(emailKey));
+
+      const kept = s.contacts.filter((c) => {
+        if (serverIds.has(c.id)) return false; // replaced below
+        if (isServerContact(c)) {
+          removed += 1; // deleted on the server
+          return false;
+        }
+        return !serverEmails.has(emailKey(c)); // a local copy of a server contact
+      });
+      const fromServer = server.map((c) => {
+        const before = previous.get(c.id);
+        if (before) updated += 1;
+        else added += 1;
+        return { ...c, starred: before?.starred ?? starredEmails.has(emailKey(c)) };
+      });
+
+      const contacts = [...fromServer, ...kept];
+      const groups = Array.from(new Set([...s.groups, ...server.flatMap((c) => c.groups || [])]));
+      save({ ...s, contacts, groups });
+      return { contacts, groups };
+    });
+    return { added, updated, removed };
   },
 
   setSyncMeta: (message) => {

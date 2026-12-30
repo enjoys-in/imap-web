@@ -10,8 +10,8 @@ import { useMailContacts } from '@/hooks/useMailContacts';
 import { useContactsStore } from '@/stores/useContactsStore';
 import { useComposeStore } from '@/stores/useComposeStore';
 import { useToastStore } from '@/stores/useToastStore';
+import { useContactsSyncStore } from '@/lib/contactsSync';
 import {
-  syncCardDavContacts,
   pushCardDavContact,
   updateCardDavContact,
   deleteCardDavContact,
@@ -34,7 +34,8 @@ export function PeopleView() {
   const addGroup = useContactsStore((s) => s.addGroup);
   const importContacts = useContactsStore((s) => s.importContacts);
   const mergeDuplicates = useContactsStore((s) => s.mergeDuplicates);
-  const setSyncMeta = useContactsStore((s) => s.setSyncMeta);
+  const syncContactsNow = useContactsSyncStore((s) => s.syncNow);
+  const isSyncing = useContactsSyncStore((s) => s.isSyncing);
 
   const openNew = useComposeStore((s) => s.openNew);
   const updateFields = useComposeStore((s) => s.updateFields);
@@ -42,7 +43,6 @@ export function PeopleView() {
 
   const [filter, setFilter] = useState<ViewFilter>('all');
   const [search, setSearch] = useState('');
-  const [isSyncing, setIsSyncing] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [modalTarget, setModalTarget] = useState<ContactRecord | null | undefined>(undefined);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -87,17 +87,7 @@ export function PeopleView() {
     setTimeout(() => updateFields({ to: email }), 10);
   };
 
-  const handleSyncCardDav = async () => {
-    setIsSyncing(true);
-    try {
-      const res = await syncCardDavContacts();
-      if (res.contacts.length) importContacts(res.contacts);
-      setSyncMeta(res.message);
-      addToast({ title: res.supported ? 'CardDAV Synced' : 'Local Address Book', description: res.message, type: res.supported ? 'success' : 'info' });
-    } finally {
-      setIsSyncing(false);
-    }
-  };
+  const handleSyncCardDav = () => void syncContactsNow();
 
   const handleImportVcf = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

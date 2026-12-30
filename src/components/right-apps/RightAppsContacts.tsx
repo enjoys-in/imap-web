@@ -17,14 +17,14 @@ import { useComposeStore } from '@/stores/useComposeStore';
 import { useContactsStore } from '@/stores/useContactsStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { useMailContacts } from '@/hooks/useMailContacts';
-import { syncCardDavContacts, pushCardDavContact } from '@/lib/api/handlers/contacts';
+import { pushCardDavContact } from '@/lib/api/handlers/contacts';
+import { useContactsSyncStore } from '@/lib/contactsSync';
 import { ContactFormModal } from '@/components/people/ContactFormModal';
 import type { ContactRecord } from '@/lib/vcard';
 import { cn } from '@/lib/utils';
 
 export function RightAppsContacts() {
   const [query, setQuery] = useState('');
-  const [isSyncing, setIsSyncing] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const openNew = useComposeStore((s) => s.openNew);
@@ -37,7 +37,8 @@ export function RightAppsContacts() {
   const toggleStar = useContactsStore((s) => s.toggleStar);
   const deleteContact = useContactsStore((s) => s.deleteContact);
   const importContacts = useContactsStore((s) => s.importContacts);
-  const setSyncMeta = useContactsStore((s) => s.setSyncMeta);
+  const syncContactsNow = useContactsSyncStore((s) => s.syncNow);
+  const isSyncing = useContactsSyncStore((s) => s.isSyncing);
 
   const mailContacts = useMailContacts();
 
@@ -82,21 +83,7 @@ export function RightAppsContacts() {
     }, 10);
   };
 
-  const handleSync = async () => {
-    setIsSyncing(true);
-    try {
-      const res = await syncCardDavContacts();
-      if (res.contacts.length) importContacts(res.contacts);
-      setSyncMeta(res.message);
-      addToast({
-        title: res.supported ? 'CardDAV Synced' : 'Local Address Book',
-        description: res.message,
-        type: res.supported ? 'success' : 'info',
-      });
-    } finally {
-      setIsSyncing(false);
-    }
-  };
+  const handleSync = () => void syncContactsNow();
 
   const handleAddSave = async (data: Omit<ContactRecord, 'id' | 'updatedAt'>) => {
     const created = addContact(data);

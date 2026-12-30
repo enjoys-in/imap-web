@@ -1,4 +1,4 @@
-import { Calendar, Mail, Settings, Users, type LucideIcon } from '@/components/ui/icons';
+import { Calendar, Mail, Settings, User, Users, type LucideIcon } from '@/components/ui/icons';
 
 export interface SettingsSubcategory {
   id: string;
@@ -71,6 +71,14 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     href: '/settings/calendar',
     icon: Calendar,
     subcategories: [{ id: 'calendars', label: 'Calendars', href: '/settings/calendar' }],
+  },
+  {
+    id: 'contacts',
+    label: 'Contacts',
+    basePath: '/settings/contacts',
+    href: '/settings/contacts',
+    icon: User,
+    subcategories: [{ id: 'contacts', label: 'Contacts', href: '/settings/contacts' }],
   },
 ];
 

@@ -102,6 +102,8 @@ export interface GeneralSettingsState {
   badgeCountEnabled: boolean;
   calendarRemindersEnabled: boolean;
   calendarSyncMinutes: CalendarSyncMinutes;
+  /** Contacts (CardDAV) sync schedule; same choices as the calendar's. */
+  contactsSyncMinutes: CalendarSyncMinutes;
   /** Addresses for the 'vip' audience and for letting VIPs through quiet hours. */
   vipSenders: string[];
   quietHoursEnabled: boolean;
@@ -195,6 +197,7 @@ const DEFAULT_SETTINGS = {
   badgeCountEnabled: true,
   calendarRemindersEnabled: true,
   calendarSyncMinutes: 5 as CalendarSyncMinutes,
+  contactsSyncMinutes: 5 as CalendarSyncMinutes,
   vipSenders: [] as string[],
   quietHoursEnabled: false,
   quietHoursStart: '22:00',

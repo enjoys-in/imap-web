@@ -4,6 +4,7 @@ import { useEventListener } from '@enjoys/react-api/events';
 import { useSession } from '@/components/providers/SessionProvider';
 import { APP_EVENTS, type AppEventMap } from '@/constants';
 import { useCalendarAutoSync } from '@/hooks/useCalendarAutoSync';
+import { useContactsAutoSync } from '@/hooks/useContactsAutoSync';
 import { useCalendarSyncStore } from '@/stores/useCalendarSyncStore';
 
 export function CalendarSyncBridge() {
@@ -15,5 +16,6 @@ export function CalendarSyncBridge() {
     void (request?.background ? syncInBackground() : syncNow(request?.calendarId));
   });
   useCalendarAutoSync(isAuthenticated);
+  useContactsAutoSync(isAuthenticated);
   return null;
 }
