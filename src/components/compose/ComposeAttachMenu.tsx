@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
+import { ComposePopover } from './ComposePopover';
 import {
   Paperclip, ChevronDown, FileText, FileSpreadsheet, Image as ImageIcon,
   FolderOpen, Clock, File
@@ -31,18 +32,6 @@ export function ComposeAttachMenu({ variant = 'button', className }: ComposeAtta
 
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     useComposeStore.getState().updateFields({ isAttaching: false });
@@ -113,7 +102,7 @@ export function ComposeAttachMenu({ variant = 'button', className }: ComposeAtta
       )}
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+        <ComposePopover anchorRef={containerRef} onClose={() => setIsOpen(false)} width={256} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 animate-in fade-in zoom-in-95 duration-100">
           <div className="px-3 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-neutral-400 flex items-center gap-1">
             <Clock className="w-3 h-3 text-neutral-400" />
             <span>Recent attachments (Last 3 used)</span>
@@ -160,7 +149,7 @@ export function ComposeAttachMenu({ variant = 'button', className }: ComposeAtta
           >
             Limit: {LIMIT_LABEL} total per message ({usedLabel} used)
           </div>
-        </div>
+        </ComposePopover>
       )}
     </div>
   );

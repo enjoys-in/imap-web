@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { ComposePopover } from './ComposePopover';
 import { AlertTriangle, Calendar, CalendarClock, Check, Clock, Loader2, Plus } from '@/components/ui/icons';
 import { insertTextIntoCompose } from '@/lib/compose/editorBridge';
 import { useToastStore } from '@/stores/useToastStore';
@@ -21,15 +22,6 @@ export function ComposeSuggestTimesMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
   const addToast = useToastStore((s) => s.addToast);
   const { account } = useSession();
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setIsOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [isOpen]);
 
   const open = () => {
     if (isOpen) {
@@ -73,7 +65,7 @@ export function ComposeSuggestTimesMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 space-y-2.5">
+        <ComposePopover anchorRef={menuRef} onClose={() => setIsOpen(false)} width={288} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 text-xs text-neutral-800 dark:text-neutral-200 space-y-2.5">
           <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
             <span className="flex items-center gap-1.5 font-bold text-[0.6875rem] uppercase tracking-wider">
               <Calendar className="w-3.5 h-3.5 text-accent-fg" />
@@ -137,7 +129,7 @@ export function ComposeSuggestTimesMenu() {
               <span>Insert times</span>
             </button>
           </div>
-        </div>
+        </ComposePopover>
       )}
     </div>
   );

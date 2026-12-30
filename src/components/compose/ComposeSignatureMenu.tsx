@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
+import { ComposePopover } from './ComposePopover';
 import Link from 'next/link';
 import { FileSignature, ChevronDown, Check, Settings, Edit3, X } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
@@ -50,18 +51,6 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen]);
-
   /** Inserts at the caret in the editor (above the quoted original when there is no caret). */
   const insertSignature = (html: string) =>
     insertHtmlIntoCompose(`<div><br></div><div class="airsend-signature">${html}</div>`);
@@ -101,7 +90,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-56 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+        <ComposePopover anchorRef={containerRef} onClose={() => setIsOpen(false)} width={224} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700/80 rounded-lg shadow-xl py-1 animate-in fade-in zoom-in-95 duration-100">
           <div className="px-3 py-1 text-[0.625rem] font-semibold uppercase tracking-wider text-neutral-400">
             Insert signature
           </div>
@@ -141,7 +130,7 @@ export function ComposeSignatureMenu({ className }: { className?: string }) {
               <span>Signature settings</span>
             </Link>
           </div>
-        </div>
+        </ComposePopover>
       )}
 
       {/* In-Editor Signature Config Dialog */}

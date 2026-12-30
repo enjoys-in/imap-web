@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
+import { ComposePopover } from './ComposePopover';
 import { LayoutTemplate, Plus, Trash2, Sparkles, X } from '@/components/ui/icons';
 import { useEmailTemplatesStore, replaceTemplateVariables, EmailTemplate } from '@/stores/useEmailTemplatesStore';
 import { useComposeStore } from '@/stores';
@@ -30,17 +31,6 @@ export function ComposeTemplatesMenu() {
 
   const { user, account } = useSession();
   const addToast = useToastStore((s) => s.addToast);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-        setIsSavingCustom(false);
-      }
-    }
-    if (isOpen) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
 
   const handleApplyTemplate = (tmpl: EmailTemplate) => {
     // Extract first name from recipient
@@ -94,7 +84,7 @@ export function ComposeTemplatesMenu() {
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-80 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
+        <ComposePopover anchorRef={menuRef} onClose={() => { setIsOpen(false); setIsSavingCustom(false); }} width={320} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-2xl p-3 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100 space-y-2.5">
           <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
             <div className="flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -193,7 +183,7 @@ export function ComposeTemplatesMenu() {
                         deleteTemplate(tmpl.id);
                       }}
                       title="Delete template"
-                      className="opacity-0 group-hover:opacity-100 p-1 text-neutral-400 hover:text-red-600 rounded transition-opacity cursor-pointer shrink-0"
+                      className="sm:opacity-0 sm:group-hover:opacity-100 p-1 text-neutral-400 hover:text-red-600 rounded transition-opacity cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -202,7 +192,7 @@ export function ComposeTemplatesMenu() {
               ))}
             </div>
           )}
-        </div>
+        </ComposePopover>
       )}
     </div>
   );

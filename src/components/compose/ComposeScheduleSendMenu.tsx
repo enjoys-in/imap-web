@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
+import { ComposePopover } from './ComposePopover';
 import { ChevronDown, Clock, Calendar, Sun, Sunrise, Send, Archive } from '@/components/ui/icons';
 import { format, addDays, nextMonday, setHours, setMinutes, setSeconds } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -22,17 +23,6 @@ export function ComposeScheduleSendMenu({
   const [showCustomPicker, setShowCustomPicker] = useState(false);
   const [customDateTime, setCustomDateTime] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-        setShowCustomPicker(false);
-      }
-    }
-    if (isOpen) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
 
   // Compute preset dates
   const now = new Date();
@@ -103,7 +93,7 @@ export function ComposeScheduleSendMenu({
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute left-0 top-full mt-1 w-64 bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl py-1 z-50 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
+        <ComposePopover anchorRef={menuRef} onClose={() => { setIsOpen(false); setShowCustomPicker(false); }} width={256} className="bg-white dark:bg-elevated border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-2xl py-1 text-xs text-neutral-800 dark:text-neutral-200 animate-in fade-in zoom-in-95 duration-100">
           <div className="px-3 py-1.5 font-semibold text-[0.6875rem] text-neutral-400 uppercase tracking-wider border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-accent-fg" />
             <span>Schedule Send</span>
@@ -189,7 +179,7 @@ export function ComposeScheduleSendMenu({
               </div>
             </form>
           )}
-        </div>
+        </ComposePopover>
       )}
     </div>
   );

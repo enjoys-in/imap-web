@@ -138,8 +138,7 @@ export function SandboxedEmailBody({
               padding: 16px;
               height: auto;
               word-break: break-word;
-              overflow-x: auto;
-              overflow-y: hidden;
+              overflow: hidden;
               -webkit-user-select: text !important;
               user-select: text !important;
             }
@@ -184,7 +183,9 @@ export function SandboxedEmailBody({
         const root = doc.getElementById('as-email-root') || doc.body;
         if (!root) return;
         // Measure only the inner content wrapper (never documentElement) to avoid ResizeObserver feedback loops.
-        const measured = Math.max(root.scrollHeight, root.getBoundingClientRect().height);
+        // A zoomed (fitted) root reports scrollHeight unzoomed; its box height is the real one.
+        const box = root.getBoundingClientRect().height;
+        const measured = root.style.zoom ? box : Math.max(root.scrollHeight, box);
         const bodyPadding = root === doc.body ? 0 : 32;
         const nextHeight = Math.max(Math.ceil(measured + bodyPadding), 120);
         if (Math.abs(nextHeight - lastHeight) >= 2) {
@@ -194,6 +195,32 @@ export function SandboxedEmailBody({
       } catch {
         // Fallback if sandbox restricts measurement
       }
+    };
+
+    /**
+     * Newsletters are laid out at a fixed width (often 600px or more); the frame
+     * does not scroll, so on a narrow screen the right side was cut off. Shrink
+     * such a message to the frame's width, as phone mail apps do.
+     */
+    const fitWidth = () => {
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow?.document;
+        const root = doc?.getElementById('as-email-root');
+        if (!doc || !root) return;
+        root.style.zoom = '';
+        const available = root.clientWidth;
+        const natural = root.scrollWidth;
+        if (available > 0 && natural > available + 1) {
+          root.style.zoom = String(Math.max(available / natural, 0.25));
+        }
+      } catch {
+        // Ignore cross-origin restrictions
+      }
+    };
+
+    const relayout = () => {
+      fitWidth();
+      updateHeight();
     };
 
     const attachObservers = () => {
@@ -228,7 +255,7 @@ export function SandboxedEmailBody({
         doc.addEventListener('click', handleDocClick);
         clickCleanup = () => doc.removeEventListener('click', handleDocClick);
 
-        updateHeight();
+        relayout();
 
         observer?.disconnect();
         const root = doc.getElementById('as-email-root');
@@ -239,31 +266,43 @@ export function SandboxedEmailBody({
 
         doc.querySelectorAll('img').forEach((img) => {
           if (img.complete) return;
-          img.addEventListener('load', updateHeight);
-          img.addEventListener('error', updateHeight);
+          img.addEventListener('load', relayout);
+          img.addEventListener('error', relayout);
           imgCleanups.push(() => {
-            img.removeEventListener('load', updateHeight);
-            img.removeEventListener('error', updateHeight);
+            img.removeEventListener('load', relayout);
+            img.removeEventListener('error', relayout);
           });
         });
 
         // Catch late table/layout/font reflows after initial load
-        timers.push(window.setTimeout(updateHeight, 120));
-        timers.push(window.setTimeout(updateHeight, 450));
+        timers.push(window.setTimeout(relayout, 120));
+        timers.push(window.setTimeout(relayout, 450));
       } catch {
         // Ignore cross-origin restrictions
       }
     };
 
     iframe.addEventListener('load', attachObservers);
-    window.addEventListener('resize', updateHeight);
+    window.addEventListener('resize', relayout);
+    // The pane can change width without the window resizing (resize handle, side panels).
+    let frameWidth = iframe.clientWidth;
+    const frameObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (iframe.clientWidth === frameWidth) return;
+            frameWidth = iframe.clientWidth;
+            relayout();
+          })
+        : null;
+    frameObserver?.observe(iframe);
     if (iframe.contentDocument?.readyState === 'complete') {
       attachObservers();
     }
 
     return () => {
       iframe.removeEventListener('load', attachObservers);
-      window.removeEventListener('resize', updateHeight);
+      window.removeEventListener('resize', relayout);
+      frameObserver?.disconnect();
       clickCleanup?.();
       observer?.disconnect();
       imgCleanups.forEach((fn) => fn());

@@ -82,6 +82,13 @@ export function ReadingPaneHeader({
   };
 
   const menuItems: MoreMenuItem[] = [
+    // Phones keep only the main actions in the header; these move into the menu there.
+    { id: 'zoom-out', label: 'Smaller text', icon: ZoomOut, onSelect: () => onZoom(-0.1), hidden: zoom <= 0.8, mobileOnly: true },
+    { id: 'zoom-in', label: `Larger text (${Math.round(zoom * 100)}%)`, icon: ZoomIn, onSelect: () => onZoom(0.1), hidden: zoom >= 1.6, mobileOnly: true },
+    ...(onToggleCanvas
+      ? [{ id: 'canvas', label: isCanvasDark ? 'Show email on light' : 'Show email on dark', icon: isCanvasDark ? Sun : Moon, onSelect: onToggleCanvas, mobileOnly: true }]
+      : []),
+    { id: 'reply-all', label: 'Reply all', icon: ReplyAll, onSelect: onReplyAll, mobileOnly: true },
     { id: 'event', label: 'Create event from email', icon: CalendarPlus, onSelect: toEvent.open },
     { id: 'task', label: 'Create To Do task', icon: CheckSquare, onSelect: createTask },
     { id: 'notes', label: 'Take notes', icon: FileText, onSelect: takeNotes },
@@ -103,7 +110,7 @@ export function ReadingPaneHeader({
   return (
     <div data-ui="reading-pane-header" className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-surface text-neutral-800 dark:text-neutral-200 transition-colors p-3 md:p-4">
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <h1 className="text-base md:text-xl font-bold text-neutral-900 dark:text-white tracking-tight truncate">{email.subject || '(No subject)'}</h1>
+        <h1 className="min-w-0 text-base md:text-xl font-bold text-neutral-900 dark:text-white tracking-tight break-words line-clamp-2 md:line-clamp-none md:truncate">{email.subject || '(No subject)'}</h1>
         {((email.threadCount && email.threadCount > 1) || email.isThread) && (
           <span className="shrink-0 text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-accent/10 text-accent-fg border border-accent/30">
             {email.threadCount ? `${email.threadCount} messages` : 'Conversation'}
@@ -135,20 +142,20 @@ export function ReadingPaneHeader({
           <div className="flex items-center gap-0.5">
             <SnoozeMenu email={email} />
             <button onClick={onReply} className={ICON_BUTTON} title="Reply"><CornerUpLeft className="w-4 h-4" /></button>
-            <button onClick={onReplyAll} className={`${ICON_BUTTON} hidden sm:inline-flex`} title="Reply all"><ReplyAll className="w-4 h-4" /></button>
+            <button onClick={onReplyAll} className={`${ICON_BUTTON} hidden md:inline-flex`} title="Reply all"><ReplyAll className="w-4 h-4" /></button>
             <button onClick={onForward} className={ICON_BUTTON} title="Forward"><CornerUpRight className="w-4 h-4" /></button>
-            <button onClick={() => onZoom(-0.1)} disabled={zoom <= 0.8} className={`${ICON_BUTTON} disabled:opacity-40`} title="Smaller text"><ZoomOut className="w-4 h-4" /></button>
-            <button onClick={() => onZoom(0.1)} disabled={zoom >= 1.6} className={`${ICON_BUTTON} disabled:opacity-40`} title={`Larger text (${Math.round(zoom * 100)}%)`}><ZoomIn className="w-4 h-4" /></button>
-            <button onClick={onToggleFocus} className={ICON_BUTTON} title={focusMode ? 'Exit focus mode (Esc)' : 'Focus mode'}>
+            <button onClick={() => onZoom(-0.1)} disabled={zoom <= 0.8} className={`${ICON_BUTTON} hidden md:inline-flex disabled:opacity-40`} title="Smaller text"><ZoomOut className="w-4 h-4" /></button>
+            <button onClick={() => onZoom(0.1)} disabled={zoom >= 1.6} className={`${ICON_BUTTON} hidden md:inline-flex disabled:opacity-40`} title={`Larger text (${Math.round(zoom * 100)}%)`}><ZoomIn className="w-4 h-4" /></button>
+            <button onClick={onToggleFocus} className={`${ICON_BUTTON} hidden md:inline-flex`} title={focusMode ? 'Exit focus mode (Esc)' : 'Focus mode'}>
               {focusMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
             {!focusMode && (
-              <Link href={`/mail/view/${email.id}#${openInWindowSlug}`} prefetch={false} className={ICON_BUTTON} title="Open in new window"><LayoutGrid className="w-4 h-4" /></Link>
+              <Link href={`/mail/view/${email.id}#${openInWindowSlug}`} prefetch={false} className={`${ICON_BUTTON} hidden md:inline-flex`} title="Open in new window"><LayoutGrid className="w-4 h-4" /></Link>
             )}
             {onToggleCanvas && (
               <button
                 onClick={onToggleCanvas}
-                className={ICON_BUTTON}
+                className={`${ICON_BUTTON} hidden md:inline-flex`}
                 title={isCanvasDark ? 'Switch email canvas to light' : 'Switch email canvas to dark'}
               >
                 {isCanvasDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
