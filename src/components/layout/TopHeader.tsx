@@ -10,6 +10,7 @@ import { NotificationCenter } from '@/components/notifications/NotificationCente
 import { useSyncManager } from '@/hooks/useSyncManager';
 import { useGeneralSettingsStore, HeaderTheme } from '@/stores/useGeneralSettingsStore';
 import { useResolvedTheme } from '@/hooks/useResolvedTheme';
+import { TopHeaderNextMeeting } from './TopHeaderNextMeeting';
 import { TopHeaderSearchBar } from './TopHeaderSearchBar';
 import { TopHeaderProfileMenu } from './TopHeaderProfileMenu';
 
@@ -70,6 +71,7 @@ export function TopHeader() {
       </div>
 
       <TopHeaderSearchBar />
+      <TopHeaderNextMeeting />
 
       <div className="flex items-center gap-0.5 md:gap-1 shrink-0 relative">
         <button
