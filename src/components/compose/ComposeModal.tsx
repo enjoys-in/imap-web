@@ -13,7 +13,6 @@ import { ComposeHeader } from './ComposeHeader';
 import { ComposeToolbar } from './ComposeToolbar';
 import { ComposeFields } from './ComposeFields';
 import { ComposeEditor } from './ComposeEditor';
-import { ComposeFollowUpToggle } from './ComposeFollowUpToggle';
 import { MissingAttachmentDialog } from './MissingAttachmentDialog';
 import { useComposeDraftSync } from './useComposeDraftSync';
 import { useComposeSend } from './useComposeSend';
@@ -94,26 +93,21 @@ export function ComposeModal() {
           ? 'inset-0 md:inset-8 md:rounded-lg'
           : isMinimized
             ? 'bottom-14 md:bottom-0 right-2 md:right-10 w-72 h-9 rounded-t-lg'
-            : 'inset-0 md:inset-auto md:bottom-0 md:right-10 md:w-[580px] md:h-[520px] md:rounded-t-lg'
+            : 'inset-0 md:inset-auto md:bottom-0 md:right-10 md:w-[600px] md:h-[min(620px,calc(100dvh-4rem))] md:rounded-t-lg'
       )}
     >
       <ComposeHeader title={title} />
 
       {!isMinimized && (
         <>
+          <ComposeFields />
+          <ComposeEditor />
           <ComposeToolbar
             onSend={() => void requestSend(false)}
             onScheduleSend={(time) => void handleScheduleSend(time)}
             onSendAndArchive={isReplyOrForward ? () => void requestSend(true) : undefined}
+            status={isLoadingOriginal ? 'Loading the original message…' : null}
           />
-          <ComposeFields />
-          <ComposeEditor />
-          <div className="shrink-0 px-3 py-1.5 border-t border-neutral-200 dark:border-neutral-700 flex items-center justify-between gap-3">
-            <span role="status" className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
-              {isLoadingOriginal && 'Loading the original message…'}
-            </span>
-            <ComposeFollowUpToggle />
-          </div>
         </>
       )}
 
