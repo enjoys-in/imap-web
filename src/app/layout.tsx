@@ -24,8 +24,9 @@ export const metadata: Metadata = {
   applicationName: "AirSend - by Enjoys In",
   // AirSend's logo and favicon, as airsend.in publishes them (copies in public/ for the manifest and offline use).
   icons: {
+    // icon.svg is airsend.in/logo.svg, white on a dark browser theme.
     icon: [
-      { url: "https://airsend.in/logo.svg", type: "image/svg+xml" },
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "16x16 32x32" },
     ],
     shortcut: "/favicon.ico",

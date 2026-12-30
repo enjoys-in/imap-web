@@ -5,12 +5,16 @@ import { cn } from '@/lib/utils';
 
 /** AirSend's logo as airsend.in publishes it (its BIMI logo); the favicon and app icons are made from it. */
 export const AIRSEND_LOGO_URL = 'https://airsend.in/logo.svg';
-/** The same logo, shipped with the app (public/icon.svg), for when airsend.in cannot be reached (offline). */
-const LOCAL_LOGO_URL = '/icon.svg';
+/**
+ * The same logo, shipped with the app, for when airsend.in cannot be reached (offline). Not icon.svg: that one
+ * follows the system's theme (for the browser tab), and here the app's theme inverts it.
+ */
+const LOCAL_LOGO_URL = '/airsend-logo.svg';
 
 /**
- * The AirSend logo, the same everywhere: the header, sign-in and About. Its
- * tile is square; the corners are rounded here.
+ * The AirSend logo, the same everywhere: the header, sign-in, About and the
+ * support chat. As published (a black tile) in light mode, inverted (a white
+ * tile) in dark mode. Its tile is square; the corners are rounded here.
  */
 export function AirSendMark({ className, title }: { className?: string; title?: string }) {
   const [src, setSrc] = useState(AIRSEND_LOGO_URL);
@@ -23,7 +27,7 @@ export function AirSendMark({ className, title }: { className?: string; title?: 
       draggable={false}
       referrerPolicy="no-referrer"
       onError={() => setSrc(LOCAL_LOGO_URL)}
-      className={cn('shrink-0 rounded-[22%] object-cover select-none', className)}
+      className={cn('shrink-0 rounded-[22%] object-cover select-none dark:invert', className)}
     />
   );
 }

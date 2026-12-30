@@ -31,6 +31,7 @@ import { ToolbarButton, ToolbarDivider } from './ComposeToolbarPrimitives';
 import type { ComposePaste } from './useComposePaste';
 import type { FormatPainter } from './useFormatPainter';
 import type { RichEditor } from './useRichEditor';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 const FONTS = ['Segoe UI', 'Calibri', 'Aptos', 'Arial', 'Georgia', 'Tahoma', 'Times New Roman', 'Verdana', 'Courier New'];
 const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36];
@@ -107,34 +108,26 @@ export function ComposeRichToolbar({
 
       <ToolbarDivider />
 
-      <select
+      <ThemedSelect
         aria-label="Font"
         title={`Font${plainHint}`}
         value={fonts.find((f) => f.toLowerCase() === fontName.toLowerCase()) ?? fontName}
+        options={fonts.map((f) => ({ value: f, label: <span style={{ fontFamily: f }}>{f}</span> }))}
         disabled={plainText}
-        onChange={(e) => run('fontName', e.target.value)}
+        keepFocus
+        onChange={(f) => run('fontName', f)}
         className={`${selectClass} max-w-[110px]`}
-      >
-        {fonts.map((f) => (
-          <option key={f} value={f}>
-            {f}
-          </option>
-        ))}
-      </select>
-      <select
+      />
+      <ThemedSelect
         aria-label="Font size"
         title={`Font size (pt)${plainHint}`}
         value={fontSize}
+        options={sizes.map((s) => ({ value: s, label: s }))}
         disabled={plainText}
-        onChange={(e) => run('fontSize', e.target.value)}
+        keepFocus
+        onChange={(s) => run('fontSize', String(s))}
         className={`${selectClass} ml-0.5`}
-      >
-        {sizes.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </select>
+      />
 
       {INLINE.map(({ command, title, Icon }) => btn(command, title, Icon, { active: on(command), disabled: plainText }))}
       <ComposeColorButton kind="highlight" disabled={plainText} onApply={(color) => run('hiliteColor', color)} />

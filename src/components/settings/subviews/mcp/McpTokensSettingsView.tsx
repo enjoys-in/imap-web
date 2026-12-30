@@ -14,6 +14,7 @@ import {
 } from '@/lib/api/handlers/mcpTokens';
 import { useAlertStore } from '@/stores/useAlertStore';
 import { useToastStore } from '@/stores/useToastStore';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 const EXPIRY_CHOICES = [30, 90, 180, 365] as const;
 
@@ -101,17 +102,13 @@ export function McpTokensSettingsView() {
           </label>
           <label className="space-y-1">
             <span className="block text-[0.6875rem] font-medium text-neutral-500">Expires after</span>
-            <select
+            <ThemedSelect
               value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
+              options={EXPIRY_CHOICES.map((choice) => ({ value: choice, label: `${choice} days` }))}
+              onChange={(choice) => setDays(Number(choice))}
+              aria-label="Expires after"
               className="h-8 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 text-xs"
-            >
-              {EXPIRY_CHOICES.map((choice) => (
-                <option key={choice} value={choice}>
-                  {choice} days
-                </option>
-              ))}
-            </select>
+            />
           </label>
           <button
             type="submit"

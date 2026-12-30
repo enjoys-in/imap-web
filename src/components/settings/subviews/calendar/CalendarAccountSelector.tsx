@@ -3,6 +3,7 @@
 import React from 'react';
 import { Mail, CheckCircle2, AlertCircle } from '@/components/ui/icons';
 import { Account } from '@/types';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 interface CalendarAccountSelectorProps {
   accounts: Account[];
@@ -48,17 +49,13 @@ export function CalendarAccountSelector({
       </div>
 
       <div className="max-w-md">
-        <select
+        <ThemedSelect
           value={selectedEmail}
-          onChange={(e) => onSelectEmail(e.target.value)}
-          className="w-full h-9 px-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-800 dark:text-neutral-200 text-xs font-medium focus:outline-hidden focus:border-accent cursor-pointer transition-colors"
-        >
-          {accounts.map((acc) => (
-            <option key={acc.id || acc.email} value={acc.email}>
-              {acc.email} {acc.displayName ? `(${acc.displayName})` : ''}
-            </option>
-          ))}
-        </select>
+          options={accounts.map((acc) => ({ value: acc.email, label: `${acc.email}${acc.displayName ? ` (${acc.displayName})` : ''}` }))}
+          onChange={onSelectEmail}
+          aria-label="Account"
+          className="w-full h-9 px-3 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-elevated text-neutral-800 dark:text-neutral-200 text-xs font-medium focus:outline-hidden focus:border-accent transition-colors"
+        />
       </div>
     </div>
   );

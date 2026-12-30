@@ -2,6 +2,7 @@
 
 import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 interface RowTextProps {
   label: React.ReactNode;
@@ -80,7 +81,7 @@ interface SettingsSelectProps<T extends string | number> {
   className?: string;
 }
 
-/** A native select typed to its option values. */
+/** A drop-down typed to its option values, drawn in the app's theme (ThemedSelect). */
 export function SettingsSelect<T extends string | number>({
   value,
   options,
@@ -89,20 +90,12 @@ export function SettingsSelect<T extends string | number>({
   className,
 }: SettingsSelectProps<T>) {
   return (
-    <select
-      value={String(value)}
+    <ThemedSelect
+      value={value}
+      options={options}
+      onChange={onChange}
       disabled={disabled}
-      onChange={(e) => {
-        const next = options.find((o) => String(o.value) === e.target.value);
-        if (next) onChange(next.value);
-      }}
-      className={cn(SETTINGS_INPUT_CLASS, 'cursor-pointer min-w-40', className)}
-    >
-      {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      className={cn(SETTINGS_INPUT_CLASS, 'min-w-40', className)}
+    />
   );
 }

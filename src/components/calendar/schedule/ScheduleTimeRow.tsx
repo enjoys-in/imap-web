@@ -9,6 +9,7 @@ import {
   format24hTime,
 } from './scheduleConstants';
 import { cn } from '@/lib/utils';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 interface ScheduleTimeRowProps {
   selectedDate: Date;
@@ -131,32 +132,24 @@ export function ScheduleTimeRow({
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="text-[0.6875rem] text-neutral-400 block font-medium mb-1">Start Time</label>
-                  <select
+                  <ThemedSelect
                     value={startHourDecimal}
-                    onChange={(e) => handleStartChange(parseFloat(e.target.value))}
-                    className="w-full px-2 py-1.5 bg-elevated border border-line-strong rounded text-xs text-fg focus:border-accent focus:outline-hidden cursor-pointer"
-                  >
-                    {TIME_INTERVALS_15M.map((t) => (
-                      <option key={`start-${t.value}`} value={t.value}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
+                    options={TIME_INTERVALS_15M}
+                    onChange={handleStartChange}
+                    aria-label="Start time"
+                    className="w-full px-2 py-1.5 bg-elevated border border-line-strong rounded text-xs text-fg focus:border-accent focus:outline-hidden"
+                  />
                 </div>
 
                 <div>
                   <label className="text-[0.6875rem] text-neutral-400 block font-medium mb-1">End Time</label>
-                  <select
+                  <ThemedSelect
                     value={endHourDecimal}
-                    onChange={(e) => handleEndChange(parseFloat(e.target.value))}
-                    className="w-full px-2 py-1.5 bg-elevated border border-line-strong rounded text-xs text-fg focus:border-accent focus:outline-hidden cursor-pointer"
-                  >
-                    {TIME_INTERVALS_15M.map((t) => (
-                      <option key={`end-${t.value}`} value={t.value}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
+                    options={TIME_INTERVALS_15M}
+                    onChange={handleEndChange}
+                    aria-label="End time"
+                    className="w-full px-2 py-1.5 bg-elevated border border-line-strong rounded text-xs text-fg focus:border-accent focus:outline-hidden"
+                  />
                 </div>
               </div>
 

@@ -5,6 +5,7 @@ import { AtSign, Plus, Trash2 } from '@/components/ui/icons';
 import { SETTINGS_BUTTON_CLASS, SETTINGS_INPUT_CLASS, SettingsCard } from '@/components/settings/ui';
 import { BUILT_IN_TABS, describeSenderPattern, parseSenderPatterns, type InboxTab, type InboxTabId } from '@/lib/inboxTabs';
 import { useInboxWorkflowStore } from '@/stores/useInboxWorkflowStore';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 interface TabSelectProps {
   tabs: readonly InboxTab[];
@@ -15,21 +16,13 @@ interface TabSelectProps {
 
 function TabSelect({ tabs, value, onChange, label }: TabSelectProps) {
   return (
-    <select
+    <ThemedSelect
       value={value}
-      onChange={(e) => {
-        const next = tabs.find((tab) => tab.id === e.target.value);
-        if (next) onChange(next.id);
-      }}
+      options={tabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+      onChange={onChange}
       aria-label={label}
       className={`${SETTINGS_INPUT_CLASS} w-36 shrink-0`}
-    >
-      {tabs.map((tab) => (
-        <option key={tab.id} value={tab.id}>
-          {tab.label}
-        </option>
-      ))}
-    </select>
+    />
   );
 }
 

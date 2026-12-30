@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, ShieldCheck } from '@/components/ui/icons';
 import { AccountFormData, TransportSecurity } from '@/types';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 interface ImapServerFieldsProps {
   form: AccountFormData;
@@ -49,15 +50,13 @@ export function ImapServerFields({ form, onChange, lockUsername = false }: ImapS
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div>
           <label className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 block mb-1">Encryption</label>
-          <select
+          <ThemedSelect
             value={form.imapSecurity}
-            onChange={(e) => onChange({ imapSecurity: e.target.value as TransportSecurity })}
-            className={inputClass}
-          >
-            <option value="SslOnConnect">SSL/TLS (Port 993)</option>
-            <option value="StartTls">STARTTLS (Port 143)</option>
-            <option value="None">None (Unencrypted)</option>
-          </select>
+            options={[{ value: 'SslOnConnect' as TransportSecurity, label: 'SSL/TLS (Port 993)' }, { value: 'StartTls' as TransportSecurity, label: 'STARTTLS (Port 143)' }, { value: 'None' as TransportSecurity, label: 'None (Unencrypted)' }]}
+            onChange={(v) => onChange({ imapSecurity: v })}
+            aria-label="Security"
+            className={`${inputClass} w-full`}
+          />
         </div>
         <div>
           <label className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 block mb-1">Username</label>

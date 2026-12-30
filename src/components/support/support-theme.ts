@@ -71,9 +71,10 @@ export function supportStyle(p: SupportPalette): ChatStyle {
       backgroundColor: p.surface,
     },
     header: { borderBottom: `1px solid ${p.border}`, backgroundColor: p.surface },
+    // The logo's own tile colour, so the launcher is the logo (inverted in dark mode).
     launcher: {
-      backgroundColor: '#000000',
-      color: '#ffffff',
+      backgroundColor: p.dark ? '#ffffff' : '#000000',
+      color: p.dark ? '#000000' : '#ffffff',
       border: `1px solid ${p.border}`,
       boxShadow: '0 10px 24px -8px rgba(0,0,0,0.45)',
       padding: 0,

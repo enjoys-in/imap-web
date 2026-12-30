@@ -3,6 +3,7 @@
 import React, { useId, useState } from 'react';
 import { Eye, EyeOff, Send } from '@/components/ui/icons';
 import { AccountFormData, TransportSecurity } from '@/types';
+import { ThemedSelect } from '@/components/ui/ThemedSelect';
 
 const SMTP_PORTS = [587, 2587, 465];
 
@@ -68,15 +69,13 @@ export function SmtpServerFields({ form, onChange }: SmtpServerFieldsProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div>
           <label className="text-[0.6875rem] text-neutral-600 dark:text-neutral-400 block mb-1">Encryption</label>
-          <select
+          <ThemedSelect
             value={form.smtpSecurity}
-            onChange={(e) => onChange({ smtpSecurity: e.target.value as TransportSecurity })}
-            className={inputClass}
-          >
-            <option value="StartTls">STARTTLS (Port 587 or 2587)</option>
-            <option value="SslOnConnect">SSL/TLS (Port 465)</option>
-            <option value="None">None (Unencrypted)</option>
-          </select>
+            options={[{ value: 'StartTls' as TransportSecurity, label: 'STARTTLS (Port 587 or 2587)' }, { value: 'SslOnConnect' as TransportSecurity, label: 'SSL/TLS (Port 465)' }, { value: 'None' as TransportSecurity, label: 'None (Unencrypted)' }]}
+            onChange={(v) => onChange({ smtpSecurity: v })}
+            aria-label="Security"
+            className={`${inputClass} w-full`}
+          />
         </div>
 
         {!form.useSameAuth && (
