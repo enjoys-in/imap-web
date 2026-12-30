@@ -5,6 +5,7 @@ import { Download, RefreshCw } from '@/components/ui/icons';
 import { SETTINGS_BUTTON_CLASS, SettingsCard } from '@/components/settings/ui';
 import { useAppUpdate, type UpdateStatus } from '@/hooks/settings/useAppUpdate';
 import { cn } from '@/lib/utils';
+import { AirSendMark } from '@/components/brand/AirSendLogo';
 
 const STATUS_TEXT: Partial<Record<UpdateStatus, string>> = {
   current: 'You are on the latest version.',
@@ -17,9 +18,7 @@ export function AboutSettingsBrandingCard() {
   return (
     <SettingsCard>
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-accent to-[#50e6ff] flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">
-          {appName.slice(0, 2).toUpperCase()}
-        </div>
+        <AirSendMark className="w-12 h-12 drop-shadow-md" title="AirSend" />
         <div className="space-y-1 min-w-0">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <span>{appName} Mail &amp; Calendar</span>

@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { AirSendMark } from '@/components/brand/AirSendLogo';
 import Link from 'next/link';
-import { Menu, Send, Settings, Sun, Moon, RefreshCw } from '@/components/ui/icons';
+import { Menu, Settings, Sun, Moon, RefreshCw } from '@/components/ui/icons';
 import { useUiStore } from '@/stores';
 import { cn } from '@/lib/utils';
 import { NotificationCenter } from '@/components/notifications/NotificationCenter';
@@ -61,9 +62,7 @@ export function TopHeader() {
         </button>
 
         <Link href="/mail" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-          <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center shrink-0 shadow-sm border border-white/20">
-            <Send className="w-3.5 h-3.5 text-white transform -rotate-12" />
-          </div>
+          <AirSendMark className="w-6 h-6 drop-shadow-sm" />
           <span data-ui="header-text" className="font-semibold text-sm md:text-base tracking-tight text-header-fg">
             AirSend
           </span>

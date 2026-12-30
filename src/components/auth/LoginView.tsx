@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { AirSendMark } from '@/components/brand/AirSendLogo';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Moon, Sun, Mail } from '@/components/ui/icons';
@@ -21,34 +22,6 @@ import { LoginSetupProgress, type SetupLogEntry } from './LoginSetupProgress';
 type AuthViewMode = 'welcome' | 'login' | 'setup';
 
 const AUTODISCOVER_DELAY_MS = 2000;
-
-/** Crisp inline AirSend logo mark matching public/icon.svg. */
-function AirSendLogo({ className = 'w-8 h-8' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="as-mark-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" style={{ stopColor: 'var(--accent)' }} />
-          <stop offset="100%" style={{ stopColor: '#003d73' }} />
-        </linearGradient>
-        <linearGradient id="as-mark-plane" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#dbeafe" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill="url(#as-mark-bg)" />
-      <path d="M14 32L50 14L34 50L28 36L14 32Z" fill="url(#as-mark-plane)" />
-      <path d="M28 36L50 14" stroke="#005a9e" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M28 36V44L33 39.5" fill="#bae6fd" />
-    </svg>
-  );
-}
 
 export function LoginView() {
   const router = useRouter();
@@ -391,7 +364,7 @@ export function LoginView() {
               onClick={() => navigate('welcome')}
               className="flex items-center gap-2.5 cursor-pointer group"
             >
-              <AirSendLogo className="w-7 h-7" />
+              <AirSendMark className="w-7 h-7" />
               <span className="text-[15px] font-semibold tracking-tight text-fg group-hover:opacity-80 transition-opacity">
                 AirSend
               </span>
