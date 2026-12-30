@@ -25,6 +25,7 @@ import { MailQueuesModal } from '@/components/mail/MailQueuesModal';
 import { QuickEventHost } from '@/components/calendar/QuickEventHost';
 import { MailToolsHost } from '@/components/mail/tools/MailToolsHost';
 import { MailActionController } from '@/components/mail/MailActionController';
+import { SupportChat } from '@/components/support/SupportChat';
 import { ROUTES, isLoginPath } from '@/constants';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -70,6 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <MailToolsHost />
       <QuickEventHost />
       <KeyboardShortcutsModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+      <SupportChat />
       <ToastContainer />
       <GlobalAlertDialog />
     </>

@@ -14,6 +14,9 @@ importers:
       '@enjoys/react-api':
         specifier: ^0.0.8
         version: 0.0.8(dexie@4.4.7)(dot-object@2.1.5)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@enjoys/react-chatbot-plugin':
+        specifier: 3.3.0
+        version: 3.3.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@fluentui/react-icons':
         specifier: ^2.0.348
         version: 2.0.348(react@19.3.0)
@@ -194,6 +197,16 @@ packages:
       dexie:
         optional: true
       dot-object:
+        optional: true
+
+  '@enjoys/react-chatbot-plugin@3.3.0':
+    resolution: {integrity: sha512-AFYz+J4AJZKVIEtULsqlutx2/+jEV9RFHTWkkBHjmoob9rHHTq/r1V9C70q8FWzs8FBYtiu1GkHBJnQG3Xk6iA==}
+    peerDependencies:
+      '@enjoys/voice-widget': '>=0.2.0'
+      react: '>=18.0.0'
+      react-dom: '>=18.0.0'
+    peerDependenciesMeta:
+      '@enjoys/voice-widget':
         optional: true
 
   '@eslint-community/eslint-utils@4.10.1':
@@ -527,6 +540,13 @@ packages:
   '@nolyfill/is-core-module@1.0.39':
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
+
+  '@phosphor-icons/react@2.1.10':
+    resolution: {integrity: sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      react: '>= 16.8'
+      react-dom: '>= 16.8'
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
@@ -2316,6 +2336,12 @@ snapshots:
       dexie: 4.4.7
       dot-object: 2.1.5
 
+  '@enjoys/react-chatbot-plugin@3.3.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      '@phosphor-icons/react': 2.1.10(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
   '@eslint-community/eslint-utils@4.10.1(eslint@9.39.5(jiti@2.7.0))':
     dependencies:
       eslint: 9.39.5(jiti@2.7.0)
@@ -2580,6 +2606,11 @@ snapshots:
       fastq: 1.20.3
 
   '@nolyfill/is-core-module@1.0.39': {}
+
+  '@phosphor-icons/react@2.1.10(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
 
   '@rtsao/scc@1.1.0': {}
 
