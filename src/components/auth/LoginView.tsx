@@ -385,11 +385,8 @@ export function LoginView() {
 
       {/* Centered Minimal Stage */}
       <div className="relative z-10 w-full flex-1 flex items-center justify-center py-8">
-        <div
-          className={`w-full transition-all duration-200 ${
-            isSetupRunning ? 'max-w-[460px]' : 'max-w-[400px]'
-          }`}
-        >
+        {/* Phone: full width. Tablet: a wider card. Large screens: 70% of the screen. */}
+        <div className="w-full max-w-full sm:max-w-[560px] md:max-w-[640px] lg:w-[70%] lg:max-w-none transition-all duration-200">
           {view === 'welcome' && (
             <FluentViewTransition viewKey="welcome">
               <div className="flex flex-col items-center text-center">
