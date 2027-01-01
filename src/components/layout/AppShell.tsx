@@ -11,6 +11,7 @@ import { CommandPaletteModal } from '@/components/palette/CommandPaletteModal';
 import { KeyboardShortcutsModal } from '@/components/shortcuts/KeyboardShortcutsModal';
 import { useGlobalKeyboardShortcuts } from '@/hooks/useGlobalKeyboardShortcuts';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
+import { AnnouncementBanner } from '@/components/layout/AnnouncementBanner';
 import { ToastContainer } from '@/components/notifications/ToastContainer';
 import { GlobalAlertDialog } from '@/components/ui/AlertDialog';
 import { LiveEmailSyncBridge } from '@/components/layout/LiveEmailSyncBridge';
@@ -55,6 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <OfflineSyncBridge />
       <CalendarSyncBridge />
       <StartupBridge />
+      <AnnouncementBanner />
       <TopHeader />
       <OfflineBanner />
       <div className="flex-1 flex overflow-hidden">

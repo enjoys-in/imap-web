@@ -18,6 +18,11 @@ export interface AppConfig {
   enableWebPush: boolean;
   /** Sent as the `api_key` header to imap-api (required when it runs in production). Public: it ships in config.js. */
   apiKey?: string;
+  /** Site-wide announcement banner (AnnouncementBanner). Public, like everything in config.js. */
+  announcementEnabled?: boolean;
+  announcementText?: string;
+  announcementCtaLabel?: string;
+  announcementCtaUrl?: string;
 }
 
 export const env: AppConfig = {
@@ -32,6 +37,10 @@ export const env: AppConfig = {
   defaultTheme: 'dark',
   enableWebPush: process.env.ENABLE_WEBPUSH !== 'false',
   apiKey: process.env.API_KEY || '',
+  announcementEnabled: process.env.ANNOUNCEMENT_ENABLED !== 'false',
+  announcementText: process.env.ANNOUNCEMENT_TEXT || '',
+  announcementCtaLabel: process.env.ANNOUNCEMENT_CTA_LABEL || '',
+  announcementCtaUrl: process.env.ANNOUNCEMENT_CTA_URL || '',
 };
 
 // Safe server-to-client initial hydration configuration
@@ -48,5 +57,9 @@ export function getClientSafeConfig(): AppConfig {
     defaultTheme: env.defaultTheme,
     enableWebPush: env.enableWebPush,
     apiKey: env.apiKey,
+    announcementEnabled: env.announcementEnabled,
+    announcementText: env.announcementText,
+    announcementCtaLabel: env.announcementCtaLabel,
+    announcementCtaUrl: env.announcementCtaUrl,
   };
 }
