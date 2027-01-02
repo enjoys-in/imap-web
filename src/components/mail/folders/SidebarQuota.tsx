@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { HardDrive } from '@/components/ui/icons';
 import { useQuota } from '@/hooks/useEmailsQuery';
+import { quotaUsage } from '@/lib/quotaUsage';
+import { formatFileSize } from '@/lib/utils';
 
 interface SidebarQuotaProps {
   usedMb?: number;
@@ -27,20 +29,17 @@ export function SidebarQuota({
 }: SidebarQuotaProps) {
   const { data: quota } = useQuota();
 
-  const realUsedMb = typeof quota?.storage?.used === 'number' ? Math.round(quota.storage.used / (1024 * 1024)) : undefined;
-  const realTotalMb = quota?.storage?.limit ? Math.round(quota.storage.limit / (1024 * 1024)) : undefined;
+  const usage = quotaUsage(quota);
+  const MB = 1024 * 1024;
+  const usedBytes = propUsedMb !== undefined ? propUsedMb * MB : usage?.usedBytes;
+  const limitBytes = propTotalMb !== undefined ? propTotalMb * MB : usage?.limitBytes;
 
-  const usedMb = propUsedMb ?? realUsedMb;
-  const totalMb = propTotalMb ?? realTotalMb;
+  if (usedBytes === undefined || !limitBytes) return null;
 
-  if (usedMb === undefined || !totalMb) return null;
-
-  const pct = quota?.storage?.percentage !== undefined
-    ? Math.round(quota.storage.percentage)
-    : Math.min(100, Math.max(0, Math.round((usedMb / totalMb) * 100)));
-
-  const usedGb = (usedMb / 1024).toFixed(1);
-  const totalGb = (totalMb / 1024).toFixed(0);
+  const pct =
+    propUsedMb === undefined && propTotalMb === undefined && usage
+      ? usage.percent
+      : Math.min(100, Math.max(0, Math.round((usedBytes / limitBytes) * 100)));
 
   // Determine badge color theme based on threshold
   const badgeColor =
@@ -89,9 +88,9 @@ export function SidebarQuota({
         </div>
 
         {/* Used and Total Capacity */}
-        <div className="flex items-center justify-between text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
-          <span>{usedGb} GB used</span>
-          <span>of {totalGb} GB</span>
+        <div className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400">
+          <span className="font-medium text-neutral-700 dark:text-neutral-300">{formatFileSize(usedBytes)}</span>
+          {' '}of {formatFileSize(limitBytes)} used
         </div>
       </Link>
     </div>
