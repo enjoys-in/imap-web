@@ -19,6 +19,10 @@ export interface MailFolder {
   special: SpecialFolder;
   /** In the shared namespace: another mailbox's folder this account can open. */
   shared?: boolean;
+  /** A shared folder's rights (IMAP MYRIGHTS): write (w or i) or read only; unset when the server sent none. */
+  sharedAccess?: 'read' | 'write';
+  /** A shared folder's raw rights string (e.g. "lrs", "lrswipte"); unset when the server sent none. */
+  sharedRights?: string;
   uidValidity?: number;
   unreadCount: number;
   totalCount: number;

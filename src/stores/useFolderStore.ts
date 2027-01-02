@@ -66,6 +66,8 @@ function diffFolders(held: MailFolder[], incoming: MailFolder[]): FolderChange {
       h.displayName !== f.displayName ||
       h.special !== f.special ||
       Boolean(h.shared) !== Boolean(f.shared) ||
+      h.sharedAccess !== f.sharedAccess ||
+      h.sharedRights !== f.sharedRights ||
       (h.parentFullName ?? null) !== (f.parentFullName ?? null) ||
       h.uidValidity !== f.uidValidity ||
       h.sortRank !== f.sortRank

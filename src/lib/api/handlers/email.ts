@@ -34,6 +34,8 @@ export interface SendEmailPayload {
   replyTo?: { folder: string; uid: number; kind: 'reply' | 'forward' };
   /** UID of the draft this was written from; the server deletes it once sent. */
   draftUid?: number;
+  /** A mailbox shared with the account, to send as (needs Send As on it). */
+  from?: string;
 }
 
 export interface DraftPayload {
@@ -249,10 +251,12 @@ export async function getUnseenEmails(): Promise<any[]> {
  * Send an email message via SMTP.
  */
 export async function sendEmail(
-  payload: SendEmailPayload
+  payload: SendEmailPayload,
+  /** The signed-in account that sends it (`acc-<id>`); default: the active one. */
+  accountId?: string
 ): Promise<{ success: boolean; message: string; result?: any; id?: string; messageId?: string }> {
   try {
-    const res = await apiClient.post<any>('/send-email', payload);
+    const res = await apiClient.post<any>('/send-email', payload, accountId ? { accountId } : undefined);
     const result = res?.result || res;
     return {
       success: res?.success ?? true,

@@ -6,6 +6,7 @@ import { invalidateFolderSync } from '@/lib/idb/mailCacheDb';
 import { isServerMessageId } from '@/lib/messageKey';
 import { useContactsStore } from '@/stores/useContactsStore';
 import { useMailStore } from '@/stores/useMailStore';
+import { useComposeStore } from '@/stores/useComposeStore';
 import { useOutboxStore } from '@/stores/useOutboxStore';
 import { useToastStore } from '@/stores/useToastStore';
 import type { ComposeSnapshot } from '@/stores/useUndoSendStore';
@@ -36,6 +37,7 @@ const draftUidOf = (draftId?: string): number | undefined =>
 
 function sentPreview(snapshot: ComposeSnapshot, bodies: OutgoingBodies, accountId: string): MailMessage {
   const me = getComposeIdentity();
+  const shared = snapshot.from?.sharedAddress;
   const isThreaded = isReplyMode(snapshot.mode) && Boolean(snapshot.threadId);
   const text = bodies.bodyText ?? composeBodyText(snapshot.body);
   return {
@@ -46,8 +48,8 @@ function sentPreview(snapshot: ComposeSnapshot, bodies: OutgoingBodies, accountI
     threadId: isThreaded && snapshot.threadId ? snapshot.threadId : `thread-${Date.now()}`,
     inReplyTo: snapshot.inReplyTo,
     subject: snapshot.subject || '(No subject)',
-    fromName: me.name,
-    fromAddress: me.email,
+    fromName: shared ?? me.name,
+    fromAddress: shared ?? me.email,
     to: snapshot.to,
     cc: snapshot.cc || undefined,
     date: new Date().toISOString(),
@@ -110,6 +112,19 @@ function queueInOutbox(snapshot: ComposeSnapshot, bodies: OutgoingBodies, lastEr
   });
 }
 
+/** Reopens the compose window with a message that could not go out (unless another is open). */
+function reopenCompose(snapshot: ComposeSnapshot): void {
+  if (useComposeStore.getState().isOpen) return;
+  useComposeStore.setState({
+    ...snapshot,
+    isOpen: true,
+    isMinimized: false,
+    draftStatus: 'idle',
+    draftCountdown: 3,
+    isAttaching: false,
+  });
+}
+
 /** Sends the message (or queues it in the Outbox when offline or on failure). */
 export async function deliverMessage(
   snapshot: ComposeSnapshot,
@@ -118,10 +133,28 @@ export async function deliverMessage(
   const accountId = useMailStore.getState().selectedAccountId;
   const bodies = buildOutgoingBodies(snapshot.body, prefs);
   const toast = useToastStore.getState().addToast;
-  showInSent(sentPreview(snapshot, bodies, accountId), snapshot.draftId);
+  // Sent by another signed-in account, or as a shared mailbox: its copy lands in
+  // that mailbox's Sent, the original and the draft belong to this account.
+  const sender = snapshot.from;
+  const otherAccount = sender && sender.accountId !== accountId ? sender.accountId : undefined;
+  const asOther = Boolean(otherAccount || sender?.sharedAddress);
+  if (asOther) {
+    // Sent as a shared mailbox of this account, the server removes the draft.
+    if (snapshot.draftId && !otherAccount) {
+      const drafts = findRegisteredSpecialFolder('Drafts', accountId);
+      if (drafts) useMailStore.getState().removeEmailFromFolder(drafts.id, snapshot.draftId);
+    }
+  } else {
+    showInSent(sentPreview(snapshot, bodies, accountId), snapshot.draftId);
+  }
   if (prefs.autoAddOutgoingToCollected) collectRecipients(snapshot);
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    if (asOther) {
+      reopenCompose(snapshot);
+      toast({ title: 'Not sent', description: 'You are offline. Send it again when you reconnect.', type: 'error' });
+      return;
+    }
     queueInOutbox(snapshot, bodies);
     toast({ title: 'Queued in Outbox', description: 'You are offline. It will send when you reconnect.', type: 'warning' });
     return;
@@ -131,7 +164,8 @@ export async function deliverMessage(
     const to = splitAddresses(snapshot.to);
     const cc = splitAddresses(snapshot.cc);
     const bcc = splitAddresses(snapshot.bcc);
-    const res = await emailsApi.sendEmail({
+    const res = await emailsApi.sendEmail(
+      {
       to: to.length ? to : snapshot.to,
       cc: cc.length ? cc : undefined,
       bcc: bcc.length ? bcc : undefined,
@@ -140,14 +174,24 @@ export async function deliverMessage(
       attachments: await toOutgoingAttachments(snapshot.attachments),
       replyToMessageId: snapshot.inReplyTo,
       references: snapshot.references,
-      replyTo: replyToOf(snapshot),
-      draftUid: draftUidOf(snapshot.draftId),
-    });
+      // The original and the draft are this account's folders; another account can't reach them.
+      replyTo: otherAccount ? undefined : replyToOf(snapshot),
+      draftUid: otherAccount ? undefined : draftUidOf(snapshot.draftId),
+      from: sender?.sharedAddress,
+      },
+      otherAccount
+    );
     if (!res.success) throw new Error(res.message);
     toast({ title: 'Message sent', description: res.message || 'Email sent successfully', type: 'success' });
     return { messageId: res.messageId };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to send.';
+    // The Outbox sends as the active account, so mail meant to go out as someone else isn't queued there.
+    if (asOther) {
+      reopenCompose(snapshot);
+      toast({ title: 'Not sent', description: message, type: 'error' });
+      return;
+    }
     queueInOutbox(snapshot, bodies, message);
     toast({ title: 'Saved to Outbox', description: `${message} Retry from the Outbox queue.`, type: 'error' });
   }

@@ -7,7 +7,7 @@ import type { ComposeState } from './useComposeStore';
  */
 export type ComposeSnapshot = Pick<
   ComposeState,
-  | 'mode' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'attachments' | 'originalMessageId' | 'replyTarget'
+  | 'mode' | 'from' | 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'attachments' | 'originalMessageId' | 'replyTarget'
   | 'inReplyTo' | 'references' | 'threadId' | 'draftId' | 'remindNoReplyDays'
 >;
 

@@ -17,6 +17,13 @@ export interface SharedMailbox {
   name: string;
   children: SharedFolderNode[];
   unreadCount: number;
+  /** "write" when any of its folders may be written, "read" when only read; unset when the server sent no rights. */
+  access?: 'read' | 'write';
+}
+
+/** The shared mailbox a shared folder belongs to, among `mailboxes`. */
+export function sharedMailboxOf(folder: MailFolder, mailboxes: SharedMailbox[]): SharedMailbox | undefined {
+  return mailboxes.find((m) => folder.fullName === m.key || folder.fullName.startsWith(`${m.key}${delimiterOf(folder)}`));
 }
 
 export function isSharedFolder(folder: MailFolder): boolean {
@@ -91,6 +98,7 @@ export function splitSharedFolders(folders: MailFolder[]): { own: MailFolder[]; 
       mailbox = { key, name: segments[1], children: [], unreadCount: 0 };
       mailboxes.set(key, mailbox);
     }
+    if (folder.sharedAccess && mailbox.access !== 'write') mailbox.access = folder.sharedAccess;
     if (segments.length === 2) {
       mailbox.name = folder.displayName || mailbox.name;
       continue;

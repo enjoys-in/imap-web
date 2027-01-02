@@ -8,6 +8,19 @@ const text = (value: unknown, fallback = ''): string =>
   typeof value === 'string' ? value : value === undefined || value === null ? fallback : String(value);
 const count = (value: unknown): number => Number(value) || 0;
 
+/** The rights string (RFC 4314) the server sent with a shared folder. */
+function rightsOf(rights: unknown): string | undefined {
+  const raw = isRecord(rights) ? rights.raw : rights;
+  return typeof raw === 'string' ? raw : undefined;
+}
+
+/** "write" with the w or i right, else "read"; undefined without rights. */
+function accessOf(rights: unknown): MailFolder['sharedAccess'] {
+  const raw = rightsOf(rights);
+  if (raw === undefined) return undefined;
+  return /[wi]/i.test(raw) ? 'write' : 'read';
+}
+
 export function normalizeMailbox(raw: unknown, fallbackAccountId = ''): MailFolder | null {
   if (!isRecord(raw) || raw.id === undefined || raw.id === null) return null;
   const fullName = text(raw.fullName ?? raw.path ?? raw.name);
@@ -19,6 +32,7 @@ export function normalizeMailbox(raw: unknown, fallbackAccountId = ''): MailFold
     parentFullName: raw.parentFullName == null ? null : text(raw.parentFullName),
     special: text(raw.special, 'Custom') as SpecialFolder,
     ...(text(raw.specialUse ?? raw.special_use) === '\\Shared' ? { shared: true } : {}),
+    ...(accessOf(raw.rights) ? { sharedAccess: accessOf(raw.rights), sharedRights: rightsOf(raw.rights) } : {}),
     uidValidity: raw.uidValidity == null ? undefined : count(raw.uidValidity),
     unreadCount: count(raw.unreadCount ?? raw.unseen_count),
     totalCount: count(raw.totalCount ?? raw.total_count),

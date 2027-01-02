@@ -16,6 +16,7 @@ function snapshotCompose(): ComposeSnapshot {
   const s = useComposeStore.getState();
   return {
     mode: s.mode,
+    from: s.from,
     to: s.to,
     cc: s.cc,
     bcc: s.bcc,

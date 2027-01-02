@@ -5,6 +5,7 @@ import { replaceQuoteInCompose } from '@/lib/compose/editorBridge';
 import { loadOriginal, needsOriginal } from '@/lib/compose/originalMessage';
 import { downloadMessageAttachments } from '@/lib/attachmentFiles';
 import { quotedPart } from '@/lib/replyBuilder';
+import { defaultFromForFolder, type ComposeFrom } from '@/lib/compose/composeFrom';
 import { useToastStore } from '@/stores/useToastStore';
 import { MailMessage, MailMessageMetadata } from '@/types';
 
@@ -22,6 +23,8 @@ export interface ComposeState {
   isMinimized: boolean;
   isMaximized: boolean;
   mode: ComposeMode;
+  /** Who it goes out as; unset: the active account. */
+  from?: ComposeFrom;
   to: string;
   cc: string;
   bcc: string;
@@ -61,6 +64,7 @@ const replyTargetOf = (msg: MailMessageMetadata | MailMessage, kind: ComposeRepl
 
 /** Everything that resets when a compose window opens or closes. */
 const SESSION_RESET = {
+  from: undefined as ComposeFrom | undefined,
   originalMessageId: undefined,
   replyTarget: undefined as ComposeReplyTarget | undefined,
   inReplyTo: undefined,
@@ -170,6 +174,7 @@ export const useComposeStore = create<ComposeState>((set, get) => ({
       body: seed.body,
       originalMessageId: msg.id,
       replyTarget: replyTargetOf(msg, 'reply'),
+      from: defaultFromForFolder(msg.folderId),
       inReplyTo: seed.inReplyTo ?? undefined,
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
@@ -189,6 +194,7 @@ export const useComposeStore = create<ComposeState>((set, get) => ({
       body: seed.body,
       originalMessageId: msg.id,
       replyTarget: replyTargetOf(msg, 'forward'),
+      from: defaultFromForFolder(msg.folderId),
       references: seed.references ?? undefined,
       threadId: msg.threadId || `thread-${msg.id}`,
     });

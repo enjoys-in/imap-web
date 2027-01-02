@@ -10,6 +10,7 @@ import {
   totalAttachmentBytes,
 } from '@/lib/attachmentLimits';
 import { RecipientChipInput } from './RecipientChipInput';
+import { ComposeFromSelect } from './ComposeFromSelect';
 
 export function ComposeFields() {
   const to = useComposeStore((s) => s.to);
@@ -29,6 +30,8 @@ export function ComposeFields() {
 
   return (
     <div className="border-b border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1 space-y-1 text-xs">
+      <ComposeFromSelect />
+
       {/* To Field with Recipient Chips */}
       <div className="flex items-center gap-2">
         <div className="flex-1">
