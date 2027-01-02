@@ -15,6 +15,7 @@ import type { AccountCompositionSettings } from '@/types/perAccountSettings';
 import { buildOutgoingBodies, composeBodyText, previewHtml, type OutgoingBodies } from './composeBody';
 import { bareAddress, parseAddress, splitAddresses } from './addressList';
 import { getComposeIdentity } from './composePreferences';
+import { getTokenForAccount } from '@/lib/api/client';
 
 /**
  * Delivery of a composed message once the undo-send delay is over:
@@ -122,6 +123,7 @@ function reopenCompose(snapshot: ComposeSnapshot): void {
     draftStatus: 'idle',
     draftCountdown: 3,
     isAttaching: false,
+    edited: true,
   });
 }
 
@@ -161,6 +163,10 @@ export async function deliverMessage(
   }
 
   try {
+    // Without its own session the request would go out as whichever mailbox the shared cookie belongs to.
+    if (otherAccount && !getTokenForAccount({ accountId: otherAccount })) {
+      throw new Error('That account is not signed in here any more. Sign in to it again, then send.');
+    }
     const to = splitAddresses(snapshot.to);
     const cc = splitAddresses(snapshot.cc);
     const bcc = splitAddresses(snapshot.bcc);

@@ -38,7 +38,7 @@ export function ComposeFields() {
           <RecipientChipInput
             label="To"
             value={to}
-            onChange={(val) => updateFields({ to: val })}
+            onChange={(val) => updateFields({ to: val, edited: true })}
             placeholder="Recipients"
             autoFocus={!to}
           />
@@ -71,7 +71,7 @@ export function ComposeFields() {
           <RecipientChipInput
             label="Cc"
             value={cc}
-            onChange={(val) => updateFields({ cc: val })}
+            onChange={(val) => updateFields({ cc: val, edited: true })}
             placeholder="Carbon copy recipients"
           />
         </div>
@@ -83,7 +83,7 @@ export function ComposeFields() {
           <RecipientChipInput
             label="Bcc"
             value={bcc}
-            onChange={(val) => updateFields({ bcc: val })}
+            onChange={(val) => updateFields({ bcc: val, edited: true })}
             placeholder="Blind carbon copy recipients"
           />
         </div>
@@ -94,7 +94,7 @@ export function ComposeFields() {
         <input
           type="text"
           value={subject}
-          onChange={(e) => updateFields({ subject: e.target.value })}
+          onChange={(e) => updateFields({ subject: e.target.value, edited: true })}
           placeholder="Add a subject"
           className="w-full bg-transparent font-medium focus:outline-none text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400"
         />

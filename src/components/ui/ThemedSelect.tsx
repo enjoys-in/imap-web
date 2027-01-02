@@ -9,6 +9,12 @@ export interface ThemedSelectOption<T extends string | number> {
   value: T;
   label: React.ReactNode;
   disabled?: boolean;
+  /** Options with a group are listed under its heading (shown where the group starts). */
+  group?: string;
+  /** Tooltip of the option, e.g. why it can't be picked. */
+  title?: string;
+  /** What the closed box shows when this option is picked; default: its label. */
+  triggerLabel?: React.ReactNode;
 }
 
 interface ThemedSelectProps<T extends string | number> {
@@ -217,7 +223,7 @@ export function ThemedSelect<T extends string | number>({
           className
         )}
       >
-        <span className="min-w-0 truncate">{selected?.label ?? ''}</span>
+        <span className="min-w-0 truncate">{selected?.triggerLabel ?? selected?.label ?? ''}</span>
         <ChevronDown className={cn('w-3.5 h-3.5 shrink-0 opacity-60 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       {open &&
@@ -236,26 +242,37 @@ export function ThemedSelect<T extends string | number>({
           >
             {options.map((option, index) => {
               const isSelected = index === selectedIndex;
+              const heading = option.group && option.group !== options[index - 1]?.group ? option.group : null;
               return (
-                <li
-                  key={String(option.value)}
-                  id={`${listId}-${index}`}
-                  data-index={index}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={option.disabled || undefined}
-                  onMouseEnter={() => setActive(index)}
-                  onClick={() => pick(index)}
-                  className={cn(
-                    'flex items-center gap-2 px-3 py-1.5 cursor-pointer select-none whitespace-nowrap',
-                    index === active && 'bg-neutral-100 dark:bg-hover',
-                    isSelected && 'text-accent-fg font-medium',
-                    option.disabled && 'opacity-40 cursor-not-allowed'
+                <React.Fragment key={String(option.value)}>
+                  {heading && (
+                    <li
+                      role="presentation"
+                      className="px-3 pt-2 pb-1 text-[0.625rem] font-semibold uppercase tracking-wider text-neutral-400 select-none"
+                    >
+                      {heading}
+                    </li>
                   )}
-                >
-                  <span className="w-3.5 shrink-0">{isSelected && <Check className="w-3.5 h-3.5" />}</span>
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                </li>
+                  <li
+                    id={`${listId}-${index}`}
+                    data-index={index}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-disabled={option.disabled || undefined}
+                    title={option.title}
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => pick(index)}
+                    className={cn(
+                      'flex items-center gap-2 px-3 py-1.5 cursor-pointer select-none whitespace-nowrap',
+                      index === active && 'bg-neutral-100 dark:bg-hover',
+                      isSelected && 'text-accent-fg font-medium',
+                      option.disabled && 'opacity-40 cursor-not-allowed'
+                    )}
+                  >
+                    <span className="w-3.5 shrink-0">{isSelected && <Check className="w-3.5 h-3.5" />}</span>
+                    <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  </li>
+                </React.Fragment>
               );
             })}
           </ul>,

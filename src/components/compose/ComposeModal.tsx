@@ -43,6 +43,10 @@ export function ComposeModal() {
 
   if (!isOpen) return null;
 
+  const markEdited = () => {
+    if (!useComposeStore.getState().edited) useComposeStore.getState().updateFields({ edited: true });
+  };
+
   const isReplyOrForward = mode === 'reply' || mode === 'replyAll' || mode === 'forward';
   const title = mode === 'new' || mode === 'editDraft' ? TITLES[mode] : subject.trim() || TITLES[mode];
 
@@ -87,6 +91,11 @@ export function ComposeModal() {
       ref={containerRef}
       onFocusCapture={handleFocusCapture}
       onBlurCapture={handleBlurCapture}
+      // Typing, pasting, cutting or dropping anywhere in the window counts as a change.
+      onInputCapture={markEdited}
+      onPasteCapture={markEdited}
+      onCutCapture={markEdited}
+      onDropCapture={markEdited}
       className={cn(
         'fixed z-50 transition-all duration-150 flex flex-col shadow-2xl overflow-hidden border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900',
         isMaximized

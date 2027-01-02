@@ -15,7 +15,7 @@ import { MailMessage } from '@/types';
 export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement | null>) {
   const {
     isOpen, mode, to, cc, bcc, subject, body, attachments,
-    inReplyTo, references, threadId, draftId, draftStatus,
+    inReplyTo, references, threadId, draftId, draftStatus, edited,
     updateFields,
   } = useComposeStore();
   const { user, account } = useSession();
@@ -31,9 +31,12 @@ export function useComposeDraftSync(containerRef: React.RefObject<HTMLDivElement
     return [to, cc, bcc, subject, body, attachments.map((a) => `${a.name}-${a.size}`).join(',')].join(':::');
   }, [to, cc, bcc, subject, body, attachments]);
 
+  // Nothing is saved until the writer changes something: a new window holding only
+  // the signature, or a reply holding only the quote, is discarded on close.
   const hasContent = useCallback(() => {
+    if (!edited) return false;
     return Boolean(to.trim() || subject.trim() || !isBodyEmpty(body) || attachments.length > 0);
-  }, [to, subject, body, attachments]);
+  }, [edited, to, subject, body, attachments]);
 
   const hashSeededRef = useRef(false);
   useEffect(() => {

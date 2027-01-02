@@ -27,6 +27,8 @@ export function UndoSendToast() {
       draftStatus: 'idle',
       draftCountdown: 3,
       isAttaching: false,
+      // It was written and sent, so it's worth a draft if the writer leaves it again.
+      edited: true,
     });
     addToast({ title: 'Sending undone', description: 'The message is open again, as you left it.', type: 'info' });
   };

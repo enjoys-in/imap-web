@@ -25,6 +25,12 @@ export interface ComposeState {
   mode: ComposeMode;
   /** Who it goes out as; unset: the active account. */
   from?: ComposeFrom;
+  /**
+   * Whether the writer changed anything since the window opened (typed, pasted,
+   * changed recipients or subject, attached). An untouched window is never saved
+   * as a draft: a signature or quoted original alone is not something to keep.
+   */
+  edited: boolean;
   to: string;
   cc: string;
   bcc: string;
@@ -65,6 +71,7 @@ const replyTargetOf = (msg: MailMessageMetadata | MailMessage, kind: ComposeRepl
 /** Everything that resets when a compose window opens or closes. */
 const SESSION_RESET = {
   from: undefined as ComposeFrom | undefined,
+  edited: false,
   originalMessageId: undefined,
   replyTarget: undefined as ComposeReplyTarget | undefined,
   inReplyTo: undefined,
@@ -222,6 +229,6 @@ export const useComposeStore = create<ComposeState>((set, get) => ({
   toggleMinimize: () => set((s) => ({ isMinimized: !s.isMinimized })),
   toggleMaximize: () => set((s) => ({ isMaximized: !s.isMaximized })),
   updateFields: (fields) => set((s) => ({ ...s, ...fields })),
-  addAttachment: (file) => set((s) => ({ attachments: [...s.attachments, file] })),
+  addAttachment: (file) => set((s) => ({ attachments: [...s.attachments, file], edited: true })),
   removeAttachment: (index) => set((s) => ({ attachments: s.attachments.filter((_, i) => i !== index) })),
 }));
