@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useFolderStore } from '@/stores/useFolderStore';
@@ -70,6 +70,12 @@ export function FolderSidebar({
     () => splitSharedFolders(foldersWithCounts),
     [foldersWithCounts]
   );
+  // Shared mailboxes listed without rights get them looked up, so read-only ones show and act as such.
+  const sharedWithoutRights = sharedMailboxes.filter((m) => !m.access).length;
+  useEffect(() => {
+    if (activeAccId && sharedWithoutRights > 0) void useFolderStore.getState().learnSharedRights(activeAccId);
+  }, [activeAccId, sharedWithoutRights]);
+
   const railFolders = useMemo(
     () => [...ownFolders, ...flattenSharedFolders(sharedMailboxes)],
     [ownFolders, sharedMailboxes]

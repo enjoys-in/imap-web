@@ -21,9 +21,14 @@ export interface SharedMailbox {
   access?: 'read' | 'write';
 }
 
+/** Whether a folder is the shared mailbox `mailboxKey` ("Shared/<address>") or inside it. */
+export function inSharedMailbox(folder: MailFolder, mailboxKey: string): boolean {
+  return folder.fullName === mailboxKey || folder.fullName.startsWith(`${mailboxKey}${delimiterOf(folder)}`);
+}
+
 /** The shared mailbox a shared folder belongs to, among `mailboxes`. */
 export function sharedMailboxOf(folder: MailFolder, mailboxes: SharedMailbox[]): SharedMailbox | undefined {
-  return mailboxes.find((m) => folder.fullName === m.key || folder.fullName.startsWith(`${m.key}${delimiterOf(folder)}`));
+  return mailboxes.find((m) => inSharedMailbox(folder, m.key));
 }
 
 export function isSharedFolder(folder: MailFolder): boolean {

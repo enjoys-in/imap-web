@@ -12,6 +12,8 @@ import {
   invalidateFolderSync,
 } from '@/lib/idb/mailCacheDb';
 import { folderLabel, replaceRegisteredFolders, clearRegisteredFolders } from '@/lib/folders';
+import { splitSharedFolders } from '@/lib/sharedFolders';
+import { clearSharedRights, lookUpSharedRights, withKnownSharedRights } from '@/lib/sharedRights';
 
 const SYNC_SOON_MS = 400;
 
@@ -39,11 +41,13 @@ interface FolderState {
   bumpUnread: (folderId: string, delta: number) => void;
   clearUnread: (folderId: string) => number;
   clearCounts: (folderId: string) => FolderCounts;
+  /** Looks up the rights of shared mailboxes the server listed without them. */
+  learnSharedRights: (accountId: string) => Promise<void>;
   reset: () => void;
 }
 
 function withLabels(accountId: string, folders: MailFolder[]): MailFolder[] {
-  return folders.map((f) => ({
+  return withKnownSharedRights(accountId, folders).map((f) => ({
     ...f,
     accountId: f.accountId || accountId,
     displayName: folderLabel(f.displayName || f.fullName),
@@ -260,7 +264,18 @@ export const useFolderStore = create<FolderState>((set, get) => {
       return before;
     },
 
+    learnSharedRights: async (accountId) => {
+      const folders = get().byAccount[accountId];
+      if (!folders) return;
+      const missing = splitSharedFolders(folders).mailboxes.filter((m) => !m.access);
+      if (missing.length === 0) return;
+      const found = await Promise.all(missing.map((m) => lookUpSharedRights(accountId, m)));
+      const current = get().byAccount[accountId];
+      if (found.some(Boolean) && current) apply(accountId, current);
+    },
+
     reset: () => {
+      clearSharedRights();
       inflightSync.clear();
       for (const timer of soonTimers.values()) clearTimeout(timer);
       soonTimers.clear();
