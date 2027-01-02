@@ -16,7 +16,7 @@ export function StorageSettingsView() {
   return (
     <SettingsPage title="Storage" description={`Mailbox space for ${account?.email ?? 'your account'}.`}>
       <QuotaSummaryCard />
-      {account && <FolderUsageCard accountId={account.id} />}
+      {account && <FolderUsageCard accounts={accounts} activeAccountId={account.id} />}
     </SettingsPage>
   );
 }

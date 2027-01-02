@@ -8,9 +8,13 @@ export { getQuota, type StorageQuotaInfo } from './folderQuota';
 /**
  * Fetch all mailbox folders for a given account.
  */
-export async function getFolders(accountId?: string): Promise<MailFolder[]> {
+export async function getFolders(accountId?: string, options: { asAccount?: boolean } = {}): Promise<MailFolder[]> {
   const query = accountId ? `?accountId=${encodeURIComponent(accountId)}` : '';
-  const data = await apiClient.get<any>(`/fetch-mailboxes${query}`);
+  // asAccount: sign the request with that account's own session, not the active one's.
+  const data = await apiClient.get<any>(
+    `/fetch-mailboxes${query}`,
+    options.asAccount && accountId ? { accountId } : undefined
+  );
   const list = Array.isArray(data?.result)
     ? data.result
     : Array.isArray(data)
