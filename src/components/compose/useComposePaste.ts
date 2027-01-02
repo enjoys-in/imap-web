@@ -6,6 +6,7 @@ import { useAttachFiles } from '@/hooks/useAttachFiles';
 import { useToastStore } from '@/stores/useToastStore';
 import { cleanPastedHtml } from '@/lib/compose/pasteHtml';
 import { insertHtmlAt, insertTextAt } from '@/lib/compose/editorCommands';
+import { autoLink } from '@/lib/compose/autoLink';
 import type { RichEditor } from './useRichEditor';
 
 interface Options {
@@ -34,9 +35,11 @@ export function useComposePaste({ editor, forcePlain }: Options) {
       const cleaned = !plain && html ? cleanPastedHtml(html) : '';
       if (cleaned) insertHtmlAt(el, cleaned);
       else if (text) insertTextAt(el, text);
+      // Pasted web addresses become links (not for accounts that write plain text).
+      if (!forcePlain) autoLink(el, { skipAtCaret: false });
       sync();
     },
-    [getEditor, sync]
+    [forcePlain, getEditor, sync]
   );
 
   const onPaste = useCallback(

@@ -11,6 +11,7 @@ import { COMPOSE_FONT } from '@/lib/compose/composeBody';
 import { useComposePreferences } from '@/lib/compose/composePreferences';
 import { printDraft } from '@/lib/compose/printDraft';
 import { normalizeLinkUrl } from '@/lib/compose/textFormatting';
+import { autoLink } from '@/lib/compose/autoLink';
 import { cn, formatFileSize } from '@/lib/utils';
 import { ComposeRichToolbar } from './ComposeRichToolbar';
 import { ComposeSlashMenu } from './ComposeSlashMenu';
@@ -18,6 +19,7 @@ import { useComposePaste } from './useComposePaste';
 import { useFormatPainter } from './useFormatPainter';
 import { useRichEditor } from './useRichEditor';
 import { useSlashSnippets } from './useSlashSnippets';
+import { ComposeLinkCard } from './ComposeLinkCard';
 
 /** The compose body: formatting toolbar, rich-text editor, snippet menu and link dialog. */
 export function ComposeEditor() {
@@ -111,7 +113,14 @@ export function ComposeEditor() {
           contentEditable
           suppressContentEditableWarning
           spellCheck={spellcheck}
-          onInput={() => {
+          onInput={(e) => {
+            // A web address becomes a link once it's finished: followed by a space or a new line.
+            const input = e.nativeEvent as InputEvent;
+            const ended =
+              input.inputType === 'insertParagraph' ||
+              input.inputType === 'insertLineBreak' ||
+              (input.inputType === 'insertText' && /\s/.test(input.data ?? ''));
+            if (ended && !plainText) autoLink(e.currentTarget, { skipAtCaret: true });
             editor.sync();
             slash.onInput();
           }}
@@ -128,6 +137,8 @@ export function ComposeEditor() {
           )}
         />
       </div>
+
+      {!plainText && <ComposeLinkCard getEditor={getEditor} onChange={editor.sync} />}
 
       {slash.isOpen && (
         <ComposeSlashMenu
