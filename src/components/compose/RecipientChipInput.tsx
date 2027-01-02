@@ -28,6 +28,33 @@ export function parseRecipientText(raw: string): Recipient[] {
   });
 }
 
+const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/;
+
+/**
+ * The addresses in typed or pasted text ("a@x.com, b@y.com", "Name <a@x.com>",
+ * or addresses on separate lines); any part that isn't an address stays as text.
+ */
+export function takeAddresses(text: string): { found: { name: string; email: string }[]; rest: string } {
+  const found: { name: string; email: string }[] = [];
+  const rest: string[] = [];
+  for (const entry of splitAddresses(text)) {
+    const part = entry.trim();
+    if (!part) continue;
+    const angle = part.match(/^(.*?)\s*<([^<>]+)>$/);
+    if (angle && EMAIL.test(angle[2].trim())) {
+      found.push({ name: angle[1].replace(/^"|"$/g, '').trim(), email: angle[2].trim() });
+      continue;
+    }
+    const words = part.split(/\s+/);
+    if (words.every((word) => EMAIL.test(word))) {
+      for (const word of words) found.push({ name: '', email: word });
+      continue;
+    }
+    rest.push(part);
+  }
+  return { found, rest: rest.join(', ') };
+}
+
 export function serializeRecipients(recipients: Recipient[]): string {
   return recipients.map((r) => formatAddress(r.name, r.email)).join(', ');
 }
@@ -67,6 +94,40 @@ export function RecipientChipInput({
     setShowSuggestions(false);
   };
 
+  /** Adds every new address at once (one change), skipping those already there. */
+  const addMany = (items: { name: string; email: string }[]) => {
+    const seen = new Set(recipients.map((r) => r.email.toLowerCase()));
+    const added: Recipient[] = [];
+    for (const { name, email } of items) {
+      const key = email.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      added.push({ id: `rec-${Date.now()}-${added.length}`, name: name || email.split('@')[0], email });
+    }
+    if (added.length) onChange(serializeRecipients([...recipients, ...added]));
+  };
+
+  /** Turns the addresses in the box into chips; whatever isn't an address stays typed. */
+  const commitText = (text: string): boolean => {
+    const { found, rest } = takeAddresses(text);
+    if (found.length === 0) return false;
+    addMany(found);
+    setInputValue(rest);
+    setShowSuggestions(false);
+    return true;
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text');
+    const el = e.currentTarget;
+    const start = el.selectionStart ?? inputValue.length;
+    const end = el.selectionEnd ?? inputValue.length;
+    const next = inputValue.slice(0, start) + pasted + inputValue.slice(end);
+    if (takeAddresses(next).found.length === 0) return;
+    e.preventDefault();
+    commitText(next);
+  };
+
   const removeRecipient = (index: number) => {
     const updated = recipients.filter((_, i) => i !== index);
     onChange(serializeRecipients(updated));
@@ -79,7 +140,11 @@ export function RecipientChipInput({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if ((e.key === 'Enter' || e.key === ',' || e.key === ';') && inputValue.trim()) {
+    if (e.key === ' ' && EMAIL.test(inputValue.trim())) {
+      // A finished address followed by a space becomes a chip.
+      e.preventDefault();
+      commitText(inputValue);
+    } else if ((e.key === 'Enter' || e.key === ',' || e.key === ';') && inputValue.trim()) {
       e.preventDefault();
       const match = inputValue.match(/^(.*?)\s*<([^>]+)>$/);
       if (match) {
@@ -124,7 +189,12 @@ export function RecipientChipInput({
             setShowSuggestions(true);
           }}
           onKeyDown={handleKeyDown}
-          onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+          onPaste={handlePaste}
+          onBlur={(e) => {
+            // Leaving the box turns the addresses typed or pasted into chips.
+            commitText(e.currentTarget.value);
+            setTimeout(() => setShowSuggestions(false), 200);
+          }}
           placeholder={recipients.length === 0 ? placeholder : ''}
           className="w-full bg-transparent focus:outline-none text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 text-xs"
         />
@@ -136,7 +206,11 @@ export function RecipientChipInput({
               <button
                 key={s.email}
                 type="button"
-                onMouseDown={() => addRecipient(s.name, s.email)}
+                onMouseDown={(e) => {
+                  // Keeps the focus in the box, so its blur doesn't also commit the half-typed text.
+                  e.preventDefault();
+                  addRecipient(s.name, s.email);
+                }}
                 className="w-full text-left px-3 py-1.5 hover:bg-neutral-100 dark:hover:bg-hover flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <BimiAvatar name={s.name} email={s.email} size="sm" className="w-5 h-5 text-[0.625rem]" />
