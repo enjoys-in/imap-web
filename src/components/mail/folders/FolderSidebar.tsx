@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ChevronRight } from '@/components/ui/icons';
 import { useMailStore } from '@/stores';
 import { useFolderStore } from '@/stores/useFolderStore';
@@ -19,6 +19,8 @@ import { SidebarAllInboxes } from './SidebarAllInboxes';
 import { useUnifiedInboxHash } from '../unified/useUnifiedInboxHash';
 import { SidebarFolderActions } from './SidebarFolderActions';
 import { SidebarSmartFolders } from './SidebarSmartFolders';
+import { SidebarSharedMailboxes } from './SidebarSharedMailboxes';
+import { flattenSharedFolders, isSharedFolder, roleOf, splitSharedFolders } from '@/lib/sharedFolders';
 import { MailFolder } from '@/types';
 import { isFavoriteFolder, useFavoriteFoldersStore } from '@/stores/useFavoriteFoldersStore';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
@@ -63,6 +65,15 @@ export function FolderSidebar({
   const { data: folders, isLoading: foldersLoading } = useFolders(activeAccId);
 
   const foldersWithCounts = folders ?? NO_FOLDERS;
+  // Shared mailboxes get their own "Shared" section; the account's tree lists only its own folders.
+  const { own: ownFolders, mailboxes: sharedMailboxes } = useMemo(
+    () => splitSharedFolders(foldersWithCounts),
+    [foldersWithCounts]
+  );
+  const railFolders = useMemo(
+    () => [...ownFolders, ...flattenSharedFolders(sharedMailboxes)],
+    [ownFolders, sharedMailboxes]
+  );
 
   const favoriteIds = useFavoriteFoldersStore((s) => s.favoriteIds);
   const favoriteFolders = foldersWithCounts.filter((f) => isFavoriteFolder(f, favoriteIds));
@@ -170,10 +181,11 @@ export function FolderSidebar({
               <FolderListSkeleton compact />
             ) : (
               <div className="space-y-1">
-                {foldersWithCounts.map((folder) => (
+                {railFolders.map((folder) => (
                   <FolderItem
                     key={folder.id}
                     folder={folder}
+                    {...(isSharedFolder(folder) ? { sharedBadge: true, iconSpecial: roleOf(folder.displayName) } : {})}
                     isSelected={currentFolder === folder.id}
                     onSelect={handleSelect}
                     onContextMenu={handleContextMenu}
@@ -194,7 +206,7 @@ export function FolderSidebar({
                   <FolderListSkeleton compact={false} />
                 ) : (
                   <div className="space-y-0.5 mt-1 pl-2">
-                    {foldersWithCounts.map((folder) => (
+                    {ownFolders.map((folder) => (
                       <FolderItem
                         key={folder.id}
                         folder={folder}
@@ -211,6 +223,17 @@ export function FolderSidebar({
             </div>
           )}
         </div>
+
+        {!isCompactRail && (
+          <SidebarSharedMailboxes
+            mailboxes={sharedMailboxes}
+            currentFolder={currentFolder}
+            onSelect={handleSelect}
+            onRefresh={handleRefreshFolder}
+            onContextMenu={handleContextMenu}
+            onDropEmail={handleDropEmail}
+          />
+        )}
 
         {!isCompactRail && <SidebarAccountsList accounts={accounts} otherAccounts={otherAccounts} />}
 

@@ -18,6 +18,7 @@ export function normalizeMailbox(raw: unknown, fallbackAccountId = ''): MailFold
     displayName: text(raw.displayName ?? raw.name, fullName),
     parentFullName: raw.parentFullName == null ? null : text(raw.parentFullName),
     special: text(raw.special, 'Custom') as SpecialFolder,
+    ...(text(raw.specialUse ?? raw.special_use) === '\\Shared' ? { shared: true } : {}),
     uidValidity: raw.uidValidity == null ? undefined : count(raw.uidValidity),
     unreadCount: count(raw.unreadCount ?? raw.unseen_count),
     totalCount: count(raw.totalCount ?? raw.total_count),

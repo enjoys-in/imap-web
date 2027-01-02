@@ -27,6 +27,12 @@ interface FolderItemProps {
   onRefresh?: (folder: MailFolder) => Promise<void> | void;
   onContextMenu?: (e: React.MouseEvent, folder: MailFolder) => void;
   onDropEmail?: (emailId: string, folderId: string) => void;
+  /** The role whose icon to show, when it isn't the folder's own (a shared mailbox's Sent). */
+  iconSpecial?: SpecialFolder;
+  /** Nesting level under its parent row, for indenting. */
+  depth?: number;
+  /** A shared mailbox's folder: its icon carries a small "shared" badge. */
+  sharedBadge?: boolean;
 }
 
 function getFolderIcon(displayName: string, special: SpecialFolder) {
@@ -61,6 +67,9 @@ export const FolderItem = React.memo(function FolderItem({
   onRefresh,
   onContextMenu,
   onDropEmail,
+  iconSpecial,
+  depth = 0,
+  sharedBadge = false,
 }: FolderItemProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -77,8 +86,9 @@ export const FolderItem = React.memo(function FolderItem({
       : showsUnread
       ? unread
       : folder.totalCount || 0;
-  const glyph = isVivid ? folderGlyph(folder.special) : null;
-  const Icon = glyph?.Icon ?? getFolderIcon(folder.displayName, folder.special);
+  const role = iconSpecial ?? folder.special;
+  const glyph = isVivid ? folderGlyph(role) : null;
+  const Icon = glyph?.Icon ?? getFolderIcon(folder.displayName, role);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -122,13 +132,14 @@ export const FolderItem = React.memo(function FolderItem({
       tabIndex={0}
       data-ui="folder-item"
       data-active={isSelected ? 'true' : 'false'}
-      title={folder.displayName}
+      title={sharedBadge ? `${folder.displayName} (shared)` : folder.displayName}
       onClick={() => onSelect(folder.id)}
       onKeyDown={handleKeyDown}
       onContextMenu={(e) => onContextMenu && onContextMenu(e, folder)}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
+      style={depth > 0 && !isCompact ? { paddingLeft: `${0.75 + depth * 0.875}rem` } : undefined}
       className={cn(
         'w-full flex items-center rounded-md text-sm transition-all text-left select-none group relative cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-accent',
         isCompact ? 'justify-center px-0 py-2' : 'justify-between px-3 py-1.5',
@@ -139,16 +150,26 @@ export const FolderItem = React.memo(function FolderItem({
       )}
     >
       <div className={cn('flex items-center min-w-0', isCompact ? 'justify-center' : 'gap-2.5 truncate')}>
-        <Icon
-          data-glyph={glyph ? '' : undefined}
-          style={glyph ? ({ '--glyph': glyph.color } as React.CSSProperties) : undefined}
-          className={cn(
-            'w-4 h-4 shrink-0 transition-colors',
-            isSelected
-              ? 'text-accent-fg dark:text-white'
-              : 'text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200'
+        <span className="relative shrink-0 flex">
+          <Icon
+            data-glyph={glyph ? '' : undefined}
+            style={glyph ? ({ '--glyph': glyph.color } as React.CSSProperties) : undefined}
+            className={cn(
+              'w-4 h-4 shrink-0 transition-colors',
+              isSelected
+                ? 'text-accent-fg dark:text-white'
+                : 'text-neutral-500 group-hover:text-neutral-700 dark:text-neutral-400 dark:group-hover:text-neutral-200'
+            )}
+          />
+          {sharedBadge && (
+            <span
+              aria-hidden
+              className="absolute -bottom-1 -right-1 flex items-center justify-center w-2.5 h-2.5 rounded-full bg-surface dark:bg-canvas ring-1 ring-surface dark:ring-canvas"
+            >
+              <Users className="w-2.5 h-2.5 text-sky-600 dark:text-sky-400" />
+            </span>
           )}
-        />
+        </span>
         {!isCompact && <span className="truncate">{folder.displayName}</span>}
       </div>
 

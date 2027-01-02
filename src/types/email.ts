@@ -17,6 +17,8 @@ export interface MailFolder {
   displayName: string;
   parentFullName?: string | null;
   special: SpecialFolder;
+  /** In the shared namespace: another mailbox's folder this account can open. */
+  shared?: boolean;
   uidValidity?: number;
   unreadCount: number;
   totalCount: number;
