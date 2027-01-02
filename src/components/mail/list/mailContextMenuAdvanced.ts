@@ -24,15 +24,26 @@ async function confirmBlockDomain(domain: string, run: RunMailAction): Promise<v
   if (ok) run('block-domain');
 }
 
-export function buildSecurityAndAdvancedItems({ email, members }: MailContextTarget, run: RunMailAction): ContextMenuItem[] {
+export function buildSecurityAndAdvancedItems(
+  { email, members }: MailContextTarget,
+  run: RunMailAction,
+  { readOnly = false }: { readOnly?: boolean } = {}
+): ContextMenuItem[] {
   const sender = email.fromAddress;
   const domain = sender.includes('@') ? sender.slice(sender.lastIndexOf('@') + 1) : '';
   const inJunk = members.every((member) => getRegisteredFolder(member.folderId)?.special === 'Junk');
   const muted = isMessageMuted(email);
 
+  // Reporting moves the mail, which a read-only shared mailbox doesn't allow.
+  const reports: ContextMenuItem[] = readOnly
+    ? []
+    : [
+        { label: 'Report junk', icon: Ban, iconColor: 'text-amber-500', disabled: inJunk, onClick: () => run('report-junk') },
+        { label: 'Report phishing', icon: ShieldAlert, iconColor: 'text-rose-500', disabled: inJunk, onClick: () => run('report-phishing') },
+      ];
+
   return [
-    { label: 'Report junk', icon: Ban, iconColor: 'text-amber-500', disabled: inJunk, onClick: () => run('report-junk') },
-    { label: 'Report phishing', icon: ShieldAlert, iconColor: 'text-rose-500', disabled: inJunk, onClick: () => run('report-phishing') },
+    ...reports,
     {
       label: 'Block',
       icon: UserX,

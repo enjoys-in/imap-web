@@ -5,6 +5,7 @@ import { Mail, MailOpen, Pin, Flag, Trash2, FolderInput, Archive } from '@/compo
 import { cn } from '@/lib/utils';
 import { useGeneralSettingsStore, QuickActionType } from '@/stores/useGeneralSettingsStore';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { isReadOnlyFolder } from '@/lib/sharedAccess';
 
 interface HoverActionsProps {
   id: string;
@@ -33,11 +34,15 @@ export const MailListItemHoverActions = React.memo(function MailListItemHoverAct
   onArchive,
   onMove,
 }: HoverActionsProps) {
-  const quickActions = useGeneralSettingsStore((s) => s.quickActions) || [
+  const chosenActions = useGeneralSettingsStore((s) => s.quickActions) || [
     'flag',
     'pin',
     'delete',
   ];
+  // In a read-only shared mailbox only marking read or unread is left.
+  const quickActions = isReadOnlyFolder(folderId)
+    ? chosenActions.filter((action: QuickActionType) => action === 'read')
+    : chosenActions;
 
   if (!quickActions || quickActions.length === 0) {
     return null;

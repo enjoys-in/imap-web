@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/icons';
 import { formatFullDateTime } from '@/lib/dateUtils';
 import { dispatchMailAction } from '@/lib/events/mailActionEvents';
+import { isReadOnlyFolder } from '@/lib/sharedAccess';
 import { isImportant } from '@/lib/important';
 import { openMessageInspector } from '@/stores/useMessageInspectorStore';
 import { MailMessage, MailMessageMetadata } from '@/types';
@@ -82,6 +83,8 @@ export function ReadingPaneHeader({
     setProfileContact({ name: known?.name || name, email: address, phone: known?.phone, company: known?.company, bimiLogoUrl: email.bimiLogoUrl, folderId: email.folderId });
   };
 
+  // A read-only shared mailbox offers no change to the message.
+  const readOnly = isReadOnlyFolder(email.folderId);
   const menuItems: MoreMenuItem[] = [
     // Phones keep only the main actions in the header; these move into the menu there.
     { id: 'zoom-out', label: 'Smaller text', icon: ZoomOut, onSelect: () => onZoom(-0.1), hidden: zoom <= 0.8, mobileOnly: true },
@@ -103,9 +106,10 @@ export function ReadingPaneHeader({
       label: isImportant(email) ? 'Mark as not important' : 'Mark as important',
       icon: Bookmark,
       onSelect: () => dispatchMailAction({ action: 'toggle-important', targetEmailId: email.id, targetEmail: email }),
+      hidden: readOnly,
     },
-    { id: 'flag', label: email.isFlagged ? 'Clear flag' : 'Flag message', icon: Flag, onSelect: onToggleFlag },
-    { id: 'delete', label: 'Delete', icon: Trash2, onSelect: onDelete, tone: 'danger', divider: true },
+    { id: 'flag', label: email.isFlagged ? 'Clear flag' : 'Flag message', icon: Flag, onSelect: onToggleFlag, hidden: readOnly },
+    { id: 'delete', label: 'Delete', icon: Trash2, onSelect: onDelete, tone: 'danger', divider: true, hidden: readOnly },
   ];
 
   return (

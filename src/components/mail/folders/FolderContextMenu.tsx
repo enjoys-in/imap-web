@@ -23,6 +23,7 @@ import { useToastStore } from '@/stores/useToastStore';
 import { useMailStore } from '@/stores/useMailStore';
 import { useAlertStore } from '@/stores/useAlertStore';
 import { foldersApi } from '@/lib/api';
+import { canCreateSubfolder, canDeleteFolder, isReadOnlyFolder } from '@/lib/sharedAccess';
 
 interface FolderContextMenuProps {
   folder: MailFolder | null;
@@ -42,10 +43,13 @@ export function FolderContextMenu({
 
   if (!folder || !position) return null;
 
-  const isCustomFolder = isCustomFolderKind(folder);
-  const isTrashOrJunk = folder.special === 'Trash' || folder.special === 'Junk';
+  // A shared folder offers only what its rights allow: read only, no subfolders, renaming or emptying.
+  const readOnly = isReadOnlyFolder(folder);
+  const isCustomFolder = isCustomFolderKind(folder) && canDeleteFolder(folder);
+  const isTrashOrJunk = !readOnly && (folder.special === 'Trash' || folder.special === 'Junk');
 
   const items: ContextMenuItem[] = [
+    ...(readOnly ? [{ label: 'Read-only shared mailbox', heading: true }] : []),
     {
       label: 'Open in new window',
       icon: ExternalLink,
@@ -66,27 +70,31 @@ export function FolderContextMenu({
         );
       },
     },
-    {
-      label: 'New subfolder',
-      icon: FolderPlus,
-      onClick: async () => {
-        const subName = await useAlertStore.getState().showPrompt({
-          title: 'New Subfolder',
-          description: `Enter a name for the subfolder inside "${folder.displayName}":`,
-          label: 'Subfolder name',
-          placeholder: 'e.g. Archives, 2026',
-          confirmText: 'Create subfolder',
-        });
-        if (!subName?.trim()) return;
-        try {
-          const res = await foldersApi.createFolder(folder.accountId, subName.trim(), folder.fullName || folder.displayName);
-          void useFolderStore.getState().syncFolders(folder.accountId);
-          addToast({ title: 'Subfolder Created', description: (res as any)?.message || `Created "${subName.trim()}" inside ${folder.displayName}.`, type: 'success' });
-        } catch (err: any) {
-          addToast({ title: 'Failed to create subfolder', description: err?.message || 'Could not create subfolder on the server.', type: 'error' });
-        }
-      },
-    },
+    ...(canCreateSubfolder(folder) && !readOnly
+      ? [
+          {
+            label: 'New subfolder',
+            icon: FolderPlus,
+            onClick: async () => {
+              const subName = await useAlertStore.getState().showPrompt({
+                title: 'New Subfolder',
+                description: `Enter a name for the subfolder inside "${folder.displayName}":`,
+                label: 'Subfolder name',
+                placeholder: 'e.g. Archives, 2026',
+                confirmText: 'Create subfolder',
+              });
+              if (!subName?.trim()) return;
+              try {
+                const res = await foldersApi.createFolder(folder.accountId, subName.trim(), folder.fullName || folder.displayName);
+                void useFolderStore.getState().syncFolders(folder.accountId);
+                addToast({ title: 'Subfolder Created', description: (res as any)?.message || `Created "${subName.trim()}" inside ${folder.displayName}.`, type: 'success' });
+              } catch (err: any) {
+                addToast({ title: 'Failed to create subfolder', description: err?.message || 'Could not create subfolder on the server.', type: 'error' });
+              }
+            },
+          },
+        ]
+      : []),
     {
       label: isFavorite ? 'Remove from Favorites' : 'Add to Favorites',
       icon: Star,

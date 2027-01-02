@@ -5,6 +5,15 @@ import type { MailMessage } from '@/types';
 import { handleCoreMailAction } from './mailActionCore';
 import { handleAdvancedMailAction } from './mailActionAdvanced';
 import { undoLastMove } from './mailActionUndo';
+import { resolveTargets } from './mailActionBulk';
+import { READ_ONLY_MESSAGE, WRITE_ACTIONS, isReadOnlyFolder } from '@/lib/sharedAccess';
+
+/** A change to mail in a read-only shared mailbox, or a move or copy into one. */
+function touchesReadOnly(detail: MailActionEventDetail, activeEmail: MailMessage | null, hasTarget: boolean): boolean {
+  if ((detail.action === 'move-to' || detail.action === 'copy-to') && isReadOnlyFolder(detail.folderId)) return true;
+  if (!WRITE_ACTIONS.has(detail.action) || !hasTarget) return false;
+  return resolveTargets(detail, activeEmail).refs.some((ref) => isReadOnlyFolder(ref.folderId));
+}
 
 /**
  * Central action processor for all email actions dispatched across the application.
@@ -25,6 +34,12 @@ export function dispatchMailAction(detail: MailActionEventDetail) {
   const hasExplicitTarget = Boolean(detail.targetEmailId || detail.targetEmails?.length);
   const hasBulkSelection = !hasExplicitTarget && selectedIds.length > 0;
   const hasTarget = hasExplicitTarget || hasBulkSelection || Boolean(activeEmail);
+
+  // Menus leave these out; this stops shortcuts, drag and drop and toolbars too.
+  if (touchesReadOnly(detail, activeEmail, hasTarget)) {
+    toastStore.addToast({ title: 'Read only', description: READ_ONLY_MESSAGE, type: 'warning' });
+    return;
+  }
 
   // 1. Try Core Actions (delete, archive, move, copy, categorize, snooze, flag, pin, read)
   const handledCore = handleCoreMailAction(detail, activeEmail, hasTarget);

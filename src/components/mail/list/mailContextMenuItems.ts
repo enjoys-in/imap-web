@@ -16,6 +16,7 @@ import type { MailContextTarget, RunMailAction } from './mailContextMenuTypes';
 import { buildSecurityAndAdvancedItems } from './mailContextMenuAdvanced';
 import { buildCategoryItems } from './mailContextMenuCategories';
 import { buildTabItems } from './mailContextMenuTabs';
+import { isReadOnlyFolder } from '@/lib/sharedAccess';
 
 export * from './mailContextMenuTypes';
 
@@ -28,6 +29,8 @@ export function buildDestinationItems(
 ): ContextMenuItem[] {
   return listRegisteredFolders(email.accountId)
     .filter((folder) => members.some((member) => member.folderId !== folder.id))
+    // Nothing goes into a folder shared read only.
+    .filter((folder) => !isReadOnlyFolder(folder))
     .sort((a, b) => a.sortRank - b.sortRank || a.displayName.localeCompare(b.displayName))
     .map((folder) => ({
       label: folder.displayName,
@@ -53,7 +56,41 @@ function quickItems(email: MailMessageMetadata): ContextMenuItem[] {
   return items;
 }
 
+/** Drops dividers that would start or end the menu or sit next to each other. */
+function tidyDividers(items: ContextMenuItem[]): ContextMenuItem[] {
+  const out: ContextMenuItem[] = [];
+  for (const item of items) {
+    if (item.divider && (out.length === 0 || out[out.length - 1].divider)) continue;
+    out.push(item);
+  }
+  while (out.length && out[out.length - 1].divider) out.pop();
+  return out;
+}
+
+/** The menu for mail in a read-only shared mailbox: no action that changes it. */
+function readOnlyItems(target: MailContextTarget, run: RunMailAction): ContextMenuItem[] {
+  const { email, members } = target;
+  const allRead = members.every((member) => member.isRead);
+  return tidyDividers([
+    { label: 'Read-only shared mailbox', heading: true },
+    { label: 'Reply', icon: CornerUpLeft, iconColor: 'text-purple-400', onClick: () => run('reply') },
+    { label: 'Reply all', icon: ReplyAll, iconColor: 'text-purple-400', onClick: () => run('reply-all') },
+    { label: 'Forward', icon: CornerUpRight, iconColor: 'text-cyan-400', onClick: () => run('forward') },
+    ...quickItems(email),
+    { divider: true, label: '' },
+    { label: 'Copy', icon: Copy, iconColor: 'text-blue-500', children: buildDestinationItems(target, 'copy-to', run) },
+    {
+      label: allRead ? 'Mark as unread' : 'Mark as read',
+      icon: allRead ? Mail : MailOpen,
+      onClick: () => run(allRead ? 'mark-unread' : 'mark-read'),
+    },
+    { divider: true, label: '' },
+    ...buildSecurityAndAdvancedItems(target, run, { readOnly: true }),
+  ]);
+}
+
 export function buildMailContextMenuItems(target: MailContextTarget, run: RunMailAction): ContextMenuItem[] {
+  if (target.members.some((member) => isReadOnlyFolder(member.folderId))) return readOnlyItems(target, run);
   const { email, members } = target;
   const allRead = members.every((member) => member.isRead);
   const allPinned = members.every((member) => member.isPinned);

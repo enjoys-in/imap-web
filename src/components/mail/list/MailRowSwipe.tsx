@@ -6,6 +6,7 @@ import { dispatchMailAction } from '@/lib/events/mailActionEvents';
 import { useSwipeAction } from '@/hooks/useSwipeAction';
 import { getSwipeActionMeta } from '../actions/mailActionCatalog';
 import { cn } from '@/lib/utils';
+import { isReadOnlyFolder } from '@/lib/sharedAccess';
 
 export interface RowActionHandlers {
   onToggleRead: (id: string) => void;
@@ -33,8 +34,13 @@ interface MailRowSwipeProps extends RowActionHandlers {
  * Settings → Customize actions, revealing the action underneath.
  */
 export function MailRowSwipe({ emailId, folderId, children, ...handlers }: MailRowSwipeProps) {
-  const rightAction = useGeneralSettingsStore((s) => s.swipeRightAction || 'read');
-  const leftAction = useGeneralSettingsStore((s) => s.swipeLeftAction || 'delete');
+  const chosenRight = useGeneralSettingsStore((s) => s.swipeRightAction || 'read');
+  const chosenLeft = useGeneralSettingsStore((s) => s.swipeLeftAction || 'delete');
+  // In a read-only shared mailbox a swipe can only mark read or unread.
+  const readOnly = isReadOnlyFolder(folderId);
+  const allowed = (action: SwipeActionType): SwipeActionType => (readOnly && action !== 'read' ? 'none' : action);
+  const rightAction = allowed(chosenRight);
+  const leftAction = allowed(chosenLeft);
 
   const swipe = useSwipeAction({
     enabled: rightAction !== 'none' || leftAction !== 'none',
