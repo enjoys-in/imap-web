@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Paperclip, Pin, CornerUpLeft, ChevronRight, Check } from '@/components/ui/icons';
+import { Pin, ChevronRight, Check } from '@/components/ui/icons';
+import { MailRowTime } from './MailRowTime';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { useGeneralSettingsStore } from '@/stores/useGeneralSettingsStore';
 import { cn } from '@/lib/utils';
@@ -61,6 +62,7 @@ export const MailListItem = React.memo(function MailListItem({
   };
 
   const unreadBorder = !email.isRead && unreadIndicatorStyle === 'border' && !isSelected && !isChecked;
+  const showUnreadDot = !email.isRead && unreadIndicatorStyle === 'dot' && !isSelected && !isChecked;
 
   return (
     <MailRowSwipe
@@ -92,9 +94,6 @@ export const MailListItem = React.memo(function MailListItem({
         )}
       >
         <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
-          {!email.isRead && unreadIndicatorStyle === 'dot' && !isSelected && !isChecked && (
-            <span data-ui="unread-dot" className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
-          )}
           {hasThread && (
             <button
               type="button"
@@ -130,7 +129,7 @@ export const MailListItem = React.memo(function MailListItem({
         </div>
 
         {isWideLayout ? (
-          <MailListItemWideRow email={email} senderText={senderText} dateFormatted={dateFormatted} hasThread={hasThread} />
+          <MailListItemWideRow email={email} senderText={senderText} dateFormatted={dateFormatted} hasThread={hasThread} showUnreadDot={showUnreadDot} />
         ) : (
           <>
             <div className="flex-1 min-w-0">
@@ -151,7 +150,13 @@ export const MailListItem = React.memo(function MailListItem({
                     </span>
                   )}
                 </div>
-                <span className="text-[0.6875rem] text-neutral-500 dark:text-neutral-400 shrink-0 font-medium">{dateFormatted}</span>
+                <MailRowTime
+                  dateFormatted={dateFormatted}
+                  isRead={email.isRead}
+                  hasAttachments={email.hasAttachments}
+                  isAnswered={email.isAnswered}
+                  showDot={showUnreadDot}
+                />
               </div>
 
               <div data-ui="mail-subject-line" className="flex items-center gap-1.5 mb-0.5">
@@ -181,8 +186,6 @@ export const MailListItem = React.memo(function MailListItem({
               <div className="flex items-center gap-1 text-neutral-400">
                 <ImportantMark email={email} />
                 {email.isPinned && <Pin className="w-3.5 h-3.5 fill-accent text-accent-fg dark:fill-white dark:text-white rotate-45" />}
-                {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400" />}
-                {email.isAnswered && <CornerUpLeft className="w-3.5 h-3.5 text-accent-fg dark:text-accent-fg" />}
               </div>
             </div>
           </>

@@ -1,20 +1,21 @@
 import React from 'react';
-import { Paperclip } from '@/components/ui/icons';
 import { MailMessage, MailMessageMetadata } from '@/types';
 import { cn } from '@/lib/utils';
 import { VerifiedSenderTick } from '@/components/mail/VerifiedSenderTick';
 import { ImportantMark } from './ImportantMark';
 import { MailCategoryChips } from './MailCategoryChips';
 import { MailQuickActionChips } from './MailQuickActionChips';
+import { MailRowTime } from './MailRowTime';
 
 interface MailListItemWideRowProps {
   email: MailMessageMetadata | MailMessage;
   senderText?: string;
   dateFormatted: string;
   hasThread: boolean;
+  showUnreadDot?: boolean;
 }
 
-export function MailListItemWideRow({ email, senderText, dateFormatted, hasThread }: MailListItemWideRowProps) {
+export function MailListItemWideRow({ email, senderText, dateFormatted, hasThread, showUnreadDot }: MailListItemWideRowProps) {
   return (
     <div className="flex-1 flex items-center gap-3 min-w-0 py-0.5">
       <div className="w-48 sm:w-64 shrink-0 flex items-center gap-1.5 min-w-0">
@@ -47,12 +48,16 @@ export function MailListItemWideRow({ email, senderText, dateFormatted, hasThrea
         <ImportantMark email={email} />
         <MailCategoryChips email={email} />
         <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate">{email.preview}</span>
-        {email.hasAttachments && <Paperclip className="w-3.5 h-3.5 text-neutral-400 shrink-0 ml-auto" />}
       </div>
 
-      <div className="w-24 shrink-0 text-right text-[0.6875rem] text-neutral-500 dark:text-neutral-400 font-medium">
-        {dateFormatted}
-      </div>
+      <MailRowTime
+        dateFormatted={dateFormatted}
+        isRead={email.isRead}
+        hasAttachments={email.hasAttachments}
+        isAnswered={email.isAnswered}
+        showDot={showUnreadDot}
+        className="min-w-24 justify-end"
+      />
     </div>
   );
 }
